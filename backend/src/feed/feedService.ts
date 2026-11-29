@@ -139,6 +139,10 @@ export async function ensureFeedSchema(): Promise<void> {
       );
     `;
     await db`CREATE INDEX IF NOT EXISTS idx_feed_post_media_post_pos ON public.feed_post_media(post_id, position ASC);`;
+    await db`ALTER TABLE public.feed_comments ADD COLUMN IF NOT EXISTS parent_id UUID REFERENCES public.feed_comments(id) ON DELETE CASCADE;`;
+    await db`ALTER TABLE public.feed_comments ADD COLUMN IF NOT EXISTS is_edited BOOLEAN NOT NULL DEFAULT false;`;
+    await db`ALTER TABLE public.feed_comments ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;`;
+    await db`CREATE INDEX IF NOT EXISTS idx_feed_comments_parent_id ON public.feed_comments(parent_id);`;
     await db`
       CREATE TABLE IF NOT EXISTS public.feed_bookmarks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -1123,6 +1127,7 @@ export async function getPostComments(postId: string): Promise<FeedComment[]> {
         c.content,
         c.parent_id,
         COALESCE(c.depth, 0)::int as depth,
+        COALESCE(c.is_edited, false) as is_edited,
         c.created_at,
         c.updated_at,
         pr.full_name as author_name,
@@ -1131,7 +1136,7 @@ export async function getPostComments(postId: string): Promise<FeedComment[]> {
         pr.email as author_email
       FROM public.feed_comments c
       JOIN public.profiles pr ON pr.id = c.user_id
-      WHERE c.post_id = ${postId}
+      WHERE c.post_id = ${postId} AND c.deleted_at IS NULL
       ORDER BY c.created_at ASC;
     `;
 
@@ -1242,7 +1247,7 @@ export async function addPostComment(data: {
     const newCommentId = insertRows[0].id;
     await db`
       UPDATE public.feed_posts
-      SET comments_count = (SELECT COUNT(*) FROM public.feed_comments WHERE post_id = ${data.postId})
+      SET comments_count = (SELECT COUNT(*) FROM public.feed_comments WHERE post_id = ${data.postId} AND deleted_at IS NULL)
       WHERE id = ${data.postId};
     `;
 
@@ -1345,14 +1350,22 @@ export async function addPostComment(data: {
 export async function deletePostComment(commentId: string, userId: string): Promise<boolean> {
   try {
     const db = getSql();
-    const check = await db`SELECT user_id, post_id FROM public.feed_comments WHERE id = ${commentId} LIMIT 1;`;
+    const check = await db`
+      SELECT user_id, post_id FROM public.feed_comments
+      WHERE id = ${commentId} AND deleted_at IS NULL LIMIT 1;
+    `;
     if (!check || check.length === 0) return false;
     if (check[0].user_id !== userId) throw new Error('FORBIDDEN_NOT_OWNER');
 
-    await db`DELETE FROM public.feed_comments WHERE id = ${commentId} AND user_id = ${userId};`;
+    await db`
+      UPDATE public.feed_comments
+      SET deleted_at = timezone('utc'::text, now()),
+          updated_at = timezone('utc'::text, now())
+      WHERE id = ${commentId} AND user_id = ${userId} AND deleted_at IS NULL;
+    `;
     await db`
       UPDATE public.feed_posts
-      SET comments_count = (SELECT COUNT(*) FROM public.feed_comments WHERE post_id = ${check[0].post_id})
+      SET comments_count = (SELECT COUNT(*) FROM public.feed_comments WHERE post_id = ${check[0].post_id} AND deleted_at IS NULL)
       WHERE id = ${check[0].post_id};
     `;
     return true;
