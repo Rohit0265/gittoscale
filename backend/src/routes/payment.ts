@@ -186,10 +186,12 @@ router.post('/webhook', async (req: Request, res: Response) => {
       return res.status(401).json({ error: 'Invalid webhook signature' });
     }
 
-    const result = await handlePolarWebhookEvent(req.body);
+    const webhookId = (headers['webhook-id'] || headers['Webhook-Id']) as string | undefined;
+    const result = await handlePolarWebhookEvent(req.body, webhookId);
     return res.json({
       received: true,
       processed: result.processed,
+      duplicate: Boolean((result as any).duplicate),
       event: result.event,
     });
   } catch (err: any) {

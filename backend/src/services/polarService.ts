@@ -3,6 +3,7 @@ import {
   activateSubscription,
   updateSubscriptionStatus,
   findUserIdByPolarId,
+  recordSubscriptionEventIdempotent,
 } from './subscriptionService.js';
 
 export function getPolarBaseUrl(): string {
@@ -267,8 +268,12 @@ export function verifyPolarWebhookSignature(
  * Process a verified Polar webhook event.
  * Never trust client-side messages; only activate or update through backend webhook validation.
  */
-export async function handlePolarWebhookEvent(event: any): Promise<{
+export async function handlePolarWebhookEvent(
+  event: any,
+  webhookId?: string
+): Promise<{
   processed: boolean;
+  duplicate?: boolean;
   event: string;
   userId?: string | null;
   message?: string;
@@ -283,6 +288,24 @@ export async function handlePolarWebhookEvent(event: any): Promise<{
     data.metadata?.user_id ||
     data.customer?.metadata?.userId ||
     null;
+
+  // Idempotency guard against webhook replay / duplicate deliveries
+  const isNewEvent = await recordSubscriptionEventIdempotent({
+    userId,
+    provider: 'polar',
+    providerEventId: webhookId || event.id || null,
+    eventType: String(eventType || 'unknown'),
+    payload: event,
+  });
+  if (!isNewEvent) {
+    return {
+      processed: false,
+      duplicate: true,
+      event: String(eventType || 'unknown'),
+      userId,
+      message: 'Duplicate webhook event ignored',
+    };
+  }
 
   const polarSubscriptionId = data.subscription_id || (eventType.startsWith('subscription.') ? data.id : null);
   const polarCustomerId = data.customer_id || data.customer?.id || null;

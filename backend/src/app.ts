@@ -94,6 +94,41 @@ export function createApp() {
   app.use(express.urlencoded({ limit: '15mb', extended: true }));
   app.use(telemetryMiddleware);
 
+  // Bounded sliding-window rate limiter middleware (disabled during automated tests)
+  const createRateLimiter = (maxRequests: number, windowMs: number) => {
+    const hits = new Map<string, number[]>();
+    return (req: Request, res: Response, next: NextFunction) => {
+      if (process.env.NODE_ENV === 'test') return next();
+      const key = req.ip || 'unknown';
+      const now = Date.now();
+      const windowStart = now - windowMs;
+      const recent = (hits.get(key) || []).filter((ts) => ts > windowStart);
+      if (recent.length >= maxRequests) {
+        return res.status(429).json({
+          success: false,
+          error: 'Too many requests, please slow down and try again shortly.',
+        });
+      }
+      recent.push(now);
+      if (hits.size > 5000) hits.clear();
+      hits.set(key, recent);
+      return next();
+    };
+  };
+
+  const authRateLimiter = createRateLimiter(20, 60_000);
+  const aiAndUploadRateLimiter = createRateLimiter(40, 60_000);
+
+  app.use('/api/auth/login', authRateLimiter);
+  app.use('/api/auth/signup', authRateLimiter);
+  app.use('/api/auth/notify-signup', authRateLimiter);
+  app.use('/api/auth/test-welcome-email', authRateLimiter);
+  app.use('/api/recommend', aiAndUploadRateLimiter);
+  app.use('/api/architecture/design-report', aiAndUploadRateLimiter);
+  app.use('/api/chat', aiAndUploadRateLimiter);
+  app.use('/api/repository', aiAndUploadRateLimiter);
+  app.use('/api/feed/upload', aiAndUploadRateLimiter);
+
   // API Routes
   app.use('/api/health', healthRoute);
   app.use('/api/architecture', architectureRoute);

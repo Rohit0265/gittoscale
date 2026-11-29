@@ -10,6 +10,9 @@ import {
   toggleMeetingLock,
   endMeeting,
   saveArchitectureState,
+  saveYjsSnapshot,
+  loadYjsSnapshot,
+  markParticipantLeft,
   saveMeetingMessage,
   getMeetingMessages,
   assignColor,
@@ -107,21 +110,26 @@ export async function getOrCreateMeetingDoc(meetingId: string): Promise<Y.Doc> {
   const nodesMap = doc.getMap('nodes');
   const edgesMap = doc.getMap('edges');
 
-  // Hydrate from DB
-  const meeting = await getMeetingById(meetingId);
-  if (meeting && meeting.architecture_state) {
-    const { nodes, edges } = meeting.architecture_state;
-    if (Array.isArray(nodes)) {
-      doc.transact(() => {
-        nodes.forEach((n: any) => {
-          if (n && n.id) nodesMap.set(n.id, n);
-        });
-        if (Array.isArray(edges)) {
-          edges.forEach((e: any) => {
-            if (e && e.id) edgesMap.set(e.id, e);
+  // Hydrate from latest Yjs binary snapshot first, fallback to architecture_state JSONB
+  const snapshot = await loadYjsSnapshot(meetingId);
+  if (snapshot && snapshot.length > 0) {
+    Y.applyUpdate(doc, snapshot);
+  } else {
+    const meeting = await getMeetingById(meetingId);
+    if (meeting && meeting.architecture_state) {
+      const { nodes, edges } = meeting.architecture_state;
+      if (Array.isArray(nodes)) {
+        doc.transact(() => {
+          nodes.forEach((n: any) => {
+            if (n && n.id) nodesMap.set(n.id, n);
           });
-        }
-      });
+          if (Array.isArray(edges)) {
+            edges.forEach((e: any) => {
+              if (e && e.id) edgesMap.set(e.id, e);
+            });
+          }
+        });
+      }
     }
   }
 
@@ -153,6 +161,7 @@ function scheduleSave(meetingId: string) {
       const nodes = Array.from(nodesMap.values());
       const edges = Array.from(edgesMap.values());
       await saveArchitectureState(meetingId, { nodes, edges });
+      await saveYjsSnapshot(meetingId, Y.encodeStateAsUpdate(room.doc));
     } catch (err: any) {
       console.warn('[YjsServer] Debounced save failed:', err?.message || err);
     }
@@ -682,6 +691,7 @@ export function initMeetingSocketServer(httpServer: HttpServer): SocketIOServer 
       const presences = roomPresences.get(meetingId);
       if (!stillConnected && presences) {
         presences.delete(userId);
+        markParticipantLeft(meetingId, userId).catch(() => {});
         io.to(roomKey).emit('presence-updated', {
           presences: Array.from(presences.values()),
         });
@@ -721,6 +731,7 @@ export function initMeetingSocketServer(httpServer: HttpServer): SocketIOServer 
               const nodes = Array.from(room.doc.getMap('nodes').values());
               const edges = Array.from(room.doc.getMap('edges').values());
               await saveArchitectureState(meetingId, { nodes, edges });
+      await saveYjsSnapshot(meetingId, Y.encodeStateAsUpdate(room.doc));
               room.doc.destroy();
               activeRooms.delete(meetingId);
             }

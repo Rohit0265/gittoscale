@@ -44,6 +44,7 @@ export const FREE_LIMITS = {
 export const inMemSubscriptions = new Map<string, UserSubscription>();
 export const inMemUsage = new Map<string, UserUsage>();
 export const inMemTransactions: UserTransaction[] = [];
+export const inMemProcessedEvents = new Set<string>();
 
 let hasEnsuredSchema = false;
 
@@ -56,10 +57,46 @@ export async function ensureSubscriptionSchema(): Promise<void> {
         user_id TEXT PRIMARY KEY,
         plan TEXT NOT NULL DEFAULT 'free',
         subscription_status TEXT NOT NULL DEFAULT 'active',
+        provider TEXT NOT NULL DEFAULT 'polar',
+        provider_customer_id TEXT,
+        provider_subscription_id TEXT,
         polar_customer_id TEXT,
         polar_subscription_id TEXT,
         subscription_start_date TIMESTAMPTZ,
         subscription_expiration_date TIMESTAMPTZ,
+        current_period_start TIMESTAMPTZ,
+        current_period_end TIMESTAMPTZ,
+        cancel_at_period_end BOOLEAN NOT NULL DEFAULT false,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+      );
+    `;
+    await db`ALTER TABLE public.user_subscriptions ADD COLUMN IF NOT EXISTS provider TEXT NOT NULL DEFAULT 'polar';`;
+    await db`ALTER TABLE public.user_subscriptions ADD COLUMN IF NOT EXISTS provider_customer_id TEXT;`;
+    await db`ALTER TABLE public.user_subscriptions ADD COLUMN IF NOT EXISTS provider_subscription_id TEXT;`;
+    await db`ALTER TABLE public.user_subscriptions ADD COLUMN IF NOT EXISTS current_period_start TIMESTAMPTZ;`;
+    await db`ALTER TABLE public.user_subscriptions ADD COLUMN IF NOT EXISTS current_period_end TIMESTAMPTZ;`;
+    await db`ALTER TABLE public.user_subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT false;`;
+
+    await db`
+      CREATE TABLE IF NOT EXISTS public.subscription_events (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id TEXT,
+        provider TEXT NOT NULL DEFAULT 'polar',
+        provider_event_id TEXT,
+        event_type TEXT NOT NULL,
+        payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+      );
+    `;
+    await db`CREATE UNIQUE INDEX IF NOT EXISTS idx_subscription_events_provider_event_unique ON public.subscription_events (provider, provider_event_id) WHERE provider_event_id IS NOT NULL;`;
+
+    await db`
+      CREATE TABLE IF NOT EXISTS public.anonymous_usage (
+        client_hash TEXT PRIMARY KEY,
+        ai_generation_count INTEGER NOT NULL DEFAULT 0,
+        ai_chat_count INTEGER NOT NULL DEFAULT 0,
+        meeting_creation_count INTEGER NOT NULL DEFAULT 0,
         created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
       );
@@ -71,10 +108,14 @@ export async function ensureSubscriptionSchema(): Promise<void> {
         ai_generation_count INTEGER NOT NULL DEFAULT 0,
         ai_chat_count INTEGER NOT NULL DEFAULT 0,
         meeting_creation_count INTEGER NOT NULL DEFAULT 0,
+        period_start TIMESTAMPTZ NOT NULL DEFAULT '1970-01-01T00:00:00Z'::timestamptz,
+        period_end TIMESTAMPTZ,
         created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
       );
     `;
+    await db`ALTER TABLE public.user_usage ADD COLUMN IF NOT EXISTS period_start TIMESTAMPTZ NOT NULL DEFAULT '1970-01-01T00:00:00Z'::timestamptz;`;
+    await db`ALTER TABLE public.user_usage ADD COLUMN IF NOT EXISTS period_end TIMESTAMPTZ;`;
 
     await db`
       CREATE TABLE IF NOT EXISTS public.user_transactions (
@@ -82,16 +123,29 @@ export async function ensureSubscriptionSchema(): Promise<void> {
         user_id TEXT NOT NULL,
         plan TEXT NOT NULL DEFAULT 'pro',
         amount NUMERIC NOT NULL DEFAULT 299,
+        amount_minor BIGINT,
         currency TEXT NOT NULL DEFAULT 'INR',
         status TEXT NOT NULL DEFAULT 'paid',
         payment_method TEXT DEFAULT 'Card / UPI',
+        provider TEXT NOT NULL DEFAULT 'polar',
+        provider_transaction_id TEXT,
+        provider_event_id TEXT,
         session_id TEXT,
         subscription_id TEXT,
+        metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
         start_date TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
         expires_at TIMESTAMPTZ,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+        created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
       );
     `;
+    await db`ALTER TABLE public.user_transactions ADD COLUMN IF NOT EXISTS provider TEXT NOT NULL DEFAULT 'polar';`;
+    await db`ALTER TABLE public.user_transactions ADD COLUMN IF NOT EXISTS provider_transaction_id TEXT;`;
+    await db`ALTER TABLE public.user_transactions ADD COLUMN IF NOT EXISTS provider_event_id TEXT;`;
+    await db`ALTER TABLE public.user_transactions ADD COLUMN IF NOT EXISTS amount_minor BIGINT;`;
+    await db`ALTER TABLE public.user_transactions ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb;`;
+    await db`ALTER TABLE public.user_transactions ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now());`;
+    await db`CREATE UNIQUE INDEX IF NOT EXISTS idx_user_transactions_provider_tx_unique ON public.user_transactions (provider, provider_transaction_id) WHERE provider_transaction_id IS NOT NULL;`;
 
     await db`CREATE INDEX IF NOT EXISTS idx_user_subscriptions_polar_sub ON public.user_subscriptions(polar_subscription_id);`;
     await db`CREATE INDEX IF NOT EXISTS idx_user_subscriptions_polar_cust ON public.user_subscriptions(polar_customer_id);`;
@@ -173,9 +227,36 @@ export async function getUserUsage(userId: string): Promise<UserUsage> {
 
   await ensureSubscriptionSchema();
 
+  const isAnon = userId.startsWith('anon_');
+
   if (isNeonConfigured()) {
     try {
       const db = getSql();
+      if (isAnon) {
+        const rows = await db`
+          SELECT client_hash AS user_id, ai_generation_count, ai_chat_count, meeting_creation_count, created_at, updated_at
+          FROM public.anonymous_usage
+          WHERE client_hash = ${userId}
+          LIMIT 1;
+        `;
+        if (rows.length > 0) return rows[0] as UserUsage;
+
+        const defaultUsage: UserUsage = {
+          user_id: userId,
+          ai_generation_count: 0,
+          ai_chat_count: 0,
+          meeting_creation_count: 0,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+        await db`
+          INSERT INTO public.anonymous_usage (client_hash, ai_generation_count, ai_chat_count, meeting_creation_count)
+          VALUES (${userId}, 0, 0, 0)
+          ON CONFLICT (client_hash) DO NOTHING;
+        `;
+        return defaultUsage;
+      }
+
       const rows = await db`
         SELECT * FROM public.user_usage
         WHERE user_id = ${userId}
@@ -241,65 +322,59 @@ export async function getSubscriptionAndUsage(userId: string): Promise<{
  * - Use AI Architect chat to generate or improve an architecture (/api/chat/message)
  * - Request AI modifications to an existing architecture
  */
-export async function checkAndIncrementAiUsage(userId: string): Promise<{
-  allowed: boolean;
-  plan: 'free' | 'pro';
-  used: number;
-  limit: number | null;
-  message?: string;
-}> {
-  const { subscription, usage } = await getSubscriptionAndUsage(userId);
+async function incrementUsageColumnAtomic(
+  userId: string,
+  column: 'ai_generation_count' | 'meeting_creation_count',
+  maxAllowed: number | null
+): Promise<{ allowed: boolean; count: number }> {
+  const isAnon = userId.startsWith('anon_');
 
-  // Pro users have unlimited access
-  if (subscription.plan === 'pro' && subscription.subscription_status === 'active') {
-    // Record usage metrics without restriction
-    await incrementAiUsage(userId);
-    return {
-      allowed: true,
-      plan: 'pro',
-      used: usage.ai_generation_count + 1,
-      limit: null,
-    };
-  }
-
-  // Free users: maximum 3 AI operations
-  if (usage.ai_generation_count >= FREE_LIMITS.AI_GENERATIONS) {
-    return {
-      allowed: false,
-      plan: 'free',
-      used: usage.ai_generation_count,
-      limit: FREE_LIMITS.AI_GENERATIONS,
-      message: 'You have reached your free plan limit. Upgrade your plan to continue using AI-powered architecture generation.',
-    };
-  }
-
-  // Increment usage
-  const updatedUsed = await incrementAiUsage(userId);
-  return {
-    allowed: true,
-    plan: 'free',
-    used: updatedUsed,
-    limit: FREE_LIMITS.AI_GENERATIONS,
-  };
-}
-
-async function incrementAiUsage(userId: string): Promise<number> {
   if (isNeonConfigured()) {
     try {
       const db = getSql();
-      const rows = await db`
-        INSERT INTO public.user_usage (user_id, ai_generation_count, ai_chat_count, meeting_creation_count, updated_at)
-        VALUES (${userId}, 1, 0, 0, timezone('utc'::text, now()))
-        ON CONFLICT (user_id) DO UPDATE SET
-          ai_generation_count = public.user_usage.ai_generation_count + 1,
-          updated_at = timezone('utc'::text, now())
-        RETURNING ai_generation_count;
-      `;
-      if (rows.length > 0) {
-        return rows[0].ai_generation_count;
+      if (isAnon) {
+        await db`
+          INSERT INTO public.anonymous_usage (client_hash, ai_generation_count, ai_chat_count, meeting_creation_count)
+          VALUES (${userId}, 0, 0, 0)
+          ON CONFLICT (client_hash) DO NOTHING;
+        `;
+        if (column === 'ai_generation_count') {
+          const rows = maxAllowed === null
+            ? await db`UPDATE public.anonymous_usage SET ai_generation_count = ai_generation_count + 1, updated_at = timezone('utc'::text, now()) WHERE client_hash = ${userId} RETURNING ai_generation_count AS cnt;`
+            : await db`UPDATE public.anonymous_usage SET ai_generation_count = ai_generation_count + 1, updated_at = timezone('utc'::text, now()) WHERE client_hash = ${userId} AND ai_generation_count < ${maxAllowed} RETURNING ai_generation_count AS cnt;`;
+          if (rows.length > 0) return { allowed: true, count: Number(rows[0].cnt) };
+          const cur = await db`SELECT ai_generation_count AS cnt FROM public.anonymous_usage WHERE client_hash = ${userId} LIMIT 1;`;
+          return { allowed: false, count: Number(cur[0]?.cnt ?? maxAllowed ?? 0) };
+        }
+        const rows = maxAllowed === null
+          ? await db`UPDATE public.anonymous_usage SET meeting_creation_count = meeting_creation_count + 1, updated_at = timezone('utc'::text, now()) WHERE client_hash = ${userId} RETURNING meeting_creation_count AS cnt;`
+          : await db`UPDATE public.anonymous_usage SET meeting_creation_count = meeting_creation_count + 1, updated_at = timezone('utc'::text, now()) WHERE client_hash = ${userId} AND meeting_creation_count < ${maxAllowed} RETURNING meeting_creation_count AS cnt;`;
+        if (rows.length > 0) return { allowed: true, count: Number(rows[0].cnt) };
+        const cur = await db`SELECT meeting_creation_count AS cnt FROM public.anonymous_usage WHERE client_hash = ${userId} LIMIT 1;`;
+        return { allowed: false, count: Number(cur[0]?.cnt ?? maxAllowed ?? 0) };
       }
+
+      await db`
+        INSERT INTO public.user_usage (user_id, ai_generation_count, ai_chat_count, meeting_creation_count)
+        VALUES (${userId}, 0, 0, 0)
+        ON CONFLICT (user_id) DO NOTHING;
+      `;
+      if (column === 'ai_generation_count') {
+        const rows = maxAllowed === null
+          ? await db`UPDATE public.user_usage SET ai_generation_count = ai_generation_count + 1, updated_at = timezone('utc'::text, now()) WHERE user_id = ${userId} RETURNING ai_generation_count AS cnt;`
+          : await db`UPDATE public.user_usage SET ai_generation_count = ai_generation_count + 1, updated_at = timezone('utc'::text, now()) WHERE user_id = ${userId} AND ai_generation_count < ${maxAllowed} RETURNING ai_generation_count AS cnt;`;
+        if (rows.length > 0) return { allowed: true, count: Number(rows[0].cnt) };
+        const cur = await db`SELECT ai_generation_count AS cnt FROM public.user_usage WHERE user_id = ${userId} LIMIT 1;`;
+        return { allowed: false, count: Number(cur[0]?.cnt ?? maxAllowed ?? 0) };
+      }
+      const rows = maxAllowed === null
+        ? await db`UPDATE public.user_usage SET meeting_creation_count = meeting_creation_count + 1, updated_at = timezone('utc'::text, now()) WHERE user_id = ${userId} RETURNING meeting_creation_count AS cnt;`
+        : await db`UPDATE public.user_usage SET meeting_creation_count = meeting_creation_count + 1, updated_at = timezone('utc'::text, now()) WHERE user_id = ${userId} AND meeting_creation_count < ${maxAllowed} RETURNING meeting_creation_count AS cnt;`;
+      if (rows.length > 0) return { allowed: true, count: Number(rows[0].cnt) };
+      const cur = await db`SELECT meeting_creation_count AS cnt FROM public.user_usage WHERE user_id = ${userId} LIMIT 1;`;
+      return { allowed: false, count: Number(cur[0]?.cnt ?? maxAllowed ?? 0) };
     } catch (err: any) {
-      console.warn('[Usage] Neon increment failed, using in-memory store:', err.message);
+      console.warn('[Usage] Neon atomic increment failed, using in-memory store:', err.message);
     }
   }
 
@@ -314,16 +389,53 @@ async function incrementAiUsage(userId: string): Promise<number> {
       updated_at: new Date().toISOString(),
     };
   }
-  usage.ai_generation_count += 1;
+  if (maxAllowed !== null && usage[column] >= maxAllowed) {
+    return { allowed: false, count: usage[column] };
+  }
+  usage[column] += 1;
   usage.updated_at = new Date().toISOString();
   inMemUsage.set(userId, usage);
-  return usage.ai_generation_count;
+  return { allowed: true, count: usage[column] };
+}
+
+export async function checkAndIncrementAiUsage(userId: string): Promise<{
+  allowed: boolean;
+  plan: 'free' | 'pro';
+  used: number;
+  limit: number | null;
+  message?: string;
+}> {
+  const subscription = await getUserSubscription(userId);
+  const isActivePro = subscription.plan === 'pro' && subscription.subscription_status === 'active';
+
+  const result = await incrementUsageColumnAtomic(
+    userId,
+    'ai_generation_count',
+    isActivePro ? null : FREE_LIMITS.AI_GENERATIONS
+  );
+  if (isActivePro) {
+    return { allowed: true, plan: 'pro', used: result.count, limit: null };
+  }
+  if (!result.allowed) {
+    return {
+      allowed: false,
+      plan: 'free',
+      used: result.count,
+      limit: FREE_LIMITS.AI_GENERATIONS,
+      message: 'You have reached your free plan limit. Upgrade your plan to continue using AI-powered architecture generation.',
+    };
+  }
+  return {
+    allowed: true,
+    plan: 'free',
+    used: result.count,
+    limit: FREE_LIMITS.AI_GENERATIONS,
+  };
 }
 
 /**
- * Check and increment meeting creation usage.
+ * Check and increment meeting creation usage atomically.
  * Free users can create up to 3 live meetings.
- * Joining meetings is always unrestricted according to existing access rules.
  */
 export async function checkAndIncrementMeetingUsage(userId: string): Promise<{
   allowed: boolean;
@@ -332,72 +444,32 @@ export async function checkAndIncrementMeetingUsage(userId: string): Promise<{
   limit: number | null;
   message?: string;
 }> {
-  const { subscription, usage } = await getSubscriptionAndUsage(userId);
+  const subscription = await getUserSubscription(userId);
+  const isActivePro = subscription.plan === 'pro' && subscription.subscription_status === 'active';
 
-  if (subscription.plan === 'pro' && subscription.subscription_status === 'active') {
-    await incrementMeetingUsage(userId);
-    return {
-      allowed: true,
-      plan: 'pro',
-      used: usage.meeting_creation_count + 1,
-      limit: null,
-    };
+  const result = await incrementUsageColumnAtomic(
+    userId,
+    'meeting_creation_count',
+    isActivePro ? null : FREE_LIMITS.MEETINGS
+  );
+  if (isActivePro) {
+    return { allowed: true, plan: 'pro', used: result.count, limit: null };
   }
-
-  if (usage.meeting_creation_count >= FREE_LIMITS.MEETINGS) {
+  if (!result.allowed) {
     return {
       allowed: false,
       plan: 'free',
-      used: usage.meeting_creation_count,
+      used: result.count,
       limit: FREE_LIMITS.MEETINGS,
       message: 'You have reached your free plan limit of 3 meetings. Upgrade your plan to continue hosting live collaborative meetings.',
     };
   }
-
-  const updatedUsed = await incrementMeetingUsage(userId);
   return {
     allowed: true,
     plan: 'free',
-    used: updatedUsed,
+    used: result.count,
     limit: FREE_LIMITS.MEETINGS,
   };
-}
-
-async function incrementMeetingUsage(userId: string): Promise<number> {
-  if (isNeonConfigured()) {
-    try {
-      const db = getSql();
-      const rows = await db`
-        INSERT INTO public.user_usage (user_id, ai_generation_count, ai_chat_count, meeting_creation_count, updated_at)
-        VALUES (${userId}, 0, 0, 1, timezone('utc'::text, now()))
-        ON CONFLICT (user_id) DO UPDATE SET
-          meeting_creation_count = public.user_usage.meeting_creation_count + 1,
-          updated_at = timezone('utc'::text, now())
-        RETURNING meeting_creation_count;
-      `;
-      if (rows.length > 0) {
-        return rows[0].meeting_creation_count;
-      }
-    } catch (err: any) {
-      console.warn('[Usage] Neon meeting increment failed, using in-memory store:', err.message);
-    }
-  }
-
-  let usage = inMemUsage.get(userId);
-  if (!usage) {
-    usage = {
-      user_id: userId,
-      ai_generation_count: 0,
-      ai_chat_count: 0,
-      meeting_creation_count: 0,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-  }
-  usage.meeting_creation_count += 1;
-  usage.updated_at = new Date().toISOString();
-  inMemUsage.set(userId, usage);
-  return usage.meeting_creation_count;
 }
 
 /**
@@ -607,6 +679,59 @@ export async function findUserIdByPolarId(params: {
 /**
  * Record a transaction for a user payment
  */
+export async function recordSubscriptionEventIdempotent(params: {
+  userId?: string | null;
+  provider?: string;
+  providerEventId?: string | null;
+  eventType: string;
+  payload?: any;
+}): Promise<boolean> {
+  const { userId = null, provider = 'polar', providerEventId = null, eventType, payload = {} } = params;
+  await ensureSubscriptionSchema();
+
+  if (providerEventId) {
+    const dedupeKey = `${provider}:${providerEventId}`;
+    if (inMemProcessedEvents.has(dedupeKey)) {
+      return false;
+    }
+
+    if (isNeonConfigured()) {
+      try {
+        const db = getSql();
+        const rows = await db`
+          INSERT INTO public.subscription_events (user_id, provider, provider_event_id, event_type, payload)
+          VALUES (${userId}, ${provider}, ${providerEventId}, ${eventType}, ${JSON.stringify(payload)}::jsonb)
+          ON CONFLICT (provider, provider_event_id) WHERE provider_event_id IS NOT NULL DO NOTHING
+          RETURNING id;
+        `;
+        if (!rows || rows.length === 0) {
+          inMemProcessedEvents.add(dedupeKey);
+          return false;
+        }
+        inMemProcessedEvents.add(dedupeKey);
+        return true;
+      } catch (err: any) {
+        console.warn('[Subscription Events] Neon insert warning:', err.message);
+      }
+    }
+
+    inMemProcessedEvents.add(dedupeKey);
+    return true;
+  }
+
+  // Event without external webhook-id -> still log for audit
+  if (isNeonConfigured()) {
+    try {
+      const db = getSql();
+      await db`
+        INSERT INTO public.subscription_events (user_id, provider, provider_event_id, event_type, payload)
+        VALUES (${userId}, ${provider}, NULL, ${eventType}, ${JSON.stringify(payload)}::jsonb);
+      `;
+    } catch {}
+  }
+  return true;
+}
+
 export async function recordUserTransaction(params: {
   userId: string;
   plan?: 'pro' | 'free';
@@ -616,6 +741,8 @@ export async function recordUserTransaction(params: {
   paymentMethod?: string;
   sessionId?: string | null;
   subscriptionId?: string | null;
+  providerEventId?: string | null;
+  metadata?: Record<string, any>;
   startDate?: string;
   expiresAt?: string | null;
 }): Promise<UserTransaction> {
@@ -628,12 +755,15 @@ export async function recordUserTransaction(params: {
     paymentMethod = 'Card / UPI',
     sessionId = null,
     subscriptionId = null,
+    providerEventId = null,
+    metadata = {},
     startDate = new Date().toISOString(),
     expiresAt = null,
   } = params;
 
   const id = `tx_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
   const now = new Date().toISOString();
+  const amountMinor = Math.round(Number(amount) * 100);
 
   await ensureSubscriptionSchema();
 
@@ -642,12 +772,16 @@ export async function recordUserTransaction(params: {
       const db = getSql();
       const rows = await db`
         INSERT INTO public.user_transactions (
-          id, user_id, plan, amount, currency, status, payment_method, session_id,
-          subscription_id, start_date, expires_at, created_at
+          id, user_id, plan, amount, amount_minor, currency, status, payment_method,
+          provider, provider_transaction_id, provider_event_id, session_id,
+          subscription_id, metadata, start_date, expires_at, created_at, updated_at
         ) VALUES (
-          ${id}, ${userId}, ${plan}, ${amount}, ${currency}, ${status}, ${paymentMethod},
-          ${sessionId}, ${subscriptionId}, ${startDate}, ${expiresAt}, ${now}
+          ${id}, ${userId}, ${plan}, ${amount}, ${amountMinor}, ${currency}, ${status}, ${paymentMethod},
+          'polar', ${sessionId}, ${providerEventId}, ${sessionId},
+          ${subscriptionId}, ${JSON.stringify(metadata)}::jsonb, ${startDate}, ${expiresAt}, ${now}, ${now}
         )
+        ON CONFLICT (provider, provider_transaction_id) WHERE provider_transaction_id IS NOT NULL
+        DO UPDATE SET status = EXCLUDED.status, updated_at = EXCLUDED.updated_at
         RETURNING *;
       `;
       if (rows.length > 0) {

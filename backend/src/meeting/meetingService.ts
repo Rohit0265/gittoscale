@@ -73,6 +73,26 @@ export async function ensureMeetingSchema(): Promise<void> {
       );
     `;
     await db`CREATE INDEX IF NOT EXISTS idx_meeting_messages_meeting ON public.meeting_messages (meeting_id, created_at ASC);`;
+    await db`ALTER TABLE public.meeting_participants ADD COLUMN IF NOT EXISTS left_at TIMESTAMPTZ;`;
+    await db`
+      CREATE TABLE IF NOT EXISTS public.yjs_updates (
+        id BIGSERIAL PRIMARY KEY,
+        meeting_id UUID NOT NULL REFERENCES public.meetings(id) ON DELETE CASCADE,
+        update_data BYTEA NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+      );
+    `;
+    await db`CREATE INDEX IF NOT EXISTS idx_yjs_updates_meeting_id ON public.yjs_updates (meeting_id, id ASC);`;
+    await db`
+      CREATE TABLE IF NOT EXISTS public.yjs_snapshots (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        meeting_id UUID NOT NULL REFERENCES public.meetings(id) ON DELETE CASCADE,
+        snapshot_data BYTEA NOT NULL,
+        last_update_id BIGINT NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+      );
+    `;
+    await db`CREATE INDEX IF NOT EXISTS idx_yjs_snapshots_meeting_created ON public.yjs_snapshots (meeting_id, created_at DESC);`;
     hasEnsuredMeetingSchema = true;
   } catch (err: any) {
     console.warn('[Meeting Schema] Auto-migration check warning:', err?.message || err);
@@ -286,7 +306,8 @@ export async function joinMeeting(
         ON CONFLICT (meeting_id, user_id) DO UPDATE SET
           user_name = EXCLUDED.user_name,
           user_avatar = EXCLUDED.user_avatar,
-          last_seen_at = EXCLUDED.last_seen_at;
+          last_seen_at = EXCLUDED.last_seen_at,
+          left_at = NULL;
       `;
     } catch (err: any) {
       console.warn('[Meeting] DB participant persist warning:', err?.message || err);
@@ -294,6 +315,65 @@ export async function joinMeeting(
   }
 
   return { meeting, participant, participants: list };
+}
+
+/**
+ * Records when a participant leaves a meeting (`left_at`).
+ */
+export async function markParticipantLeft(meetingId: string, userId: string): Promise<void> {
+  if (!isNeonConfigured()) return;
+  try {
+    const db = getSql();
+    await db`
+      UPDATE public.meeting_participants
+      SET left_at = timezone('utc'::text, now()),
+          last_seen_at = timezone('utc'::text, now())
+      WHERE meeting_id = ${meetingId} AND user_id = ${userId};
+    `;
+  } catch (err: any) {
+    console.warn('[Meeting] markParticipantLeft warning:', err?.message || err);
+  }
+}
+
+/**
+ * Saves an incremental Yjs binary update or compacted snapshot to PostgreSQL.
+ */
+export async function saveYjsSnapshot(meetingId: string, snapshotData: Uint8Array): Promise<void> {
+  if (!isNeonConfigured() || !snapshotData || snapshotData.length === 0) return;
+  try {
+    await ensureMeetingSchema();
+    const db = getSql();
+    const buf = Buffer.from(snapshotData);
+    await db`
+      INSERT INTO public.yjs_snapshots (meeting_id, snapshot_data, last_update_id)
+      VALUES (${meetingId}, ${buf}, 0);
+    `;
+  } catch (err: any) {
+    console.warn('[Meeting Yjs] Snapshot save warning:', err?.message || err);
+  }
+}
+
+/**
+ * Loads the latest persisted Yjs binary snapshot for a meeting, if any.
+ */
+export async function loadYjsSnapshot(meetingId: string): Promise<Uint8Array | null> {
+  if (!isNeonConfigured()) return null;
+  try {
+    await ensureMeetingSchema();
+    const db = getSql();
+    const rows = await db`
+      SELECT snapshot_data FROM public.yjs_snapshots
+      WHERE meeting_id = ${meetingId}
+      ORDER BY created_at DESC
+      LIMIT 1;
+    `;
+    if (rows && rows.length > 0 && rows[0].snapshot_data) {
+      return new Uint8Array(rows[0].snapshot_data);
+    }
+  } catch (err: any) {
+    console.warn('[Meeting Yjs] Snapshot load warning:', err?.message || err);
+  }
+  return null;
 }
 
 /**
