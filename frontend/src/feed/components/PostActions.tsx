@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ThumbsUp, ThumbsDown, Bookmark, MessageSquare, Eye } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, Bookmark, MessageSquare, Eye, GitFork } from 'lucide-react';
 
 interface PostActionsProps {
   postId: string;
@@ -9,10 +9,12 @@ interface PostActionsProps {
   hasLiked?: boolean;
   hasDisliked?: boolean;
   hasBookmarked?: boolean;
+  canFork?: boolean;
   onLike: () => void;
   onDislike: () => void;
   onBookmark?: () => void;
   onOpenComments: () => void;
+  onFork?: () => void;
 }
 
 function formatCompactNumber(num: number): string {
