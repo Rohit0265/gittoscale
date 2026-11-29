@@ -279,10 +279,12 @@ export const PostCard: React.FC<PostCardProps> = ({
           hasLiked={post.has_liked}
           hasDisliked={post.has_disliked}
           hasBookmarked={post.has_bookmarked}
+          canFork={Boolean(post.architecture_data?.nodes?.length)}
           onLike={() => onLike(post.id)}
           onDislike={() => onDislike?.(post.id)}
           onBookmark={onBookmark ? () => onBookmark(post.id) : undefined}
           onOpenComments={() => onOpenComments(post)}
+          onFork={onFork ? () => onFork(post) : undefined}
         />
       </article>
 
