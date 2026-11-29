@@ -431,16 +431,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         </div>
       )}
 
-      {/* Share Modal */}
-      {isShareModalOpen && (
-        <ShareModal
-          title={`Profile of ${profile?.full_name || 'User'}`}
-          shareUrl={profileShareUrl}
-          isOpen={isShareModalOpen}
-          onClose={() => setIsShareModalOpen(false)}
-        />
-      )}
-
       {/* Edit Profile Modal */}
       {profile && isOwner && token && (
         <EditProfileModal
