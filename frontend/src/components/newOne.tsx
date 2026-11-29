@@ -149,7 +149,7 @@ export const NewOne: React.FC<NewOneProps> = ({
       {/* Main 2-Column Split Hero Layout */}
       <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center my-auto">
         {/* Left Column: Heading, Subtitle & Primary Actions */}
-        <div className="lg:col-span-7 flex flex-col items-start text-left relative">
+        <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left relative">
           {/* Ambient Lighting Glow Behind Headline */}
           <div className="absolute -top-14 -left-12 w-80 h-80 bg-gradient-to-br from-sky-400/15 via-indigo-500/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
 
