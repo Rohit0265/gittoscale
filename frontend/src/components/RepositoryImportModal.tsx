@@ -406,10 +406,6 @@ export const RepositoryImportModal: React.FC<RepositoryImportModalProps> = ({
                     <span className="font-semibold text-xs text-slate-900 dark:text-white truncate">
                       @{githubUser?.login || 'Connected User'}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
-                      <CheckCircle2 className="w-2.5 h-2.5" />
-                      <span>Private Repos Active</span>
-                    </span>
                   </div>
                 </div>
 
