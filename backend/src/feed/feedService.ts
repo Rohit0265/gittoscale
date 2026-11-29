@@ -106,17 +106,27 @@ export async function ensureFeedSchema(): Promise<void> {
     await db`ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS warnings JSONB DEFAULT '[]'::jsonb;`;
     await db`ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS suspended_at TIMESTAMPTZ;`;
     await db`ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS suspension_reason TEXT;`;
-    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS views_count INT DEFAULT 0;`;
+    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS visibility TEXT NOT NULL DEFAULT 'public';`;
+    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'published';`;
+    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS comments_enabled BOOLEAN NOT NULL DEFAULT true;`;
+    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS likes_count BIGINT NOT NULL DEFAULT 0;`;
+    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS dislikes_count BIGINT NOT NULL DEFAULT 0;`;
+    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS comments_count BIGINT NOT NULL DEFAULT 0;`;
+    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS views_count BIGINT DEFAULT 0;`;
+    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;`;
     await db`CREATE UNIQUE INDEX IF NOT EXISTS idx_profiles_username_unique ON public.profiles (LOWER(username)) WHERE username IS NOT NULL;`;
     await db`
-      CREATE TABLE IF NOT EXISTS public.feed_dislikes (
+      CREATE TABLE IF NOT EXISTS public.feed_reactions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         post_id UUID NOT NULL REFERENCES public.feed_posts(id) ON DELETE CASCADE,
         user_id TEXT NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+        reaction_type TEXT NOT NULL CHECK (reaction_type IN ('like', 'dislike')),
         created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
         UNIQUE(post_id, user_id)
       );
     `;
+    await db`CREATE INDEX IF NOT EXISTS idx_feed_reactions_post_id ON public.feed_reactions(post_id);`;
+    await db`CREATE INDEX IF NOT EXISTS idx_feed_reactions_user_id ON public.feed_reactions(user_id);`;
     await db`
       CREATE TABLE IF NOT EXISTS public.feed_bookmarks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -278,11 +288,11 @@ export async function getFeedPosts(
             COALESCE(c_count.count, 0)::int as comment_count,
             COALESCE(p.views_count, 0)::int as views_count,
             CASE 
-              WHEN ${currentUserId || null}::text IS NOT NULL AND user_likes.id IS NOT NULL THEN true 
+              WHEN ${currentUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'like' THEN true 
               ELSE false 
             END as has_liked,
             CASE 
-              WHEN ${currentUserId || null}::text IS NOT NULL AND user_dislikes.id IS NOT NULL THEN true 
+              WHEN ${currentUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'dislike' THEN true 
               ELSE false 
             END as has_disliked,
             CASE 
@@ -296,7 +306,8 @@ export async function getFeedPosts(
             ON author_follow.following_id = p.user_id AND author_follow.follower_id = ${currentUserId}::text
           LEFT JOIN (
             SELECT post_id, count(*)::int as count 
-            FROM public.feed_likes 
+            FROM public.feed_reactions 
+            WHERE reaction_type = 'like'
             GROUP BY post_id
           ) l_count ON l_count.post_id = p.id
           LEFT JOIN (
@@ -304,12 +315,11 @@ export async function getFeedPosts(
             FROM public.feed_comments 
             GROUP BY post_id
           ) c_count ON c_count.post_id = p.id
-          LEFT JOIN public.feed_likes user_likes 
-            ON user_likes.post_id = p.id AND user_likes.user_id = ${currentUserId || null}::text
-          LEFT JOIN public.feed_dislikes user_dislikes
-            ON user_dislikes.post_id = p.id AND user_dislikes.user_id = ${currentUserId || null}::text
+          LEFT JOIN public.feed_reactions user_reaction 
+            ON user_reaction.post_id = p.id AND user_reaction.user_id = ${currentUserId || null}::text
           LEFT JOIN public.feed_bookmarks user_bookmarks
             ON user_bookmarks.post_id = p.id AND user_bookmarks.user_id = ${currentUserId || null}::text
+          WHERE p.deleted_at IS NULL AND p.status = 'published'
           ORDER BY p.created_at DESC
           LIMIT ${limit} OFFSET ${offset};
         `
@@ -331,11 +341,11 @@ export async function getFeedPosts(
             COALESCE(c_count.count, 0)::int as comment_count,
             COALESCE(p.views_count, 0)::int as views_count,
             CASE 
-              WHEN ${currentUserId || null}::text IS NOT NULL AND user_likes.id IS NOT NULL THEN true 
+              WHEN ${currentUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'like' THEN true 
               ELSE false 
             END as has_liked,
             CASE 
-              WHEN ${currentUserId || null}::text IS NOT NULL AND user_dislikes.id IS NOT NULL THEN true 
+              WHEN ${currentUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'dislike' THEN true 
               ELSE false 
             END as has_disliked,
             CASE 
@@ -350,7 +360,8 @@ export async function getFeedPosts(
           JOIN public.profiles pr ON pr.id = p.user_id
           LEFT JOIN (
             SELECT post_id, count(*)::int as count 
-            FROM public.feed_likes 
+            FROM public.feed_reactions 
+            WHERE reaction_type = 'like'
             GROUP BY post_id
           ) l_count ON l_count.post_id = p.id
           LEFT JOIN (
@@ -358,14 +369,13 @@ export async function getFeedPosts(
             FROM public.feed_comments 
             GROUP BY post_id
           ) c_count ON c_count.post_id = p.id
-          LEFT JOIN public.feed_likes user_likes 
-            ON user_likes.post_id = p.id AND user_likes.user_id = ${currentUserId || null}::text
-          LEFT JOIN public.feed_dislikes user_dislikes
-            ON user_dislikes.post_id = p.id AND user_dislikes.user_id = ${currentUserId || null}::text
+          LEFT JOIN public.feed_reactions user_reaction 
+            ON user_reaction.post_id = p.id AND user_reaction.user_id = ${currentUserId || null}::text
           LEFT JOIN public.feed_bookmarks user_bookmarks
             ON user_bookmarks.post_id = p.id AND user_bookmarks.user_id = ${currentUserId || null}::text
           LEFT JOIN public.feed_follows author_follow
             ON author_follow.following_id = p.user_id AND author_follow.follower_id = ${currentUserId || null}::text
+          WHERE p.deleted_at IS NULL AND p.status = 'published' AND p.visibility = 'public'
           ORDER BY p.created_at DESC
           LIMIT ${limit} OFFSET ${offset};
         `;
@@ -478,11 +488,11 @@ export async function getPostById(postId: string, currentUserId?: string): Promi
         COALESCE(c_count.count, 0)::int as comment_count,
         COALESCE(p.views_count, 0)::int as views_count,
         CASE 
-          WHEN ${currentUserId || null}::text IS NOT NULL AND user_likes.id IS NOT NULL THEN true 
+          WHEN ${currentUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'like' THEN true 
           ELSE false 
         END as has_liked,
         CASE 
-          WHEN ${currentUserId || null}::text IS NOT NULL AND user_dislikes.id IS NOT NULL THEN true 
+          WHEN ${currentUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'dislike' THEN true 
           ELSE false 
         END as has_disliked,
         CASE 
@@ -493,7 +503,8 @@ export async function getPostById(postId: string, currentUserId?: string): Promi
       JOIN public.profiles pr ON pr.id = p.user_id
       LEFT JOIN (
         SELECT post_id, count(*)::int as count 
-        FROM public.feed_likes 
+        FROM public.feed_reactions 
+        WHERE reaction_type = 'like'
         GROUP BY post_id
       ) l_count ON l_count.post_id = p.id
       LEFT JOIN (
@@ -501,13 +512,11 @@ export async function getPostById(postId: string, currentUserId?: string): Promi
         FROM public.feed_comments 
         GROUP BY post_id
       ) c_count ON c_count.post_id = p.id
-      LEFT JOIN public.feed_likes user_likes 
-        ON user_likes.post_id = p.id AND user_likes.user_id = ${currentUserId || null}::text
-      LEFT JOIN public.feed_dislikes user_dislikes
-        ON user_dislikes.post_id = p.id AND user_dislikes.user_id = ${currentUserId || null}::text
+      LEFT JOIN public.feed_reactions user_reaction 
+        ON user_reaction.post_id = p.id AND user_reaction.user_id = ${currentUserId || null}::text
       LEFT JOIN public.feed_bookmarks user_bookmarks
         ON user_bookmarks.post_id = p.id AND user_bookmarks.user_id = ${currentUserId || null}::text
-      WHERE p.id = ${postId}
+      WHERE p.id = ${postId} AND p.deleted_at IS NULL
       LIMIT 1;
     `;
 
@@ -820,9 +829,12 @@ export async function deleteFeedPost(postId: string, userId: string): Promise<bo
     // 1. Purge media from Cloudflare R2 and local disk
     await cleanPostMedia(checkRows[0].media_url, checkRows[0].media_metadata);
 
-    // 2. Delete post row from PostgreSQL (Neon) - cascades foreign keys
+    // 2. Soft-delete post row in PostgreSQL (Neon)
     await db`
-      DELETE FROM public.feed_posts WHERE id = ${postId} AND user_id = ${userId};
+      UPDATE public.feed_posts
+      SET deleted_at = timezone('utc'::text, now()),
+          updated_at = timezone('utc'::text, now())
+      WHERE id = ${postId} AND user_id = ${userId} AND deleted_at IS NULL;
     `;
     return true;
   } catch (err: any) {
@@ -848,39 +860,46 @@ export async function toggleFeedLike(postId: string, userId: string): Promise<{ 
   try {
     const db = getSql();
 
-    // Check if post exists
-    const postCheck = await db`SELECT id FROM public.feed_posts WHERE id = ${postId} LIMIT 1;`;
+    // Check if post exists and is active
+    const postCheck = await db`SELECT id FROM public.feed_posts WHERE id = ${postId} AND deleted_at IS NULL LIMIT 1;`;
     if (!postCheck || postCheck.length === 0) {
       throw new Error('POST_NOT_FOUND');
     }
 
-    const existingLike = await db`
-      SELECT id FROM public.feed_likes WHERE post_id = ${postId} AND user_id = ${userId} LIMIT 1;
+    const existingReaction = await db`
+      SELECT id, reaction_type FROM public.feed_reactions WHERE post_id = ${postId} AND user_id = ${userId} LIMIT 1;
     `;
 
     let liked = false;
-    if (existingLike && existingLike.length > 0) {
+    if (existingReaction && existingReaction.length > 0 && existingReaction[0].reaction_type === 'like') {
       await db`
-        DELETE FROM public.feed_likes WHERE post_id = ${postId} AND user_id = ${userId};
+        DELETE FROM public.feed_reactions WHERE post_id = ${postId} AND user_id = ${userId};
       `;
       liked = false;
     } else {
       await db`
-        INSERT INTO public.feed_likes (post_id, user_id, created_at)
-        VALUES (${postId}, ${userId}, timezone('utc'::text, now()))
-        ON CONFLICT (post_id, user_id) DO NOTHING;
-      `;
-      // When liking, remove any dislike
-      await db`
-        DELETE FROM public.feed_dislikes WHERE post_id = ${postId} AND user_id = ${userId};
+        INSERT INTO public.feed_reactions (post_id, user_id, reaction_type, created_at)
+        VALUES (${postId}, ${userId}, 'like', timezone('utc'::text, now()))
+        ON CONFLICT (post_id, user_id) DO UPDATE SET reaction_type = 'like', created_at = timezone('utc'::text, now());
       `;
       liked = true;
     }
 
-    const countResult = await db`
-      SELECT count(*)::int as count FROM public.feed_likes WHERE post_id = ${postId};
+    const countsResult = await db`
+      SELECT
+        COUNT(*) FILTER (WHERE reaction_type = 'like')::int AS likes_count,
+        COUNT(*) FILTER (WHERE reaction_type = 'dislike')::int AS dislikes_count
+      FROM public.feed_reactions
+      WHERE post_id = ${postId};
     `;
-    const count = Number(countResult[0]?.count) || 0;
+    const count = Number(countsResult[0]?.likes_count) || 0;
+    const dislikesCount = Number(countsResult[0]?.dislikes_count) || 0;
+
+    await db`
+      UPDATE public.feed_posts
+      SET likes_count = ${count}, dislikes_count = ${dislikesCount}
+      WHERE id = ${postId};
+    `;
 
     return { liked, count };
   } catch (err: any) {
