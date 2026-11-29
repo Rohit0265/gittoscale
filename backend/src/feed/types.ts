@@ -29,6 +29,7 @@ export interface FeedPost {
   media_type?: 'image' | 'video' | null;
   media_metadata?: MediaMetadata | null;
   media_items?: MediaItem[];
+  architecture_data?: any | null;
   created_at: string;
   updated_at: string;
   author: {

@@ -190,7 +190,7 @@ router.post('/posts', requireAuth, async (req: AuthenticatedRequest, res: Respon
       return;
     }
 
-    const { content, mediaUrl, mediaType, mediaItems } = req.body;
+    const { content, mediaUrl, mediaType, mediaItems, architectureData } = req.body;
 
     if (!content || typeof content !== 'string' || content.trim().length === 0) {
       res.status(400).json({
@@ -226,6 +226,7 @@ router.post('/posts', requireAuth, async (req: AuthenticatedRequest, res: Respon
       mediaUrl: mediaUrl || null,
       mediaType: sanitizedMediaType,
       mediaItems: Array.isArray(mediaItems) ? mediaItems : undefined,
+      architectureData: architectureData && typeof architectureData === 'object' ? architectureData : null,
       authorName: resolvedAuthorName,
       authorEmail: resolvedAuthorEmail,
     });
