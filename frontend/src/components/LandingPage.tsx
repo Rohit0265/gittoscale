@@ -514,7 +514,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
           <div className="mb-12 max-w-2xl">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black leading-[0.94] tracking-tight text-slate-900 dark:text-white">
               {/* Mobile View (< sm): separate highlight per line */}
-              <span className="sm:hidden flex flex-col items-start">
+              <span className="sm:hidden flex flex-col items-center">
                 <PenHighlight className="block w-fit" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
                   Who benefits
                 </PenHighlight>
@@ -532,7 +532,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
                 </PenHighlight>
               </span>
             </h2>
-            <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-neutral-400">
+            <p className="mt-3 text-center sm:text-left text-base sm:text-lg text-slate-600 dark:text-neutral-400">
               Whether generating greenfield architectures from text or stress-testing existing production codebases, GitToScale helps teams prevent outages before deployment.
             </p>
           </div>
