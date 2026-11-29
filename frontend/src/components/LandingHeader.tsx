@@ -11,6 +11,7 @@ import {
   Settings,
   CreditCard,
   ChevronDown,
+  Sparkles,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
@@ -251,27 +252,46 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
                             onClick={handleProfileClick}
                             className="group flex items-center gap-2.5 w-full pl-6 pr-3 py-2 text-xs font-medium text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-neutral-800/80 transition-colors cursor-pointer text-left"
                           >
-                            <User className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400 group-hover:text-indigo-500 transition-colors shrink-0" />
+                            <User className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0" />
                             <span className="truncate">Your Profile</span>
                           </button>
 
-                          {/* 2. History */}
+                          {/* 2. Plan */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsProfileOpen(false);
+                              setIsSettingsOpen(false);
+                              if (onNavigate) {
+                                onNavigate('payment');
+                              } else {
+                                window.history.pushState({}, '', '/payment');
+                                window.dispatchEvent(new PopStateEvent('popstate'));
+                              }
+                            }}
+                            className="group flex items-center gap-2.5 w-full pl-6 pr-3 py-2 text-xs font-medium text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-neutral-800/80 transition-colors cursor-pointer text-left"
+                          >
+                            <Sparkles className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0" />
+                            <span className="truncate">Plan</span>
+                          </button>
+
+                          {/* 3. History */}
                           <button
                             type="button"
                             onClick={handleHistoryClick}
                             className="group flex items-center gap-2.5 w-full pl-6 pr-3 py-2 text-xs font-medium text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-neutral-800/80 transition-colors cursor-pointer text-left"
                           >
-                            <History className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400 group-hover:text-indigo-500 transition-colors shrink-0" />
+                            <History className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0" />
                             <span className="truncate">History</span>
                           </button>
 
-                          {/* 3. Payment History */}
+                          {/* 4. Payment History */}
                           <button
                             type="button"
                             onClick={handlePaymentHistoryClick}
                             className="group flex items-center gap-2.5 w-full pl-6 pr-3 py-2 text-xs font-medium text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-neutral-800/80 transition-colors cursor-pointer text-left"
                           >
-                            <CreditCard className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400 group-hover:text-indigo-500 transition-colors shrink-0" />
+                            <CreditCard className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0" />
                             <span className="truncate">Payment History</span>
                           </button>
                         </motion.div>
