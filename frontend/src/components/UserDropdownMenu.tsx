@@ -161,24 +161,7 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
   if (variant === 'app') {
     return (
       <div className="w-52 rounded-2xl border border-slate-200/90 dark:border-neutral-800/90 bg-white dark:bg-[#121214] shadow-2xl p-2 flex flex-col gap-0.5 backdrop-blur-xl">
-        {/* 1. History */}
-        {onOpenHistory && (
-          <button
-            type="button"
-            onClick={() => {
-              onClose?.();
-              onOpenHistory();
-            }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800/60 transition-colors cursor-pointer group text-left"
-          >
-            <History className="w-4 h-4 text-slate-500 dark:text-neutral-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
-            <span className="group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-              History
-            </span>
-          </button>
-        )}
-
-        {/* Pricing & Plans */}
+        {/* 1. Plan */}
         <button
           type="button"
           onClick={() => {
@@ -190,9 +173,26 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
         >
           <Sparkles className="w-4 h-4 text-slate-500 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors" />
           <span className="group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-            Pricing &amp; Pro
+            Plan &amp; Billing
           </span>
         </button>
+
+        {/* 2. History */}
+        {onOpenHistory && (
+          <button
+            type="button"
+            onClick={() => {
+              onClose?.();
+              onOpenHistory();
+            }}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800/60 transition-colors cursor-pointer group text-left"
+          >
+            <History className="w-4 h-4 text-slate-500 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors" />
+            <span className="group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              History
+            </span>
+          </button>
+        )}
 
         {/* 2. Theme */}
         <div className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 dark:text-neutral-200">
@@ -396,24 +396,7 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
           </button>
         )}
 
-        {/* Your History */}
-        {onOpenHistory && (
-          <button
-            type="button"
-            onClick={() => {
-              onClose?.();
-              onOpenHistory();
-            }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800/60 transition-colors cursor-pointer group text-left"
-          >
-            <History className="w-4 h-4 text-slate-500 dark:text-neutral-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
-            <span className="group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-              Your History
-            </span>
-          </button>
-        )}
-
-        {/* Pricing & Pro */}
+        {/* Plan & Billing */}
         <button
           type="button"
           onClick={() => {
@@ -425,9 +408,26 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
         >
           <Sparkles className="w-4 h-4 text-slate-500 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors" />
           <span className="group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-            Pricing &amp; Pro
+            Plan &amp; Billing
           </span>
         </button>
+
+        {/* Your History */}
+        {onOpenHistory && (
+          <button
+            type="button"
+            onClick={() => {
+              onClose?.();
+              onOpenHistory();
+            }}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800/60 transition-colors cursor-pointer group text-left"
+          >
+            <History className="w-4 h-4 text-slate-500 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors" />
+            <span className="group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+              Your History
+            </span>
+          </button>
+        )}
 
         <div className="my-1 border-t border-slate-100 dark:border-neutral-800/70" />
 
