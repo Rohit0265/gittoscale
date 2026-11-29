@@ -2892,6 +2892,14 @@ export const App: React.FC = () => {
                   type: 'image',
                 },
               ],
+              architectureData: {
+                nodes,
+                edges,
+                basicGraph: basicGraphCacheRef.current || { nodes, edges },
+                detailedGraph: viewMode === 'detailed' ? { nodes, edges } : (detailedGraphCacheRef.current || undefined),
+                title: titleName,
+                prompt: activePromptText || titleName,
+              },
             });
 
             window.history.pushState({}, '', '/feed');
