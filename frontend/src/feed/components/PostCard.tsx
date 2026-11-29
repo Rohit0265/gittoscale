@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { remarkHardBreaks } from './RichPostInput';
 import { FeedPost } from '../types';
 import { formatRelativeTime } from '../utils/formatTime';
 import { PostActions } from './PostActions';
@@ -211,7 +212,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             }`}
           >
             <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
+              remarkPlugins={[remarkGfm, remarkHardBreaks]}
               components={{
                 p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
                 a: ({ node, ...props }) => (

@@ -1,6 +1,43 @@
 import React, { useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+
+/**
+ * Remark plugin that preserves single-Enter line breaks inside Markdown paragraphs
+ * so pressing Enter once renders a visible new line in Preview and PostCard.
+ */
+export function remarkHardBreaks() {
+  return (tree: any) => {
+    const visit = (node: any) => {
+      if (!node || !Array.isArray(node.children)) return;
+      if (node.type === 'paragraph') {
+        const nextChildren: any[] = [];
+        for (const child of node.children) {
+          if (child.type === 'text' && typeof child.value === 'string' && child.value.includes('\n')) {
+            const parts = child.value.split('\n');
+            parts.forEach((part: string, idx: number) => {
+              if (part.length > 0) {
+                nextChildren.push({ type: 'text', value: part });
+              }
+              if (idx < parts.length - 1) {
+                nextChildren.push({ type: 'break' });
+              }
+            });
+          } else {
+            visit(child);
+            nextChildren.push(child);
+          }
+        }
+        node.children = nextChildren;
+      } else {
+        for (const child of node.children) {
+          visit(child);
+        }
+      }
+    };
+    visit(tree);
+  };
+}
 import {
   Bold,
   Italic,
@@ -90,6 +127,70 @@ export const RichPostInput: React.FC<RichPostInputProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter') {
+      // Prevent parent forms/modals from hijacking Enter inside the rich text area
+      e.stopPropagation();
+
+      if (!e.shiftKey && !e.ctrlKey && !e.metaKey) {
+        const textarea = textareaRef.current;
+        if (textarea && textarea.selectionStart === textarea.selectionEnd) {
+          const pos = textarea.selectionStart;
+          const lastNewline = value.lastIndexOf('\n', pos - 1);
+          const lineStart = lastNewline === -1 ? 0 : lastNewline + 1;
+          const currentLine = value.slice(lineStart, pos);
+
+          const bulletMatch = currentLine.match(/^(\s*[-*>]\s+)(.*)$/);
+          const numberedMatch = currentLine.match(/^(\s*)(\d+)\.\s+(.*)$/);
+
+          if (bulletMatch) {
+            e.preventDefault();
+            const [, prefix, rest] = bulletMatch;
+            if (!rest.trim()) {
+              // Empty list item -> exit list
+              const nextVal = value.slice(0, lineStart) + '\n' + value.slice(pos);
+              onChange(nextVal);
+              requestAnimationFrame(() => {
+                textarea.focus();
+                textarea.setSelectionRange(lineStart + 1, lineStart + 1);
+              });
+            } else {
+              const insertion = `\n${prefix}`;
+              const nextVal = value.slice(0, pos) + insertion + value.slice(pos);
+              onChange(nextVal);
+              requestAnimationFrame(() => {
+                textarea.focus();
+                textarea.setSelectionRange(pos + insertion.length, pos + insertion.length);
+              });
+            }
+            return;
+          }
+
+          if (numberedMatch) {
+            e.preventDefault();
+            const [, indent, numStr, rest] = numberedMatch;
+            if (!rest.trim()) {
+              const nextVal = value.slice(0, lineStart) + '\n' + value.slice(pos);
+              onChange(nextVal);
+              requestAnimationFrame(() => {
+                textarea.focus();
+                textarea.setSelectionRange(lineStart + 1, lineStart + 1);
+              });
+            } else {
+              const insertion = `\n${indent}${Number(numStr) + 1}. `;
+              const nextVal = value.slice(0, pos) + insertion + value.slice(pos);
+              onChange(nextVal);
+              requestAnimationFrame(() => {
+                textarea.focus();
+                textarea.setSelectionRange(pos + insertion.length, pos + insertion.length);
+              });
+            }
+            return;
+          }
+        }
+      }
+      return;
+    }
+
     if (e.ctrlKey || e.metaKey) {
       if (e.key === 'b' || e.key === 'B') {
         e.preventDefault();
@@ -266,7 +367,7 @@ export const RichPostInput: React.FC<RichPostInputProps> = ({
           {value.trim() ? (
             <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1.5 prose-headings:my-2 prose-code:bg-slate-200 dark:prose-code:bg-neutral-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded-sm">
               <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
+                remarkPlugins={[remarkGfm, remarkHardBreaks]}
                 components={{
                   a: ({ node, ...props }) => (
                     <a
