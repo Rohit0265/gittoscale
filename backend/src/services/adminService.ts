@@ -377,7 +377,8 @@ export async function getAdminUserPosts(targetUserId: string): Promise<FeedPost[
       LEFT JOIN public.profiles pr ON pr.id::text = p.user_id::text
       LEFT JOIN (
         SELECT post_id, count(*)::int as like_count 
-        FROM public.feed_likes 
+        FROM public.feed_reactions 
+        WHERE reaction_type = 'like'
         GROUP BY post_id
       ) l ON l.post_id = p.id
       LEFT JOIN (
@@ -665,8 +666,7 @@ export async function adminDeletePost(postId: string): Promise<boolean> {
   try {
     const db = getSql();
     // Clean up dependent child tables first to avoid any foreign key constraint issues
-    await db`DELETE FROM public.feed_likes WHERE post_id = ${postId};`;
-    await db`DELETE FROM public.feed_dislikes WHERE post_id = ${postId};`;
+    await db`DELETE FROM public.feed_reactions WHERE post_id = ${postId};`;
     await db`DELETE FROM public.feed_bookmarks WHERE post_id = ${postId};`;
     await db`DELETE FROM public.feed_comments WHERE post_id = ${postId};`;
     const res = await db`DELETE FROM public.feed_posts WHERE id = ${postId} RETURNING id;`;
