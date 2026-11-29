@@ -24,6 +24,7 @@ interface PostCardProps {
   onNavigateToProfile: (userId: string) => void;
   onToggleFollow?: (targetUserId: string) => Promise<any>;
   onOpenSignIn?: () => void;
+  onFork?: (post: FeedPost) => void;
 }
 
 export const PostCard: React.FC<PostCardProps> = ({

@@ -38,6 +38,7 @@ interface ProfilePageProps {
   onSignOut?: () => void;
   onNavigateToProfile: (userId: string) => void;
   onNavigate?: (route: string) => void;
+  onForkPost?: (post: import('../types').FeedPost) => void;
 }
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({
@@ -53,6 +54,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onSignOut,
   onNavigateToProfile,
   onNavigate,
+  onForkPost,
 }) => {
   const { profile, setProfile, posts, loading, error, toggleFollow, setPosts } = useProfile({
     userId: profileId,
@@ -394,6 +396,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   onNavigateToProfile={onNavigateToProfile}
                   onToggleFollow={toggleFollow}
                   onOpenSignIn={onOpenAuth}
+                  onFork={onForkPost}
                 />
               ))}
             </div>

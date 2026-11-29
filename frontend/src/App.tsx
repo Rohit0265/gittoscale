@@ -360,6 +360,7 @@ export const App: React.FC = () => {
   const [pendingFeedPost, setPendingFeedPost] = useState<{
     content?: string;
     media?: import('./feed/components/CreatePost').InitialPostMedia[];
+    architectureData?: any | null;
   } | null>(null);
 
   // Selected mandatory parameters for AI Architect chat
@@ -2175,6 +2176,43 @@ export const App: React.FC = () => {
     [incomingTrafficRate, durationSeconds, triggerSimulation, user?.id]
   );
 
+  const handleForkFeedPost = useCallback(
+    async (post: { id: string; content: string; architecture_data?: any | null; author?: { full_name?: string } }) => {
+      const archData = post.architecture_data;
+      if (!archData || (!Array.isArray(archData.nodes) && !archData.detailedGraph)) return;
+
+      const rawTitle = archData.title || archData.prompt || `Forked design from ${post.author?.full_name || 'Community'}`;
+      const forkTitle = `Forked: ${String(rawTitle).slice(0, 50)}`;
+      const forkPrompt = archData.prompt || forkTitle;
+      const newProjectId = 'fork_' + Date.now().toString(36);
+
+      // Save forked architecture as a new project in the user's History Dashboard when signed in
+      const token = await getAuthToken();
+      if (token && user) {
+        try {
+          await api.saveArchitectureHistory(token, {
+            title: forkTitle,
+            prompt: forkPrompt,
+            generationConfig: {
+              forkedFromPostId: post.id,
+              projectId: newProjectId,
+              incomingTrafficRate,
+              durationSeconds,
+              viewMode: 'detailed',
+            },
+            architectureData: archData,
+            status: 'completed',
+          });
+        } catch (err) {
+          console.warn('[App] Could not persist forked architecture to history:', err);
+        }
+      }
+
+      handleOpenArchitectureFromHistory(archData, forkPrompt, forkTitle, newProjectId);
+    },
+    [getAuthToken, user, incomingTrafficRate, durationSeconds, handleOpenArchitectureFromHistory]
+  );
+
   const handleOpenRepositoryFromHistory = useCallback(
     (archData: any, _repoName: string, _repoUrl: string, id?: string) => {
       if (!archData) return;
@@ -2231,6 +2269,43 @@ export const App: React.FC = () => {
       }, 750);
     },
     [incomingTrafficRate, durationSeconds, triggerSimulation, user?.id]
+  );
+
+  const handleForkFeedPost = useCallback(
+    async (post: { id: string; content: string; architecture_data?: any | null; author?: { full_name?: string } }) => {
+      const archData = post.architecture_data;
+      if (!archData || (!Array.isArray(archData.nodes) && !archData.detailedGraph)) return;
+
+      const rawTitle = archData.title || archData.prompt || `Forked design from ${post.author?.full_name || 'Community'}`;
+      const forkTitle = `Forked: ${String(rawTitle).slice(0, 50)}`;
+      const forkPrompt = archData.prompt || forkTitle;
+      const newProjectId = 'fork_' + Date.now().toString(36);
+
+      // Save forked architecture as a new project in the user's History Dashboard when signed in
+      const token = await getAuthToken();
+      if (token && user) {
+        try {
+          await api.saveArchitectureHistory(token, {
+            title: forkTitle,
+            prompt: forkPrompt,
+            generationConfig: {
+              forkedFromPostId: post.id,
+              projectId: newProjectId,
+              incomingTrafficRate,
+              durationSeconds,
+              viewMode: 'detailed',
+            },
+            architectureData: archData,
+            status: 'completed',
+          });
+        } catch (err) {
+          console.warn('[App] Could not persist forked architecture to history:', err);
+        }
+      }
+
+      handleOpenArchitectureFromHistory(archData, forkPrompt, forkTitle, newProjectId);
+    },
+    [getAuthToken, user, incomingTrafficRate, durationSeconds, handleOpenArchitectureFromHistory]
   );
 
   const selectedNode = nodes.find((n) => n.id === selectedNodeId);
@@ -2350,6 +2425,7 @@ export const App: React.FC = () => {
             setCurrentView('signup');
           }}
           onNavigate={handleNavigate}
+          onForkPost={handleForkFeedPost}
         />
       </Suspense>
     );
@@ -2364,6 +2440,7 @@ export const App: React.FC = () => {
           isDark={isDark}
           pendingPost={pendingFeedPost}
           onClearPendingPost={() => setPendingFeedPost(null)}
+          onForkPost={handleForkFeedPost}
           onToggleTheme={handleToggleTheme}
           onGoHome={handleGoHome}
           onOpenAuth={() => {
@@ -2418,6 +2495,7 @@ export const App: React.FC = () => {
             setCurrentView('feed-profile');
           }}
           onNavigate={handleNavigate}
+          onForkPost={handleForkFeedPost}
         />
       </Suspense>
     );
@@ -2447,6 +2525,7 @@ export const App: React.FC = () => {
           isDark={isDark}
           onToggleTheme={handleToggleTheme}
           onNavigate={handleNavigate}
+          onForkPost={handleForkFeedPost}
         />
       </Suspense>
     );
@@ -2464,6 +2543,7 @@ export const App: React.FC = () => {
           isDark={isDark}
           onToggleTheme={handleToggleTheme}
           onNavigate={handleNavigate}
+          onForkPost={handleForkFeedPost}
         />
       </Suspense>
     );
@@ -2485,6 +2565,7 @@ export const App: React.FC = () => {
           isDark={isDark}
           onToggleTheme={handleToggleTheme}
           onNavigate={handleNavigate}
+          onForkPost={handleForkFeedPost}
         />
       </Suspense>
     );
@@ -2548,6 +2629,7 @@ export const App: React.FC = () => {
           onToggleTheme={handleToggleTheme}
           onGoHome={handleGoHome}
           onNavigate={handleNavigate}
+          onForkPost={handleForkFeedPost}
         />
       </Suspense>
     );
@@ -2564,6 +2646,7 @@ export const App: React.FC = () => {
             setCurrentView('simulator');
           }}
           onNavigate={handleNavigate}
+          onForkPost={handleForkFeedPost}
         />
       </Suspense>
     );
@@ -2585,6 +2668,7 @@ export const App: React.FC = () => {
             setCurrentView('signin');
           }}
           onNavigate={handleNavigate}
+          onForkPost={handleForkFeedPost}
         />
       </Suspense>
     );
@@ -2600,6 +2684,7 @@ export const App: React.FC = () => {
           onSignOut={signOut}
           onToggleTheme={handleToggleTheme}
           onNavigate={handleNavigate}
+          onForkPost={handleForkFeedPost}
           onOpenHistory={() => {
             window.history.pushState({}, '', '/history');
             setCurrentView('history');

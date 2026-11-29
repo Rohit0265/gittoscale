@@ -22,8 +22,10 @@ interface FeedPageProps {
   pendingPost?: {
     content?: string;
     media?: import('../components/CreatePost').InitialPostMedia[];
+    architectureData?: any | null;
   } | null;
   onClearPendingPost?: () => void;
+  onForkPost?: (post: import('../types').FeedPost) => void;
 }
 
 export const FeedPage: React.FC<FeedPageProps> = ({
@@ -38,6 +40,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
   onNavigateToProfile,
   pendingPost,
   onClearPendingPost,
+  onForkPost,
 }) => {
   const {
     posts,
@@ -256,6 +259,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
               onOpenSignIn={onOpenAuth}
               initialContent={pendingPost?.content}
               initialMedia={pendingPost?.media}
+              initialArchitectureData={pendingPost?.architectureData}
               onClearInitialMedia={onClearPendingPost}
             />
           )}
@@ -350,6 +354,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
                   onNavigateToProfile={onNavigateToProfile}
                   onToggleFollow={toggleFollow}
                   onOpenSignIn={onOpenAuth}
+                  onFork={onForkPost}
                 />
               ))}
               {hasMore && (

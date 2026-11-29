@@ -18,11 +18,13 @@ interface CreatePostProps {
     content: string,
     mediaUrl?: string | null,
     mediaType?: 'image' | 'video' | null,
-    mediaItems?: MediaItem[]
+    mediaItems?: MediaItem[],
+    architectureData?: any | null
   ) => Promise<any>;
   onOpenSignIn?: () => void;
   initialContent?: string;
   initialMedia?: InitialPostMedia[];
+  initialArchitectureData?: any | null;
   onClearInitialMedia?: () => void;
 }
 
@@ -40,9 +42,11 @@ export const CreatePost: React.FC<CreatePostProps> = ({
   onOpenSignIn,
   initialContent,
   initialMedia,
+  initialArchitectureData,
   onClearInitialMedia,
 }) => {
   const [content, setContent] = useState(initialContent || '');
+  const [architectureData, setArchitectureData] = useState<any | null>(initialArchitectureData || null);
   const [selectedMedia, setSelectedMedia] = useState<SelectedMedia[]>(() => {
     if (initialMedia && initialMedia.length > 0) {
       return initialMedia.map((m, i) => ({
@@ -78,7 +82,10 @@ export const CreatePost: React.FC<CreatePostProps> = ({
         formContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 150);
     }
-  }, [initialContent, initialMedia]);
+    if (initialArchitectureData) {
+      setArchitectureData(initialArchitectureData);
+    }
+  }, [initialContent, initialMedia, initialArchitectureData]);
 
   const handleSwap = (fromIdx: number, toIdx: number) => {
     if (toIdx < 0 || toIdx >= selectedMedia.length) return;
@@ -232,7 +239,8 @@ export const CreatePost: React.FC<CreatePostProps> = ({
       const primaryUrl = uploadedItems[0]?.url || null;
       const primaryType = uploadedItems[0]?.type || null;
 
-      await onPostCreated(content.trim(), primaryUrl, primaryType, uploadedItems);
+      await onPostCreated(content.trim(), primaryUrl, primaryType, uploadedItems, architectureData);
+      setArchitectureData(null);
       handleResetForm();
     } catch (err: any) {
       console.error('[CreatePost] Publish failed:', err);
@@ -262,6 +270,19 @@ export const CreatePost: React.FC<CreatePostProps> = ({
               minHeight="95px"
               maxWords={2500}
             />
+            {architectureData?.nodes?.length > 0 && (
+              <div className="mt-2 flex items-center justify-between px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100/80 dark:bg-neutral-900/70 text-[11px] text-neutral-700 dark:text-neutral-300">
+                <span>Interactive architecture attached ({architectureData.nodes.length} components) — readers can Fork it to their canvas</span>
+                <button
+                  type="button"
+                  onClick={() => setArchitectureData(null)}
+                  className="ml-2 p-0.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer"
+                  title="Detach interactive architecture"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
