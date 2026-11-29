@@ -534,12 +534,20 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
         {/* Voiceflow-Style Main Workflow Builder Canvas Showcase */}
         <div className="relative rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c10] shadow-xl overflow-hidden mb-12 sm:mb-16">
           {/* Interactive Canvas Area */}
-          <div className="relative bg-slate-50/60 dark:bg-[#07070a] p-4 sm:p-6 flex flex-col justify-between" style={{ minHeight: '520px' }}>
-            {/* Horizontal Tree Canvas: sending traffic from left to right */}
-            <div className="relative z-10 w-full overflow-x-auto py-2" style={{ minHeight: '480px' }}>
+          <div className="relative bg-slate-50/60 dark:bg-[#07070a] p-4 sm:p-6 flex flex-col justify-between">
+            {/* Horizontal Tree Canvas: scaled down on narrow screens so the full graph is visible without horizontal scrolling */}
+            <div className="relative z-10 w-full py-2" style={{ minHeight: '480px' }}>
               <div
-                className="relative w-full min-w-[850px] max-w-5xl mx-auto select-none"
-                style={{ height: '480px', minHeight: '480px' }}
+                className="relative mx-auto select-none origin-top-left sm:origin-center"
+                ref={(el) => {
+                  if (el) {
+                    const scale = Math.min(1, el.parentElement!.clientWidth / 1040);
+                    el.style.width = `${1040 / scale}px`;
+                    el.style.transform = `scale(${scale})`;
+                    el.style.height = `${480 / scale}px`;
+                  }
+                }}
+                style={{ width: '1040px', height: '480px', minHeight: '480px' }}
               >
                 {/* SVG Tree Connector Lines & Animated Left-to-Right Traffic Packets */}
                 <svg
