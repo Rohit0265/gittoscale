@@ -64,7 +64,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   useSmoothScroll({ lerp: 0.085, enabled: true });
 
   const [selectedPostForComments, setSelectedPostForComments] = useState<FeedPost | null>(null);
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isFollowLoading, setIsFollowLoading] = useState(false);
   const [followModalConfig, setFollowModalConfig] = useState<{
@@ -254,18 +253,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               ) : (
                 <div className="w-full h-full" style={{ background: defaultBannerBg }} />
               )}
-
-              {/* Edit Banner Shortcut Button if Owner */}
-              {isOwner && (
-                <button
-                  onClick={() => setIsEditModalOpen(true)}
-                  className="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white text-xs font-semibold flex items-center gap-1.5 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-md"
-                  title="Change background cover"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>Edit Cover</span>
-                </button>
-              )}
             </div>
 
             {/* Profile Info & Avatar */}
@@ -303,8 +290,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                     </span>
                   </div>
 
-                  {/* Actions: Edit Profile / Follow / Share */}
-                  <div className="flex items-center gap-2">
+                  {/* Actions: Edit Profile / Follow */}
+                  <div className="flex items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
                     {isOwner ? (
                       <button
                         onClick={() => setIsEditModalOpen(true)}
@@ -339,14 +326,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                         )}
                       </button>
                     )}
-
-                    <button
-                      onClick={() => setIsShareModalOpen(true)}
-                      className="p-2 rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900 text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-                      title="Share Profile Link"
-                    >
-                      <Share2 className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
 
