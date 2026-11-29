@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { PenHighlight } from './ui/PenShadowLine';
 import {
   Boxes,
@@ -426,29 +426,6 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
   const isDarkMode = isDark ?? (typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const canvasRef = useRef<HTMLDivElement>(null);
-
-  // Keep the whole architecture diagram inside the viewport on any screen width.
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const parent = canvas?.parentElement;
-    if (!canvas || !parent) return;
-
-    const fit = () => {
-      // On phones scale to fit; on larger screens render above natural size so the diagram feels substantial.
-      const scale = Math.max(0.78, Math.min(1.12, parent.clientWidth / 1000));
-      canvas.style.transform = `scale(${scale})`;
-
-      // Match the wrapper height to the scaled canvas so no empty band is left below it.
-      const scaledHeight = 480 * scale;
-      const wrapper = parent.parentElement;
-      if (wrapper) wrapper.style.minHeight = `${scaledHeight + 16}px`;
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(parent);
-    return () => observer.disconnect();
-  }, []);
 
   const currentStep = WORKFLOW_STEPS[activeStepIndex];
 
