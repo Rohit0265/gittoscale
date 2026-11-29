@@ -37,6 +37,7 @@ export const PostCard: React.FC<PostCardProps> = ({
   onNavigateToProfile,
   onToggleFollow,
   onOpenSignIn,
+  onFork,
 }) => {
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);

@@ -34,10 +34,12 @@ export const PostActions: React.FC<PostActionsProps> = ({
   hasLiked = false,
   hasDisliked = false,
   hasBookmarked = false,
+  canFork = false,
   onLike,
   onDislike,
   onBookmark,
   onOpenComments,
+  onFork,
 }) => {
   const [likeAnimating, setLikeAnimating] = useState(false);
   const [dislikeAnimating, setDislikeAnimating] = useState(false);
@@ -130,8 +132,24 @@ export const PostActions: React.FC<PostActionsProps> = ({
         )}
       </div>
 
-      {/* Right: Views & Comments */}
+      {/* Right: Fork (when architecture attached), Views & Comments */}
       <div className="flex items-center gap-1 sm:gap-2">
+        {canFork && onFork && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onFork();
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer"
+            title="Fork this architecture into your canvas & dashboard"
+            aria-label="Fork architecture to canvas"
+          >
+            <GitFork className="w-3.5 h-3.5" />
+            <span>Fork</span>
+          </button>
+        )}
+
         {/* Total Views of Post */}
         <div
           className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-neutral-400 select-none"
