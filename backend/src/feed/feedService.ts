@@ -462,6 +462,7 @@ export async function getFeedPosts(
           media_type: media.media_type,
           media_metadata: media.media_metadata,
           media_items: media.media_items,
+          architecture_data: r.architecture_data || null,
           created_at: r.created_at,
           updated_at: r.updated_at,
           author: {
@@ -552,6 +553,7 @@ export async function getPostById(postId: string, currentUserId?: string): Promi
       media_type: media.media_type,
       media_metadata: media.media_metadata,
       media_items: media.media_items,
+      architecture_data: r.architecture_data || null,
       created_at: r.created_at,
       updated_at: r.updated_at,
       author: {

@@ -150,7 +150,8 @@ export function useFeed({ token, userId, user }: UseFeedOptions) {
     content: string,
     mediaUrl?: string | null,
     mediaType?: 'image' | 'video' | null,
-    mediaItems?: import('../types').MediaItem[]
+    mediaItems?: import('../types').MediaItem[],
+    architectureData?: any | null
   ) => {
     if (!token) throw new Error('You must be signed in to post.');
     const authorName =
@@ -161,7 +162,7 @@ export function useFeed({ token, userId, user }: UseFeedOptions) {
     const authorEmail = user?.email;
 
     const newPost = await feedApi.createPost(
-      { content, mediaUrl, mediaType, mediaItems, authorName, authorEmail },
+      { content, mediaUrl, mediaType, mediaItems, architectureData, authorName, authorEmail },
       token
     );
     setPosts((prev) => [newPost, ...prev]);

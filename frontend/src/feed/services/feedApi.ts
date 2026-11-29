@@ -50,6 +50,7 @@ export const feedApi = {
       mediaUrl?: string | null;
       mediaType?: 'image' | 'video' | null;
       mediaItems?: MediaItem[];
+      architectureData?: any | null;
       authorName?: string;
       authorEmail?: string;
     },
