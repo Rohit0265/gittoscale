@@ -154,7 +154,7 @@ export const NewOne: React.FC<NewOneProps> = ({
           <div className="absolute -top-14 -left-12 w-80 h-80 bg-gradient-to-br from-sky-400/15 via-indigo-500/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
 
           {/* Main Headline */}
-          <h1 className="font-lora text-4xl sm:text-5xl md:text-6xl lg:text-[70px] font-bold tracking-[-0.025em] leading-[1.08] select-none text-slate-950 dark:text-white">
+          <h1 className="font-lora text-center lg:text-left text-4xl sm:text-5xl md:text-6xl lg:text-[70px] font-bold tracking-[-0.025em] leading-[1.08] select-none text-slate-950 dark:text-white">
             <span className="block drop-shadow-sm">
               Scale your <br />
               system
@@ -173,12 +173,12 @@ export const NewOne: React.FC<NewOneProps> = ({
           </h1>
 
           {/* Subheading / Explainer */}
-          <p className="font-aleo mt-5 sm:mt-6 text-base sm:text-lg md:text-xl text-slate-700 dark:text-neutral-300 leading-relaxed max-w-xl font-normal">
+          <p className="font-aleo text-center lg:text-left mx-auto lg:mx-0 mt-5 sm:mt-6 text-base sm:text-lg md:text-xl text-slate-700 dark:text-neutral-300 leading-relaxed max-w-xl font-normal">
             Turn text prompts into interactive system architectures or scan your GitHub repository. Simulate traffic, stress-test microservices, and eliminate bottlenecks before production.
           </p>
 
           {/* Action Button Row */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-8 sm:mt-9">
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 mt-8 sm:mt-9">
             {/* Primary Action: Start Blank Project */}
             {onStartBlankProject && (
               <button
