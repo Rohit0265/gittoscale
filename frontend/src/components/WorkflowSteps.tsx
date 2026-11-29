@@ -426,6 +426,23 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
   const isDarkMode = isDark ?? (typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+
+  // Keep the whole architecture diagram inside the viewport on any screen width.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const parent = canvas?.parentElement;
+    if (!canvas || !parent) return;
+
+    const fit = () => {
+      const scale = Math.min(1, parent.clientWidth / 1040);
+      canvas.style.transform = `scale(${scale})`;
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, []);
 
   const currentStep = WORKFLOW_STEPS[activeStepIndex];
 
@@ -539,14 +556,7 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
             <div className="relative z-10 w-full py-2" style={{ minHeight: '480px' }}>
               <div
                 className="relative mx-auto select-none origin-top-left sm:origin-center"
-                ref={(el) => {
-                  if (el) {
-                    const scale = Math.min(1, el.parentElement!.clientWidth / 1040);
-                    el.style.width = `${1040 / scale}px`;
-                    el.style.transform = `scale(${scale})`;
-                    el.style.height = `${480 / scale}px`;
-                  }
-                }}
+                ref={canvasRef}
                 style={{ width: '1040px', height: '480px', minHeight: '480px' }}
               >
                 {/* SVG Tree Connector Lines & Animated Left-to-Right Traffic Packets */}
