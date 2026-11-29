@@ -122,7 +122,7 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
       {/* Center: Meeting Code with Copy Button & Live Sync indicator (Code only visible to Host) */}
       <div className="flex items-center gap-2">
         {role === 'host' ? (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-xs text-slate-700 dark:text-neutral-200 shadow-2xs">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-xs text-slate-700 dark:text-neutral-200 shadow-sm">
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 syncStatus === 'synced'
@@ -152,7 +152,7 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
             </button>
           </div>
         ) : (
-          <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-xs text-slate-700 dark:text-neutral-200 shadow-2xs">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-xs text-slate-700 dark:text-neutral-200 shadow-sm">
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 syncStatus === 'synced'

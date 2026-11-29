@@ -15,7 +15,8 @@
     "start": "npm run start --workspace=backend"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "tailwindcss-animate": "^1.0.7"
   },
   "dependencies": {
     "@neon/config": "^1.9.5"

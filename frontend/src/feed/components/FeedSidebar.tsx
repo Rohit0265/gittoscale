@@ -213,7 +213,7 @@ export const FeedSidebar: React.FC<FeedSidebarProps> = ({
             fallbackClassName="w-20 h-20 rounded-full text-white text-2xl font-bold flex items-center justify-center uppercase border-4 border-white dark:border-[#0A0A0A] shadow-md group-hover:scale-105 transition-transform"
           />
 
-          <h3 className="mt-2.5 text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+          <h3 className="mt-2.5 text-base font-bold text-slate-900 dark:text-white transition-colors">
             {displayName}
           </h3>
           <span className="text-xs text-slate-500 dark:text-neutral-400 font-mono">
@@ -274,7 +274,7 @@ export const FeedSidebar: React.FC<FeedSidebarProps> = ({
         {/* <div className="pt-3 border-t border-slate-100 dark:border-neutral-800/80">
           <button
             onClick={() => onNavigateToProfile(user.id)}
-            className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200/80 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-900/60 hover:bg-slate-100 dark:hover:bg-neutral-800/80 hover:border-indigo-500/40 dark:hover:border-indigo-500/40 transition-all cursor-pointer group shadow-2xs"
+            className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200/80 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-900/60 hover:bg-slate-100 dark:hover:bg-neutral-800/80 hover:border-indigo-500/40 dark:hover:border-indigo-500/40 transition-all cursor-pointer group shadow-sm"
             title="View your profile"
           >
             <div className="flex items-center gap-2.5">

@@ -197,7 +197,7 @@ export const RequirementsForm: React.FC<RequirementsFormProps> = ({
               key={idx}
               type="button"
               onClick={() => handleSelectExample(ex)}
-              className="text-left p-3 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0E0E10] hover:border-indigo-500/50 hover:bg-slate-50 dark:hover:bg-neutral-900/60 transition-all shadow-2xs group cursor-pointer"
+              className="text-left p-3 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0E0E10] hover:border-indigo-500/50 hover:bg-slate-50 dark:hover:bg-neutral-900/60 transition-all shadow-sm group cursor-pointer"
             >
               <div className="flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-neutral-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                 <span>{ex.title}</span>

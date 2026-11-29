@@ -109,7 +109,8 @@ export const NewOne: React.FC<NewOneProps> = ({
 
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const val = query.trim() || placeholder;
+    // The rotating placeholder is decorative only — never submit a half-typed word.
+    const val = query.trim();
     if (val) {
       if (onStartProject) {
         onStartProject(val);
@@ -156,8 +157,7 @@ export const NewOne: React.FC<NewOneProps> = ({
           {/* Main Headline */}
           <h1 className="font-lora text-center lg:text-left text-4xl sm:text-5xl md:text-6xl lg:text-[70px] font-bold tracking-[-0.025em] leading-[1.08] select-none text-slate-950 dark:text-white">
             <span className="block drop-shadow-sm">
-              Scale your <br />
-              system
+              Scale your system
             </span>
             <span className="block mt-1">
               <span className="text-slate-900 dark:text-slate-200">
@@ -282,7 +282,7 @@ export const NewOne: React.FC<NewOneProps> = ({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {SCENARIO_CHIPS.map((chip) => {
                     const Icon = chip.icon;
                     return (
@@ -290,7 +290,7 @@ export const NewOne: React.FC<NewOneProps> = ({
                         key={chip.label}
                         type="button"
                         onClick={() => handleSetPrompt(chip.prompt)}
-                        className="chip-btn min-h-[44px] flex items-center space-x-2 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-900/80 dark:hover:bg-neutral-800 border border-slate-200 dark:border-neutral-800 hover:border-slate-300 dark:hover:border-neutral-700 text-slate-700 dark:text-neutral-300 text-xs px-3.5 py-2.5 rounded-lg transition-all duration-150 cursor-pointer shadow-2xs"
+                        className="chip-btn min-h-[44px] flex items-center justify-center space-x-2 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-900/80 dark:hover:bg-neutral-800 border border-slate-200 dark:border-neutral-800 hover:border-slate-300 dark:hover:border-neutral-700 text-slate-700 dark:text-neutral-200 text-xs sm:text-sm px-2.5 sm:px-3.5 py-2.5 rounded-lg transition-all duration-150 cursor-pointer shadow-sm"
                       >
                         <Icon className="text-slate-500 dark:text-neutral-300 text-xs w-3.5 h-3.5" />
                         <span>{chip.label}</span>

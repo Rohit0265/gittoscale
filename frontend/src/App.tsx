@@ -375,27 +375,17 @@ export const App: React.FC = () => {
     region: 'deploy_single',
   });
 
-  // Theme state: dark mode as default across all users & visitors
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('gitoscale-theme');
-      if (saved) return saved === 'dark';
-      // Default to dark mode
-      return true;
-    }
-    return true;
-  });
+  // Single source of truth: the pre-paint script in index.html owns the class.
+  const [isDark, setIsDark] = useState<boolean>(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  );
 
-  // When an authenticated user is present, respect their saved theme preference (default to dark if not set)
+  // The inline script already applied the stored theme before paint. React only
+  // mirrors it; `localStorage` is written exclusively by the explicit toggle.
   useEffect(() => {
-    if (user && typeof window !== 'undefined') {
-      const saved = localStorage.getItem('gitoscale-theme');
-      if (saved === 'light') {
-        setIsDark(false);
-      } else if (!saved) {
-        setIsDark(true);
-        localStorage.setItem('gitoscale-theme', 'dark');
-      }
+    if (!user || typeof window === 'undefined') return;
+    if (localStorage.getItem('gitoscale-theme') === 'light') {
+      setIsDark(false);
     }
   }, [user]);
 

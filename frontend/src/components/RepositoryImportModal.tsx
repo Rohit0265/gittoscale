@@ -514,7 +514,7 @@ export const RepositoryImportModal: React.FC<RepositoryImportModalProps> = ({
                             executeScan(repo.htmlUrl);
                           }}
                           disabled={loading}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black text-[11px] font-semibold transition-all shrink-0 flex items-center gap-1 shadow-2xs"
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black text-[11px] font-semibold transition-all shrink-0 flex items-center gap-1 shadow-sm"
                         >
                           <span>Scan</span>
                           <ArrowRight className="w-3 h-3" />
