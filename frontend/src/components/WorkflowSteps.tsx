@@ -435,8 +435,14 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
     if (!canvas || !parent) return;
 
     const fit = () => {
-      const scale = Math.min(1, parent.clientWidth / 1040);
+      // On phones scale to fit; on larger screens render above natural size so the diagram feels substantial.
+      const scale = Math.max(0.78, Math.min(1.12, parent.clientWidth / 1000));
       canvas.style.transform = `scale(${scale})`;
+
+      // Match the wrapper height to the scaled canvas so no empty band is left below it.
+      const scaledHeight = 480 * scale;
+      const wrapper = parent.parentElement;
+      if (wrapper) wrapper.style.minHeight = `${scaledHeight + 16}px`;
     };
     fit();
     const observer = new ResizeObserver(fit);
