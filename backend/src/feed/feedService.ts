@@ -128,6 +128,18 @@ export async function ensureFeedSchema(): Promise<void> {
     await db`CREATE INDEX IF NOT EXISTS idx_feed_reactions_post_id ON public.feed_reactions(post_id);`;
     await db`CREATE INDEX IF NOT EXISTS idx_feed_reactions_user_id ON public.feed_reactions(user_id);`;
     await db`
+      CREATE TABLE IF NOT EXISTS public.feed_post_media (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        post_id UUID NOT NULL REFERENCES public.feed_posts(id) ON DELETE CASCADE,
+        media_url TEXT NOT NULL,
+        media_type TEXT NOT NULL CHECK (media_type IN ('image', 'video')),
+        file_size BIGINT,
+        position INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+      );
+    `;
+    await db`CREATE INDEX IF NOT EXISTS idx_feed_post_media_post_pos ON public.feed_post_media(post_id, position ASC);`;
+    await db`
       CREATE TABLE IF NOT EXISTS public.feed_bookmarks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         post_id UUID NOT NULL REFERENCES public.feed_posts(id) ON DELETE CASCADE,
@@ -660,6 +672,26 @@ export async function createFeedPost(data: {
     }
 
     const newPostId = rows[0].id;
+
+    // Persist ordered media attachments in feed_post_media
+    if (items.length > 0) {
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i] as any;
+        if (!item?.url) continue;
+        await db`
+          INSERT INTO public.feed_post_media (post_id, media_url, media_type, file_size, position, created_at)
+          VALUES (
+            ${newPostId},
+            ${item.url},
+            ${item.type || 'image'},
+            ${typeof item.fileSize === 'number' ? item.fileSize : null},
+            ${i},
+            timezone('utc'::text, now())
+          );
+        `;
+      }
+    }
+
     const post = await getPostById(newPostId, data.userId);
     if (!post) throw new Error('Failed to retrieve newly created post');
     return post;
