@@ -9,7 +9,6 @@ import {
   Globe,
   Search,
   Key,
-  CheckCircle2,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
