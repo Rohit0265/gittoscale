@@ -118,7 +118,7 @@ export const RichPostInput: React.FC<RichPostInputProps> = ({
             onClick={() => setActiveTab('write')}
             className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all cursor-pointer ${
               activeTab === 'write'
-                ? 'bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-xs'
+                ? 'bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-white'
             }`}
           >
@@ -130,7 +130,7 @@ export const RichPostInput: React.FC<RichPostInputProps> = ({
             onClick={() => setActiveTab('preview')}
             className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all cursor-pointer ${
               activeTab === 'preview'
-                ? 'bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-xs'
+                ? 'bg-white dark:bg-neutral-900 text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-white'
             }`}
           >
@@ -256,7 +256,7 @@ export const RichPostInput: React.FC<RichPostInputProps> = ({
           rows={rows}
           disabled={disabled}
           style={{ minHeight }}
-          className="w-full bg-transparent px-3 sm:px-3.5 py-2.5 sm:py-3 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-hidden resize-y font-normal leading-relaxed"
+          className="w-full bg-transparent px-3 sm:px-3.5 py-2.5 sm:py-3 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none resize-y font-normal leading-relaxed"
         />
       ) : (
         <div

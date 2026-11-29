@@ -132,7 +132,7 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
                 onClose?.();
                 onOpenAuth();
               }}
-              className="group flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#18181b] text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-50 dark:hover:bg-[#202024] transition-colors cursor-pointer shadow-xs"
+              className="group flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#18181b] text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-50 dark:hover:bg-[#202024] transition-colors cursor-pointer shadow-sm"
             >
               <LogIn className="w-3.5 h-3.5 text-slate-600 dark:text-neutral-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
               <span>Log In</span>
@@ -146,7 +146,7 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
                 onClose?.();
                 onOpenSignUp();
               }}
-              className="group flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
+              className="group flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5 text-slate-300 dark:text-slate-700" />
               <span>Sign Up</span>
@@ -252,7 +252,7 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
             onClose?.();
             if (onNavigateToProfile) onNavigateToProfile(user.id);
           }}
-          className="group focus:outline-hidden cursor-pointer"
+          className="group focus:outline-none cursor-pointer"
           title="View profile"
         >
           <UserAvatar

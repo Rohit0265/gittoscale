@@ -223,7 +223,7 @@ export const RepositoryImportModal: React.FC<RepositoryImportModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-2.5 sm:p-4 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-2.5 sm:p-4 animate-in fade-in duration-150">
       <div className="bg-white dark:bg-[#0E0F15] rounded-3xl shadow-2xl border border-slate-200 dark:border-[#20222C] w-full max-w-[580px] max-h-[92vh] overflow-y-auto text-xs text-slate-800 dark:text-neutral-100 p-4 sm:p-6 md:p-7 space-y-5 transition-all">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-100 dark:border-neutral-800/80">
@@ -473,7 +473,7 @@ export const RepositoryImportModal: React.FC<RepositoryImportModalProps> = ({
                       }}
                       className={`p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-2 group ${
                         repoUrl === repo.htmlUrl
-                          ? 'border-neutral-800 dark:border-white bg-slate-100/90 dark:bg-[#1A1C25] shadow-xs'
+                          ? 'border-neutral-800 dark:border-white bg-slate-100/90 dark:bg-[#1A1C25] shadow-sm'
                           : 'border-slate-200 dark:border-[#222430] bg-slate-50/60 dark:bg-[#121319] hover:border-slate-400 dark:hover:border-neutral-700 hover:bg-slate-100/70 dark:hover:bg-[#161822]'
                       }`}
                     >

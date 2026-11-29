@@ -561,7 +561,7 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
               }
             }}
             disabled={isGenerating}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-xs transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-sm transition-all cursor-pointer"
             title="Simulate live request flow & bottlenecks"
           >
             <Play className="w-3 h-3 fill-current" />

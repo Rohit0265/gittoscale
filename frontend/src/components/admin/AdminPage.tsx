@@ -491,7 +491,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
         {/* Metric Statistics Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-xs">
+          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
               <span>Total Users</span>
               <Users className="w-4 h-4 text-indigo-400" />
@@ -499,7 +499,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <div className="text-2xl font-black text-slate-900 dark:text-white">{stats.totalUsers}</div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-xs">
+          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
               <span>Active Accounts</span>
               <CheckCircle className="w-4 h-4 text-emerald-400" />
@@ -507,7 +507,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <div className="text-2xl font-black text-emerald-400">{stats.activeUsers}</div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-xs">
+          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
               <span>Warned (1-2)</span>
               <AlertTriangle className="w-4 h-4 text-amber-400" />
@@ -515,7 +515,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <div className="text-2xl font-black text-amber-400">{stats.warnedUsers}</div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-xs">
+          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
               <span>Suspended (3+)</span>
               <Ban className="w-4 h-4 text-rose-400" />
@@ -523,7 +523,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <div className="text-2xl font-black text-rose-400">{stats.suspendedUsers}</div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-xs col-span-2 sm:col-span-1">
+          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-sm col-span-2 sm:col-span-1">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
               <span>Platform Posts</span>
               <FileText className="w-4 h-4 text-purple-400" />
@@ -542,7 +542,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search user by @username, full name, or email..."
-              className="w-full pl-10 pr-9 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-indigo-500 transition-colors"
+              className="w-full pl-10 pr-9 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
             />
             {searchQuery && (
               <button
@@ -569,7 +569,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 onClick={() => setStatusFilter(tab.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   statusFilter === tab.id
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-indigo-600 text-white shadow-sm'
                     : 'bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
@@ -631,7 +631,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                 name={user.full_name || user.username}
                                 seed={user.id || user.full_name}
                                 className="w-9 h-9 rounded-full border border-slate-300 dark:border-slate-700"
-                                fallbackClassName="w-9 h-9 rounded-full text-slate-900 dark:text-white font-bold text-xs flex items-center justify-center uppercase shadow-xs"
+                                fallbackClassName="w-9 h-9 rounded-full text-slate-900 dark:text-white font-bold text-xs flex items-center justify-center uppercase shadow-sm"
                               />
                               {isBanned && (
                                 <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-rose-600 border border-slate-200 dark:border-slate-900 flex items-center justify-center text-white text-[9px]">
@@ -799,7 +799,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   name={selectedUser.full_name || selectedUser.username}
                   seed={selectedUser.id || selectedUser.full_name}
                   className="w-11 h-11 rounded-full border border-slate-300 dark:border-slate-700"
-                  fallbackClassName="w-11 h-11 rounded-full text-slate-900 dark:text-white font-bold text-sm flex items-center justify-center uppercase shadow-xs"
+                  fallbackClassName="w-11 h-11 rounded-full text-slate-900 dark:text-white font-bold text-sm flex items-center justify-center uppercase shadow-sm"
                 />
                 <div>
                   <div className="flex items-center gap-2">
@@ -1086,7 +1086,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <select
                 value={warnReason}
                 onChange={(e) => setWarnReason(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:border-amber-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
               >
                 {presetReasons.map((r) => (
                   <option key={r} value={r}>
@@ -1104,7 +1104,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   onChange={(e) => setCustomWarnReason(e.target.value)}
                   placeholder="Detail the exact community guideline breach..."
                   rows={3}
-                  className="w-full p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-amber-500"
+                  className="w-full p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-amber-500"
                 />
               </div>
             )}
@@ -1161,7 +1161,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 onChange={(e) => setSuspendReason(e.target.value)}
                 placeholder="Specify the policy violation (e.g. Adult/NSFW content distribution)..."
                 rows={3}
-                className="w-full p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-rose-500"
+                className="w-full p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-rose-500"
               />
             </div>
 

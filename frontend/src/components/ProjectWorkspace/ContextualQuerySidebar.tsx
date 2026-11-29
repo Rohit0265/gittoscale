@@ -647,7 +647,7 @@ const ContextualQuerySidebarComponent: React.FC<ContextualQuerySidebarProps> = (
                 className={`max-w-[94%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                   msg.sender === 'user'
                     ? 'bg-slate-900 dark:bg-neutral-700 text-white rounded-br-sm font-medium whitespace-pre-wrap'
-                    : 'bg-slate-100/90 dark:bg-[#121316] border border-slate-200/80 dark:border-neutral-800 text-slate-800 dark:text-neutral-100 rounded-bl-sm shadow-xs'
+                    : 'bg-slate-100/90 dark:bg-[#121316] border border-slate-200/80 dark:border-neutral-800 text-slate-800 dark:text-neutral-100 rounded-bl-sm shadow-sm'
                 }`}
               >
                 {msg.sender === 'user' ? (
@@ -682,13 +682,13 @@ const ContextualQuerySidebarComponent: React.FC<ContextualQuerySidebarProps> = (
             onChange={(e) => setCustomInput(e.target.value)}
             placeholder='Add component, add requirement, scale…'
             disabled={isProcessingCommand}
-            className="w-full pl-3 pr-2 py-2 rounded-xl text-xs bg-slate-50 dark:bg-neutral-900/60 border border-slate-200 dark:border-neutral-800 text-slate-800 dark:text-neutral-100 placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition-colors disabled:opacity-60"
+            className="w-full pl-3 pr-2 py-2 rounded-xl text-xs bg-slate-50 dark:bg-neutral-900/60 border border-slate-200 dark:border-neutral-800 text-slate-800 dark:text-neutral-100 placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition-colors disabled:opacity-60"
           />
         </div>
         <button
           type="submit"
           disabled={!customInput.trim() || isProcessingCommand}
-          className="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0 shadow-xs"
+          className="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0 shadow-sm"
           title="Execute instruction on playground"
         >
           <ArrowUp className="w-4 h-4 text-slate-700 dark:text-neutral-300" />
@@ -715,7 +715,7 @@ const ContextualQuerySidebarComponent: React.FC<ContextualQuerySidebarProps> = (
           <div
             className={`w-1 rounded-full transition-all ${
               isDragging
-                ? 'h-16 bg-indigo-500 dark:bg-indigo-400 shadow-xs'
+                ? 'h-16 bg-indigo-500 dark:bg-indigo-400 shadow-sm'
                 : 'h-8 bg-slate-300 dark:bg-neutral-700 group-hover:h-12 group-hover:bg-indigo-500 dark:group-hover:bg-indigo-400'
             }`}
           />

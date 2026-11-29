@@ -44,7 +44,7 @@ export const UnverifiedProjectPage: React.FC<UnverifiedProjectPageProps> = ({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <button
             onClick={onGoHome}
-            className="flex items-center gap-2.5 group cursor-pointer focus:outline-hidden"
+            className="flex items-center gap-2.5 group cursor-pointer focus:outline-none"
             title="Return to GitToScale Homepage"
           >
             <img
@@ -75,7 +75,7 @@ export const UnverifiedProjectPage: React.FC<UnverifiedProjectPageProps> = ({
 
         <div className="max-w-xl w-full mx-auto text-center relative z-10">
           {/* Security Alert Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase border mb-6 transition-colors shadow-xs">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase border mb-6 transition-colors shadow-sm">
             <span className="flex h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
             <span className={isDark ? 'text-amber-400' : 'text-amber-700'}>
               Security Verification Required
@@ -150,7 +150,7 @@ export const UnverifiedProjectPage: React.FC<UnverifiedProjectPageProps> = ({
                 className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${
                   isDark
                     ? 'border-neutral-800 bg-neutral-900/80 hover:bg-neutral-800 text-neutral-200 hover:border-neutral-700'
-                    : 'border-slate-300 bg-white hover:bg-slate-100 text-slate-800 hover:border-slate-400 shadow-xs'
+                    : 'border-slate-300 bg-white hover:bg-slate-100 text-slate-800 hover:border-slate-400 shadow-sm'
                 }`}
               >
                 <Layers className="w-4 h-4 text-slate-500 dark:text-neutral-400" />

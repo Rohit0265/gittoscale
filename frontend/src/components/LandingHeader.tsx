@@ -305,7 +305,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
                         setIsProfileOpen(false);
                         onOpenAuth?.();
                       }}
-                      className="group flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#141416] text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-[#1e1e22] transition-colors cursor-pointer shadow-xs"
+                      className="group flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#141416] text-xs font-semibold text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-[#1e1e22] transition-colors cursor-pointer shadow-sm"
                     >
                       <LogIn className="w-3.5 h-3.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
                       <span>Log In</span>
@@ -322,7 +322,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
                           onOpenAuth();
                         }
                       }}
-                      className="group flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
+                      className="group flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
                     >
                       <UserPlus className="w-3.5 h-3.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
                       <span>Sign Up</span>
@@ -349,7 +349,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
                       }}
                       className={`group flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                         !isDark
-                          ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                          ? 'bg-white text-slate-900 shadow-sm font-semibold'
                           : 'text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-white'
                       }`}
                     >
@@ -364,7 +364,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
                       }}
                       className={`group flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                         isDark
-                          ? 'bg-[#1e1e22] text-white shadow-xs font-semibold'
+                          ? 'bg-[#1e1e22] text-white shadow-sm font-semibold'
                           : 'text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-white'
                       }`}
                     >

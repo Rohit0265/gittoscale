@@ -186,7 +186,7 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
         {role === 'host' && (
           <button
             onClick={handleCopyLink}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 border border-neutral-700/60 dark:border-transparent shadow-xs transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 border border-neutral-700/60 dark:border-transparent shadow-sm transition-all cursor-pointer"
             title="Copy Invitation Link"
           >
             {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}

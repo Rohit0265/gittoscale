@@ -82,7 +82,7 @@ export const ArchitectureCustomNode: React.FC<NodeProps> = memo(({ data, selecte
   };
 
   const getCardBorder = () => {
-    if (selected) return 'ring-2 ring-neutral-900 dark:ring-white border-neutral-900 dark:border-white shadow-xs';
+    if (selected) return 'ring-2 ring-neutral-900 dark:ring-white border-neutral-900 dark:border-white shadow-sm';
     switch (status) {
       case 'overloaded':
         return 'border-red-400 dark:border-red-500/80 bg-red-50/20 dark:bg-red-950/30 shadow-none';

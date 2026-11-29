@@ -207,9 +207,9 @@ export const ShareDesignFeedSection: FC<ShareDesignFeedSectionProps> = ({ onNavi
     <section
       id="community-feed"
       style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 900px' }}
-      className="relative w-full overflow-hidden border-t border-slate-200/80 bg-white py-20 transition-colors dark:border-neutral-900 dark:bg-[#020202] sm:py-24"
+      className="relative w-full overflow-hidden border-t border-slate-200/80 bg-white py-14 transition-colors dark:border-neutral-900 dark:bg-[#020202] sm:py-24"
     >
-      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:px-10">
+      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:px-10">
         {/* ── Copy column ──────────────────────────────────────── */}
         <div className="max-w-xl">
 
@@ -228,6 +228,16 @@ export const ShareDesignFeedSection: FC<ShareDesignFeedSectionProps> = ({ onNavi
             topologies into your own canvas. Every post carries its live simulation data — so the
             critique is grounded in numbers, not opinions.
           </p>
+
+          {/* Mobile video placement: right before the highlight points */}
+          <div className="mt-7 w-full lg:hidden">
+            <AlternateImageMockup aspectRatioClass="aspect-[930/850]">
+              <ContinuousAutoplayVideo
+                src="/feed-share-design.mp4"
+                poster="/feed-share-design.png"
+              />
+            </AlternateImageMockup>
+          </div>
 
           <div className="mt-8 flex flex-col gap-2.5">
             {HIGHLIGHTS.map((item) => {
@@ -265,8 +275,8 @@ export const ShareDesignFeedSection: FC<ShareDesignFeedSectionProps> = ({ onNavi
           </div>
         </div>
 
-        {/* ── Video showcase column ────────────────────────────── */}
-        <div className="relative w-full">
+        {/* ── Video showcase column (desktop) ──────────────────── */}
+        <div className="relative hidden w-full lg:block">
           <AlternateImageMockup aspectRatioClass="aspect-[930/850]">
             <ContinuousAutoplayVideo
               src="/feed-share-design.mp4"

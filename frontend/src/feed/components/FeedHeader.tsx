@@ -83,7 +83,7 @@ export const FeedHeader: React.FC<FeedHeaderProps> = ({
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setIsMenuOpen((prev) => !prev)}
-              className="flex items-center gap-2 p-1 sm:pl-2 rounded-full sm:rounded-xl hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-colors cursor-pointer focus:outline-hidden"
+              className="flex items-center gap-2 p-1 sm:pl-2 rounded-full sm:rounded-xl hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-colors cursor-pointer focus:outline-none"
               title="Account and navigation options"
               aria-expanded={isMenuOpen}
             >
@@ -92,7 +92,7 @@ export const FeedHeader: React.FC<FeedHeaderProps> = ({
                 name={displayName}
                 seed={user?.id || displayName}
                 className="w-8 h-8 rounded-full border border-indigo-500/30"
-                fallbackClassName="w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-bold uppercase shadow-xs"
+                fallbackClassName="w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-bold uppercase shadow-sm"
               />
               <span className="hidden lg:inline text-xs font-medium text-slate-800 dark:text-neutral-200 max-w-[120px] truncate text-left">
                 {displayName}
@@ -133,7 +133,7 @@ export const FeedHeader: React.FC<FeedHeaderProps> = ({
             {onOpenSignUp && (
               <button
                 onClick={onOpenSignUp}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Sign Up</span>

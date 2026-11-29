@@ -150,7 +150,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
         <div className="flex items-center gap-3">
           <button
             onClick={onGoHome}
-            className={`inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-base sm:text-lg font-bold tracking-tight transition-all duration-150 cursor-pointer shadow-xs active:scale-95 ${
+            className={`inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-base sm:text-lg font-bold tracking-tight transition-all duration-150 cursor-pointer shadow-sm active:scale-95 ${
               isDark
                 ? 'bg-white text-black hover:bg-neutral-200'
                 : 'bg-slate-900 text-white hover:bg-slate-800'

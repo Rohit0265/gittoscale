@@ -151,7 +151,7 @@ export const FollowersListModal: React.FC<FollowersListModalProps> = ({
                   onClick={() => setActiveTab('followers')}
                   className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     activeTab === 'followers'
-                      ? 'bg-white dark:bg-neutral-800 text-slate-900 dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-neutral-800 text-slate-900 dark:text-white shadow-sm'
                       : 'text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -162,7 +162,7 @@ export const FollowersListModal: React.FC<FollowersListModalProps> = ({
                   onClick={() => setActiveTab('following')}
                   className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     activeTab === 'following'
-                      ? 'bg-white dark:bg-neutral-800 text-slate-900 dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-neutral-800 text-slate-900 dark:text-white shadow-sm'
                       : 'text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -189,7 +189,7 @@ export const FollowersListModal: React.FC<FollowersListModalProps> = ({
                   placeholder={`Search ${activeTab}...`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-neutral-900/80 border border-slate-200/80 dark:border-neutral-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-hidden focus:border-indigo-500 transition-all"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-neutral-900/80 border border-slate-200/80 dark:border-neutral-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-indigo-500 transition-all"
                 />
               </div>
             </div>
@@ -257,7 +257,7 @@ export const FollowersListModal: React.FC<FollowersListModalProps> = ({
                           className={`shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                             isFollowingTarget
                               ? 'border border-slate-200 dark:border-neutral-700 bg-transparent text-slate-700 dark:text-neutral-300 hover:border-red-500/40 hover:text-red-500 hover:bg-red-50/50 dark:hover:bg-red-950/20'
-                              : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs'
+                              : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm'
                           }`}
                         >
                           {isActionLoading ? (

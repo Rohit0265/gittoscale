@@ -369,12 +369,12 @@ export const CommentPanel: React.FC<CommentPanelProps> = ({
               placeholder={replyingTo ? `Reply to @${replyingTo.authorName}...` : 'Write a comment...'}
               maxLength={1000}
               disabled={isSubmitting}
-              className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-indigo-500 transition-colors"
+              className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition-colors"
             />
             <button
               type="submit"
               disabled={isSubmitting || !commentText.trim()}
-              className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white shadow-xs transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white shadow-sm transition-colors cursor-pointer shrink-0"
               title={replyingTo ? 'Post reply' : 'Post comment'}
             >
               {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}

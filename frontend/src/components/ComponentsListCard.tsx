@@ -177,7 +177,7 @@ export const ComponentsListCard: React.FC<ComponentsListCardProps> = ({
           <div className="relative">
           <button
             onClick={() => setShowAddMenu(!showAddMenu)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-medium text-xs transition-colors shadow-xs cursor-pointer border border-indigo-700/50"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-medium text-xs transition-colors shadow-sm cursor-pointer border border-indigo-700/50"
             title="Add component to architecture"
           >
             <Plus className="w-3.5 h-3.5" />

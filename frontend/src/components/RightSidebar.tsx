@@ -108,7 +108,7 @@ const RightSidebarComponent: React.FC<RightSidebarProps> = ({
             {activeTab === 'components' && (
               <motion.div
                 layoutId="right-tab-card"
-                className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-xs"
+                className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-sm"
                 transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
               />
             )}
@@ -140,7 +140,7 @@ const RightSidebarComponent: React.FC<RightSidebarProps> = ({
             {activeTab === 'inspector' && (
               <motion.div
                 layoutId="right-tab-card"
-                className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-xs"
+                className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-sm"
                 transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
               />
             )}
@@ -175,7 +175,7 @@ const RightSidebarComponent: React.FC<RightSidebarProps> = ({
             {activeTab === 'bottlenecks' && (
               <motion.div
                 layoutId="right-tab-card"
-                className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-xs"
+                className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-sm"
                 transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
               />
             )}
@@ -264,7 +264,7 @@ const RightSidebarComponent: React.FC<RightSidebarProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('components')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-medium text-xs transition-colors cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-medium text-xs transition-colors cursor-pointer shadow-sm"
               >
                 <span>View Components</span>
                 <ArrowRight className="w-3.5 h-3.5" />

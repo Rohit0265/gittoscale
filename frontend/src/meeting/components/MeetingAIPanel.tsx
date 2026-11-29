@@ -170,10 +170,10 @@ export const MeetingAIPanel: React.FC<MeetingAIPanelProps> = ({
             <div
               className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                 msg.sender === 'user'
-                  ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 rounded-br-sm font-medium whitespace-pre-wrap shadow-xs'
+                  ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 rounded-br-sm font-medium whitespace-pre-wrap shadow-sm'
                   : msg.error
                   ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-bl-sm'
-                  : 'bg-slate-100 dark:bg-[#121316] border border-slate-200/80 dark:border-neutral-800 text-slate-800 dark:text-neutral-100 rounded-bl-sm shadow-xs'
+                  : 'bg-slate-100 dark:bg-[#121316] border border-slate-200/80 dark:border-neutral-800 text-slate-800 dark:text-neutral-100 rounded-bl-sm shadow-sm'
               }`}
             >
               {msg.sender === 'user' ? (
@@ -213,7 +213,7 @@ export const MeetingAIPanel: React.FC<MeetingAIPanelProps> = ({
             {canEdit ? (
               <button
                 onClick={handleApply}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 shadow-xs transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-neutral-900 hover:bg-black text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 shadow-sm transition-all cursor-pointer"
               >
                 <Wand2 className="w-3.5 h-3.5" />
                 <span>Apply to Shared Architecture</span>

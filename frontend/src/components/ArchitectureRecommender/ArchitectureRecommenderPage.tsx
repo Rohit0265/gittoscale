@@ -109,7 +109,7 @@ export const ArchitectureRecommenderPage: React.FC<ArchitectureRecommenderPagePr
             <button
               onClick={onToggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-1.5 rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-900 transition-all shadow-xs cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-900 transition-all shadow-sm cursor-pointer flex items-center justify-center"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-slate-700 dark:text-neutral-300 hover:text-amber-400 transition-colors" />
@@ -150,7 +150,7 @@ export const ArchitectureRecommenderPage: React.FC<ArchitectureRecommenderPagePr
           />
         ) : isLoading ? (
           <div className="h-full overflow-y-auto p-4 sm:p-6 lg:p-8 flex gap-6 max-w-7xl mx-auto w-full">
-            <div className="w-full bg-white dark:bg-[#0E1017] border border-slate-200 dark:border-neutral-800/80 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+            <div className="w-full bg-white dark:bg-[#0E1017] border border-slate-200 dark:border-neutral-800/80 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
               <div className="space-y-6">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-neutral-800/70">
                   <div className="space-y-1.5">

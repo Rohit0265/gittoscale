@@ -24,7 +24,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   seed,
   className = 'w-8 h-8 rounded-full',
   imgClassName = 'object-cover',
-  fallbackClassName = 'text-white font-bold flex items-center justify-center uppercase shadow-xs select-none',
+  fallbackClassName = 'text-white font-bold flex items-center justify-center uppercase shadow-sm select-none',
   style,
   alt,
 }) => {

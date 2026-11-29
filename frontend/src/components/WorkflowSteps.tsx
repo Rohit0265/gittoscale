@@ -783,7 +783,7 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
                 className={`group p-5 sm:p-6 rounded-2xl border transition-all duration-200 flex flex-col justify-between cursor-pointer ${
                   isCurrent
                     ? 'border-indigo-400 dark:border-neutral-600 bg-white dark:bg-[#121217] shadow-lg ring-1 ring-indigo-500/20 dark:ring-0'
-                    : 'border-slate-200/90 dark:border-neutral-800/80 bg-white/80 dark:bg-[#0c0c10] hover:border-slate-300 dark:hover:border-neutral-700 hover:bg-white dark:hover:bg-[#101014] shadow-xs'
+                    : 'border-slate-200/90 dark:border-neutral-800/80 bg-white/80 dark:bg-[#0c0c10] hover:border-slate-300 dark:hover:border-neutral-700 hover:bg-white dark:hover:bg-[#101014] shadow-sm'
                 }`}
               >
                 <div>

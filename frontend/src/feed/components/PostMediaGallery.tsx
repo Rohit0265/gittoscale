@@ -218,7 +218,7 @@ export const PostMediaGallery: React.FC<PostMediaGalleryProps> = ({ mediaItems }
               key={idx}
               className={`h-1.5 rounded-full transition-all duration-200 ${
                 activeSlide === idx
-                  ? 'w-4 bg-neutral-300 dark:bg-neutral-300 shadow-xs'
+                  ? 'w-4 bg-neutral-300 dark:bg-neutral-300 shadow-sm'
                   : 'w-1.5 bg-neutral-600/70 dark:bg-neutral-600/70'
               }`}
             />
@@ -475,7 +475,7 @@ const LightboxModal: React.FC<{
         onClick={(e) => e.stopPropagation()}
         className="absolute top-0 inset-x-0 p-4 flex items-center justify-between text-white z-50 bg-gradient-to-b from-black/80 to-transparent"
       >
-        <div className="text-xs font-semibold px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs font-mono">
+        <div className="text-xs font-semibold px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm font-mono">
           {currentIndex + 1} of {items.length}
         </div>
         <button

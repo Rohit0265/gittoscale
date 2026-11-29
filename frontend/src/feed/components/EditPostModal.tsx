@@ -47,7 +47,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0c0d10] p-6 shadow-2xl flex flex-col animate-in fade-in-50 zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-neutral-800">
           <h3 className="text-base font-bold text-slate-900 dark:text-white">Edit Post</h3>
@@ -68,7 +68,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
             }}
             rows={5}
             maxLength={3000}
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900/60 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-indigo-500 transition-colors resize-none leading-relaxed"
+            className="w-full p-3 rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900/60 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 transition-colors resize-none leading-relaxed"
           />
 
           {error && <div className="text-xs text-rose-500">{error}</div>}
@@ -85,7 +85,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !content.trim()}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white shadow-xs transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white shadow-sm transition-colors cursor-pointer"
             >
               {isSubmitting ? (
                 <>

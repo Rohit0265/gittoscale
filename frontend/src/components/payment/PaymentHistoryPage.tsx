@@ -427,7 +427,7 @@ export const PaymentHistoryPage: React.FC<PaymentHistoryPageProps> = ({
 
       {/* Cancellation Confirmation Modal */}
       {cancelModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in">
           <div className={`relative w-full max-w-sm rounded-xl border p-6 text-center shadow-2xl ${
             isDark ? 'border-gray-800 bg-gray-950 text-white' : 'border-gray-200 bg-white text-gray-950'
           }`}>

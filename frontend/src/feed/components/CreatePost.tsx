@@ -113,7 +113,7 @@ export const CreatePost: React.FC<CreatePostProps> = ({
 
   if (!user) {
     return (
-      <div className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-4 sm:p-5 shadow-xs mb-4 sm:mb-6">
+      <div className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-4 sm:p-5 shadow-sm mb-4 sm:mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-neutral-800 flex items-center justify-center text-slate-400 shrink-0">
@@ -127,7 +127,7 @@ export const CreatePost: React.FC<CreatePostProps> = ({
           {onOpenSignIn && (
             <button
               onClick={onOpenSignIn}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors shrink-0 cursor-pointer text-center"
+              className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors shrink-0 cursor-pointer text-center"
             >
               Sign In to Post
             </button>
@@ -245,7 +245,7 @@ export const CreatePost: React.FC<CreatePostProps> = ({
   return (
     <div
       ref={formContainerRef}
-      className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-3.5 sm:p-5 shadow-xs mb-4 sm:mb-6 transition-colors"
+      className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-3.5 sm:p-5 shadow-sm mb-4 sm:mb-6 transition-colors"
     >
       <form onSubmit={handleSubmit}>
         <div className="flex gap-3 items-start">
@@ -324,7 +324,7 @@ export const CreatePost: React.FC<CreatePostProps> = ({
                           handleSwap(idx, idx - 1);
                         }}
                         disabled={idx === 0}
-                        className="p-1 rounded-md bg-black/80 hover:bg-black text-white disabled:opacity-25 transition-colors cursor-pointer disabled:cursor-not-allowed shadow-xs"
+                        className="p-1 rounded-md bg-black/80 hover:bg-black text-white disabled:opacity-25 transition-colors cursor-pointer disabled:cursor-not-allowed shadow-sm"
                         title="Move left"
                         aria-label="Move left"
                       >
@@ -338,7 +338,7 @@ export const CreatePost: React.FC<CreatePostProps> = ({
                           handleSwap(idx, idx + 1);
                         }}
                         disabled={idx === selectedMedia.length - 1}
-                        className="p-1 rounded-md bg-black/80 hover:bg-black text-white disabled:opacity-25 transition-colors cursor-pointer disabled:cursor-not-allowed shadow-xs"
+                        className="p-1 rounded-md bg-black/80 hover:bg-black text-white disabled:opacity-25 transition-colors cursor-pointer disabled:cursor-not-allowed shadow-sm"
                         title="Move right"
                         aria-label="Move right"
                       >
@@ -437,7 +437,7 @@ export const CreatePost: React.FC<CreatePostProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || (!content.trim() && selectedMedia.length === 0)}
-              className="flex items-center gap-1.5 h-8 sm:h-9 px-4 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:hover:bg-indigo-600 text-white shadow-xs transition-all cursor-pointer"
+              className="flex items-center gap-1.5 h-8 sm:h-9 px-4 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:hover:bg-indigo-600 text-white shadow-sm transition-all cursor-pointer"
             >
               {isSubmitting ? (
                 <>

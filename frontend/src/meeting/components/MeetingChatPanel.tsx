@@ -177,7 +177,7 @@ export const MeetingChatPanel: React.FC<MeetingChatPanelProps> = ({
                   <div
                     className={`px-3 py-2 rounded-xl text-xs max-w-[85%] break-words ${
                       isMe
-                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 font-medium rounded-tr-xs shadow-xs'
+                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 font-medium rounded-tr-xs shadow-sm'
                         : 'bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-slate-800 dark:text-neutral-200 rounded-tl-xs'
                     }`}
                   >

@@ -212,7 +212,7 @@ export const HistoryPageSkeleton: React.FC<{ isDark?: boolean }> = () => {
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              className="p-5 rounded-2xl bg-white dark:bg-[#0E1017] border border-slate-200/80 dark:border-neutral-800/80 shadow-xs space-y-4"
+              className="p-5 rounded-2xl bg-white dark:bg-[#0E1017] border border-slate-200/80 dark:border-neutral-800/80 shadow-sm space-y-4"
             >
               <div className="flex items-start justify-between">
                 <div className="space-y-1.5 flex-1 pr-2">
@@ -265,7 +265,7 @@ export const RecommenderPageSkeleton: React.FC<{ isDark?: boolean }> = () => {
       {/* 2-Column Recommender Body */}
       <main className="flex-1 overflow-hidden p-4 sm:p-6 lg:p-8 flex gap-6 max-w-7xl mx-auto w-full">
         {/* Left Column: Requirements Form Skeleton */}
-        <div className="w-full lg:w-1/2 bg-white dark:bg-[#0E1017] border border-slate-200 dark:border-neutral-800/80 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+        <div className="w-full lg:w-1/2 bg-white dark:bg-[#0E1017] border border-slate-200 dark:border-neutral-800/80 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
           <div className="space-y-6">
             <div className="space-y-2">
               <ShimmerBlock className="w-48 h-6 rounded" />
@@ -299,7 +299,7 @@ export const RecommenderPageSkeleton: React.FC<{ isDark?: boolean }> = () => {
         </div>
 
         {/* Right Column: Preview Recommendation Skeleton */}
-        <div className="hidden lg:flex flex-1 bg-white/70 dark:bg-[#0E1017]/70 border border-slate-200/80 dark:border-neutral-800/80 rounded-2xl p-6 shadow-xs flex-col justify-between backdrop-blur-sm">
+        <div className="hidden lg:flex flex-1 bg-white/70 dark:bg-[#0E1017]/70 border border-slate-200/80 dark:border-neutral-800/80 rounded-2xl p-6 shadow-sm flex-col justify-between backdrop-blur-sm">
           <div className="space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-neutral-800/70">
               <div className="space-y-1.5">
@@ -384,7 +384,7 @@ export const LegalPageSkeleton: React.FC = () => {
  */
 export const AuthModalSkeleton: React.FC = () => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none">
       <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#0E1017] border border-slate-200 dark:border-neutral-800 p-6 shadow-2xl space-y-5">
         <div className="flex flex-col items-center gap-2 text-center">
           <ShimmerBlock className="w-10 h-10 rounded-xl" />

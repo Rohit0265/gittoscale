@@ -48,7 +48,7 @@ export const BaselineComparisonModal: React.FC<BaselineComparisonModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs p-2 sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm p-2 sm:p-4">
       <div className="bg-white dark:bg-[#0A0A0A] rounded-2xl shadow-xl border border-slate-200 dark:border-neutral-800 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden text-xs text-slate-800 dark:text-slate-200 transition-colors">
         {/* Modal Header */}
         <div className="p-3 sm:p-4 border-b border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#141414] flex items-center justify-between shrink-0">
@@ -238,7 +238,7 @@ export const BaselineComparisonModal: React.FC<BaselineComparisonModalProps> = (
         <div className="p-3.5 border-t border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#141414] flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 font-medium hover:bg-slate-50 dark:hover:bg-neutral-700 transition-colors cursor-pointer shadow-xs"
+            className="px-4 py-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 font-medium hover:bg-slate-50 dark:hover:bg-neutral-700 transition-colors cursor-pointer shadow-sm"
           >
             Close
           </button>

@@ -161,7 +161,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
                 onClick={() => setFilter('all')}
                 className={`relative px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                   filter === 'all'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm'
                     : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/60'
                 }`}
               >
@@ -177,7 +177,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
                 }}
                 className={`relative px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                   filter === 'following'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm'
                     : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/60'
                 }`}
               >
@@ -228,7 +228,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
 
           {/* Sign In Prompt when viewing Following feed while unauthenticated */}
           {filter === 'following' && !user && (
-            <div className="mb-6 p-8 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] text-center shadow-xs">
+            <div className="mb-6 p-8 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] text-center shadow-sm">
               <div className="w-12 h-12 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3">
                 <Users className="w-6 h-6" />
               </div>
@@ -239,7 +239,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
               {onOpenAuth && (
                 <button
                   onClick={onOpenAuth}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer"
                 >
                   <span>Sign In to Continue</span>
                 </button>
@@ -266,7 +266,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-5 shadow-xs animate-pulse"
+                  className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-5 shadow-sm animate-pulse"
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-neutral-800" />
@@ -291,20 +291,20 @@ export const FeedPage: React.FC<FeedPageProps> = ({
               )}
             </div>
           ) : error ? (
-            <div className="w-full rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 p-6 text-center shadow-xs">
+            <div className="w-full rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 p-6 text-center shadow-sm">
               <AlertCircle className="w-8 h-8 text-rose-500 mx-auto mb-2" />
               <h4 className="text-sm font-bold text-rose-800 dark:text-rose-200 mb-1">Could not load feed</h4>
               <p className="text-xs text-rose-600 dark:text-rose-400 mb-4">{error}</p>
               <button
                 onClick={refreshPosts}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Try Again</span>
               </button>
             </div>
           ) : posts.length === 0 ? (
-            <div className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-12 text-center shadow-xs">
+            <div className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-12 text-center shadow-sm">
               <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-neutral-400 flex items-center justify-center mx-auto mb-3">
                 {filter === 'following' ? <Users className="w-6 h-6" /> : <MessageSquare className="w-6 h-6" />}
               </div>
@@ -329,7 +329,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
               {filter === 'following' && (
                 <button
                   onClick={() => setFilter('all')}
-                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer"
                 >
                   <span>Explore Suggested Posts</span>
                 </button>
@@ -369,7 +369,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
         <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label="Comments discussion">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity cursor-pointer animate-in fade-in duration-200"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity cursor-pointer animate-in fade-in duration-200"
             onClick={closeComments}
             title="Click outside to close comments"
           />

@@ -146,7 +146,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => onNavigateToProfile(post.user_id)}
-              className="group shrink-0 cursor-pointer focus:outline-hidden"
+              className="group shrink-0 cursor-pointer focus:outline-none"
               title={`View ${author.full_name}'s profile`}
             >
               <UserAvatar

@@ -2654,7 +2654,7 @@ export const App: React.FC = () => {
           </Suspense>
         )}
         {isAuthOpen && (
-          <div className={`fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs ${isDark ? 'bg-black/85' : 'bg-slate-900/30'}`}>
+          <div className={`fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm ${isDark ? 'bg-black/85' : 'bg-slate-900/30'}`}>
             <Suspense fallback={<AuthModalSkeleton />}>
               <ModernLoginSignup
                 onClose={() => setIsAuthOpen(false)}
@@ -2875,7 +2875,7 @@ export const App: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-center gap-2">
                       <button
                         onClick={() => handleAddNode('gateway', 'API Gateway')}
-                        className="px-3.5 py-2 bg-slate-900 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold rounded-lg hover:scale-[1.03] transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                        className="px-3.5 py-2 bg-slate-900 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold rounded-lg hover:scale-[1.03] transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add Component</span>
@@ -2986,7 +2986,7 @@ export const App: React.FC = () => {
         {isLeftCollapsed && (
           <button
             onClick={handleOpenLeft}
-            className="absolute left-3 top-3 z-30 flex items-center gap-2 px-2.5 py-1.5 bg-white/95 dark:bg-[#0A0A0A]/95 hover:bg-slate-50 dark:hover:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl shadow-xs transition-all cursor-pointer group"
+            className="absolute left-3 top-3 z-30 flex items-center gap-2 px-2.5 py-1.5 bg-white/95 dark:bg-[#0A0A0A]/95 hover:bg-slate-50 dark:hover:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl shadow-sm transition-all cursor-pointer group"
             title="Expand AI Architect Chat"
           >
             <PanelLeftOpen className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-emerald-500 transition-colors" />
@@ -2998,7 +2998,7 @@ export const App: React.FC = () => {
         {isRightCollapsed && (
           <button
             onClick={handleOpenRight}
-            className="absolute right-3 top-3 z-30 flex items-center gap-2 px-2.5 py-1.5 bg-white/95 dark:bg-[#0A0A0A]/95 hover:bg-slate-50 dark:hover:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl shadow-xs transition-all cursor-pointer group"
+            className="absolute right-3 top-3 z-30 flex items-center gap-2 px-2.5 py-1.5 bg-white/95 dark:bg-[#0A0A0A]/95 hover:bg-slate-50 dark:hover:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl shadow-sm transition-all cursor-pointer group"
             title="Expand right sidebar"
           >
             <PanelRightOpen className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-indigo-500 transition-colors" />
@@ -3107,7 +3107,7 @@ export const App: React.FC = () => {
 
       {/* Modern Login / Signup Modal */}
       {isAuthOpen && (
-        <div className={`fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs ${isDark ? 'bg-black/85' : 'bg-slate-900/30'}`}>
+        <div className={`fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm ${isDark ? 'bg-black/85' : 'bg-slate-900/30'}`}>
           <Suspense fallback={<AuthModalSkeleton />}>
             <ModernLoginSignup
               onClose={() => setIsAuthOpen(false)}

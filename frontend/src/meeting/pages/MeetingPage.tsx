@@ -634,7 +634,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
         {!isSidebarOpen && (
           <button
             onClick={() => setIsSidebarOpen(true)}
-            className="absolute left-3 top-3 z-30 flex items-center gap-1.5 p-2 bg-white/95 dark:bg-[#0A0A0A]/95 hover:bg-slate-50 dark:hover:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl shadow-xs transition-all cursor-pointer group"
+            className="absolute left-3 top-3 z-30 flex items-center gap-1.5 p-2 bg-white/95 dark:bg-[#0A0A0A]/95 hover:bg-slate-50 dark:hover:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl shadow-sm transition-all cursor-pointer group"
             title="Expand Sidebar"
           >
             <PanelLeftOpen className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-black dark:group-hover:text-white transition-colors" />
@@ -645,7 +645,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
         {isRightCollapsed && (
           <button
             onClick={() => setIsRightCollapsed(false)}
-            className="absolute right-3 top-3 z-30 flex items-center gap-1.5 p-2 bg-white/95 dark:bg-[#0A0A0A]/95 hover:bg-slate-50 dark:hover:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl shadow-xs transition-all cursor-pointer group"
+            className="absolute right-3 top-3 z-30 flex items-center gap-1.5 p-2 bg-white/95 dark:bg-[#0A0A0A]/95 hover:bg-slate-50 dark:hover:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl shadow-sm transition-all cursor-pointer group"
             title="Expand Inspector & Components"
           >
             <PanelRightOpen className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-black dark:group-hover:text-white transition-colors" />
@@ -688,7 +688,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
                   {activeLeftTab === 'ai' && (
                     <motion.div
                       layoutId="left-tab-card"
-                      className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-xs"
+                      className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-sm"
                       transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
                     />
                   )}
@@ -720,7 +720,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
                   {activeLeftTab === 'chats' && (
                     <motion.div
                       layoutId="left-tab-card"
-                      className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-xs"
+                      className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-sm"
                       transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
                     />
                   )}
@@ -752,7 +752,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
                   {activeLeftTab === 'participants' && (
                     <motion.div
                       layoutId="left-tab-card"
-                      className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-xs"
+                      className="absolute inset-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200/80 dark:border-neutral-700/80 shadow-sm"
                       transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
                     />
                   )}
@@ -939,7 +939,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsExitPromptOpen(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-xs"
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             />
 
             {/* Modal Card */}
@@ -1006,7 +1006,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
                         if (onGoHome) onGoHome();
                         else onLeaveMeeting();
                       }}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
                     >
                       <PhoneOff className="w-3.5 h-3.5" />
                       <span>End for Everyone</span>
@@ -1044,7 +1044,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
                         if (onGoHome) onGoHome();
                         else onLeaveMeeting();
                       }}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Leave Meeting</span>

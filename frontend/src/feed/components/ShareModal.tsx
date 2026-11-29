@@ -51,7 +51,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="relative w-full max-w-md rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0c0d10] p-6 shadow-2xl flex flex-col animate-in fade-in-50 zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-neutral-800">
           <div className="flex items-center gap-2">
@@ -75,7 +75,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             type="text"
             readOnly
             value={shareUrl}
-            className="w-full bg-transparent text-xs text-slate-800 dark:text-neutral-200 font-mono select-all focus:outline-hidden"
+            className="w-full bg-transparent text-xs text-slate-800 dark:text-neutral-200 font-mono select-all focus:outline-none"
           />
           <button
             onClick={handleCopy}

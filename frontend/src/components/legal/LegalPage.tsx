@@ -75,7 +75,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               className={`p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 text-xs font-medium ${
                 isDark
                   ? 'border-neutral-800 bg-[#0E1015] text-neutral-300 hover:text-white hover:border-neutral-700'
-                  : 'border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:border-slate-300 shadow-xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:border-slate-300 shadow-sm'
               }`}
               title="Return to home page"
             >
@@ -111,8 +111,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               className={`px-3 py-1 rounded-md text-xs transition-all cursor-pointer ${
                 type === 'cookie'
                   ? isDark
-                    ? 'bg-neutral-800 text-white font-semibold shadow-xs'
-                    : 'bg-white text-slate-900 font-semibold shadow-xs'
+                    ? 'bg-neutral-800 text-white font-semibold shadow-sm'
+                    : 'bg-white text-slate-900 font-semibold shadow-sm'
                   : isDark
                   ? 'text-neutral-400 hover:text-neutral-200'
                   : 'text-slate-600 hover:text-slate-900'
@@ -127,8 +127,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               className={`px-3 py-1 rounded-md text-xs transition-all cursor-pointer ${
                 type === 'privacy'
                   ? isDark
-                    ? 'bg-neutral-800 text-white font-semibold shadow-xs'
-                    : 'bg-white text-slate-900 font-semibold shadow-xs'
+                    ? 'bg-neutral-800 text-white font-semibold shadow-sm'
+                    : 'bg-white text-slate-900 font-semibold shadow-sm'
                   : isDark
                   ? 'text-neutral-400 hover:text-neutral-200'
                   : 'text-slate-600 hover:text-slate-900'
@@ -143,8 +143,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               className={`px-3 py-1 rounded-md text-xs transition-all cursor-pointer ${
                 type === 'terms'
                   ? isDark
-                    ? 'bg-neutral-800 text-white font-semibold shadow-xs'
-                    : 'bg-white text-slate-900 font-semibold shadow-xs'
+                    ? 'bg-neutral-800 text-white font-semibold shadow-sm'
+                    : 'bg-white text-slate-900 font-semibold shadow-sm'
                   : isDark
                   ? 'text-neutral-400 hover:text-neutral-200'
                   : 'text-slate-600 hover:text-slate-900'
@@ -163,7 +163,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                 className={`p-1.5 rounded-lg border transition-all cursor-pointer flex items-center justify-center ${
                   isDark
                     ? 'border-neutral-800 bg-[#0E1015] text-neutral-300 hover:text-white hover:border-neutral-700'
-                    : 'border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:border-slate-300 shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:border-slate-300 shadow-sm'
                 }`}
                 title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               >

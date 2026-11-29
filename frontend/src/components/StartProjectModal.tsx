@@ -230,7 +230,7 @@ export const StartProjectModal: React.FC<StartProjectModalProps> = ({
                 <button
                   type="submit"
                   disabled={!query.trim() && !placeholder}
-                  className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-neutral-100 dark:hover:bg-white dark:text-neutral-950 transition-colors shadow-xs shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-neutral-100 dark:hover:bg-white dark:text-neutral-950 transition-colors shadow-sm shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   title="Generate Architecture"
                 >
                   <ArrowUp className="w-4 h-4 font-bold" />
@@ -268,7 +268,7 @@ export const StartProjectModal: React.FC<StartProjectModalProps> = ({
             <button
               type="button"
               onClick={handleBlankProjectClick}
-              className="group flex items-center justify-between p-3 rounded-xl bg-slate-50/90 dark:bg-neutral-900/60 hover:bg-slate-100 dark:hover:bg-neutral-800/80 border border-slate-200/90 dark:border-neutral-800/60 hover:border-slate-300 dark:hover:border-neutral-700 text-slate-700 dark:text-gray-200 transition-all cursor-pointer shadow-xs text-left"
+              className="group flex items-center justify-between p-3 rounded-xl bg-slate-50/90 dark:bg-neutral-900/60 hover:bg-slate-100 dark:hover:bg-neutral-800/80 border border-slate-200/90 dark:border-neutral-800/60 hover:border-slate-300 dark:hover:border-neutral-700 text-slate-700 dark:text-gray-200 transition-all cursor-pointer shadow-sm text-left"
               title="Start with an empty canvas without AI generation"
             >
               <div className="flex items-center space-x-2.5 min-w-0">
@@ -287,7 +287,7 @@ export const StartProjectModal: React.FC<StartProjectModalProps> = ({
             <button
               type="button"
               onClick={handleImportRepoClick}
-              className="group flex items-center justify-between p-3 rounded-xl bg-slate-50/90 dark:bg-neutral-900/60 hover:bg-slate-100 dark:hover:bg-neutral-800/80 border border-slate-200/90 dark:border-neutral-800/60 hover:border-slate-300 dark:hover:border-neutral-700 text-slate-700 dark:text-gray-200 transition-all cursor-pointer shadow-xs text-left"
+              className="group flex items-center justify-between p-3 rounded-xl bg-slate-50/90 dark:bg-neutral-900/60 hover:bg-slate-100 dark:hover:bg-neutral-800/80 border border-slate-200/90 dark:border-neutral-800/60 hover:border-slate-300 dark:hover:border-neutral-700 text-slate-700 dark:text-gray-200 transition-all cursor-pointer shadow-sm text-left"
               title="Extract architecture directly from your GitHub codebase"
             >
               <div className="flex items-center space-x-2.5 min-w-0">

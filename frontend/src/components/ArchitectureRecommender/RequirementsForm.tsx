@@ -368,7 +368,7 @@ export const RequirementsForm: React.FC<RequirementsFormProps> = ({
                         onClick={() => toggleTech(tech)}
                         className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
+                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
                             : 'border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#141416] text-slate-700 dark:text-neutral-300 hover:border-slate-300 dark:hover:border-neutral-700'
                         }`}
                       >
@@ -397,7 +397,7 @@ export const RequirementsForm: React.FC<RequirementsFormProps> = ({
                 onClick={() => setAiProvider('auto')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all ${
                   aiProvider === 'auto'
-                    ? 'bg-white dark:bg-neutral-700 text-slate-900 dark:text-white shadow-xs'
+                    ? 'bg-white dark:bg-neutral-700 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -408,7 +408,7 @@ export const RequirementsForm: React.FC<RequirementsFormProps> = ({
                 onClick={() => setAiProvider('mercury')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all flex items-center gap-1.5 ${
                   aiProvider === 'mercury'
-                    ? 'bg-amber-500 text-white shadow-xs'
+                    ? 'bg-amber-500 text-white shadow-sm'
                     : 'text-slate-600 dark:text-neutral-400 hover:text-amber-500'
                 }`}
               >

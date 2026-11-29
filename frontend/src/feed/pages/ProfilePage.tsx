@@ -226,18 +226,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
         {/* Profile Card */}
         {loading && !profile ? (
-          <div className="w-full rounded-3xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-8 shadow-xs animate-pulse flex flex-col items-center text-center mb-6">
+          <div className="w-full rounded-3xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-8 shadow-sm animate-pulse flex flex-col items-center text-center mb-6">
             <div className="w-24 h-24 rounded-full bg-slate-200 dark:bg-neutral-800 mb-4" />
             <div className="h-5 bg-slate-200 dark:bg-neutral-800 rounded w-48 mb-2" />
             <div className="h-3 bg-slate-200 dark:bg-neutral-800 rounded w-28" />
           </div>
         ) : error ? (
-          <div className="w-full rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 p-8 text-center shadow-xs mb-6">
+          <div className="w-full rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 p-8 text-center shadow-sm mb-6">
             <AlertCircle className="w-8 h-8 text-rose-500 mx-auto mb-2" />
             <h4 className="text-sm font-bold text-rose-800 dark:text-rose-200">{error}</h4>
           </div>
         ) : profile ? (
-          <div className="w-full rounded-3xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] overflow-hidden shadow-xs mb-6">
+          <div className="w-full rounded-3xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] overflow-hidden shadow-sm mb-6">
             {/* Profile Cover Banner */}
             <div className="relative h-36 sm:h-52 w-full bg-slate-100 dark:bg-neutral-900 overflow-hidden group">
               {profile.banner_url && !bannerImgFailed ? (
@@ -308,7 +308,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                     {isOwner ? (
                       <button
                         onClick={() => setIsEditModalOpen(true)}
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-800 dark:text-white shadow-xs transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-800 dark:text-white shadow-sm transition-colors cursor-pointer"
                         title="Edit profile name, username, avatar, cover and bio"
                       >
                         <Edit3 className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400" />
@@ -318,7 +318,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                       <button
                         onClick={handleFollowClick}
                         disabled={isFollowLoading}
-                        className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer ${
+                        className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors cursor-pointer ${
                           profile.is_following
                             ? 'border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600'
                             : 'bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950'
@@ -401,7 +401,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           </div>
 
           {posts.length === 0 ? (
-            <div className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-10 text-center shadow-xs">
+            <div className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-10 text-center shadow-sm">
               <p className="text-xs text-slate-500 dark:text-neutral-400">No posts shared by this user yet.</p>
             </div>
           ) : (
@@ -430,7 +430,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       {selectedPostForComments && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity cursor-pointer"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity cursor-pointer"
             onClick={() => setSelectedPostForComments(null)}
           />
           <div className="relative w-full max-w-2xl h-[55vh] sm:h-[650px] max-h-[85vh] rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col z-50 transform transition-transform duration-300 ease-out animate-in slide-in-from-bottom">

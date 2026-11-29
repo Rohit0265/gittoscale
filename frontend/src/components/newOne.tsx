@@ -155,7 +155,7 @@ export const NewOne: React.FC<NewOneProps> = ({
 
           {/* Main Headline */}
           <h1 className="font-lora text-4xl sm:text-5xl md:text-6xl lg:text-[70px] font-bold tracking-[-0.025em] leading-[1.08] select-none text-slate-950 dark:text-white">
-            <span className="block drop-shadow-xs">
+            <span className="block drop-shadow-sm">
               Scale your <br />
               system
             </span>
@@ -184,7 +184,7 @@ export const NewOne: React.FC<NewOneProps> = ({
               <button
                 type="button"
                 onClick={onStartBlankProject}
-                className="px-5 sm:px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-neutral-100 dark:text-neutral-950 text-xs sm:text-sm font-semibold shadow-xs hover:shadow-sm transition-all flex items-center gap-2 cursor-pointer group"
+                className="px-5 sm:px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-neutral-100 dark:text-neutral-950 text-xs sm:text-sm font-semibold shadow-sm hover:shadow-sm transition-all flex items-center gap-2 cursor-pointer group"
                 title="Start designing on a blank architecture canvas"
               >
                 <Plus className="w-4 h-4 text-slate-300 dark:text-neutral-700 group-hover:text-white dark:group-hover:text-black transition-colors" />
@@ -196,7 +196,7 @@ export const NewOne: React.FC<NewOneProps> = ({
             <button
               type="button"
               onClick={handleSeeHowItWorks}
-              className="px-5 sm:px-6 py-3.5 rounded-xl border border-slate-200/90 dark:border-neutral-800 bg-white/90 dark:bg-neutral-900/60 hover:bg-slate-50 dark:hover:bg-neutral-800 text-slate-800 dark:text-neutral-200 text-xs sm:text-sm font-semibold shadow-xs hover:shadow-sm transition-all flex items-center gap-2 cursor-pointer group"
+              className="px-5 sm:px-6 py-3.5 rounded-xl border border-slate-200/90 dark:border-neutral-800 bg-white/90 dark:bg-neutral-900/60 hover:bg-slate-50 dark:hover:bg-neutral-800 text-slate-800 dark:text-neutral-200 text-xs sm:text-sm font-semibold shadow-sm hover:shadow-sm transition-all flex items-center gap-2 cursor-pointer group"
               title="See walkthrough and interactive steps"
             >
               <span>See how it works</span>
@@ -311,7 +311,7 @@ export const NewOne: React.FC<NewOneProps> = ({
               <button
                 type="button"
                 onClick={onSelectUseRepository}
-                className="group min-h-[44px] flex items-center space-x-2.5 bg-white dark:bg-neutral-900 hover:bg-slate-50 dark:hover:bg-neutral-800 border border-slate-200 dark:border-neutral-700/80 hover:border-slate-300 dark:hover:border-neutral-500 px-4 py-2.5 rounded-lg text-xs sm:text-sm text-slate-800 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white transition-all duration-200 shadow-xs cursor-pointer"
+                className="group min-h-[44px] flex items-center space-x-2.5 bg-white dark:bg-neutral-900 hover:bg-slate-50 dark:hover:bg-neutral-800 border border-slate-200 dark:border-neutral-700/80 hover:border-slate-300 dark:hover:border-neutral-500 px-4 py-2.5 rounded-lg text-xs sm:text-sm text-slate-800 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white transition-all duration-200 shadow-sm cursor-pointer"
               >
                 <Github className="w-4 h-4 text-base text-slate-700 dark:text-neutral-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors" />
                 <span className="font-medium">Scan GitHub repository</span>

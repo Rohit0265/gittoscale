@@ -378,7 +378,7 @@ const HistoryDashboardComponent: React.FC<HistoryDashboardProps> = ({
             {/* Launch Simulator button */}
             <button
               onClick={onNavigateToSimulator}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black text-xs font-semibold shadow-sm transition-all cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span className="hidden xs:inline">New Simulation</span>
@@ -390,7 +390,7 @@ const HistoryDashboardComponent: React.FC<HistoryDashboardProps> = ({
                 onClick={() => setActiveTab('architectures')}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'architectures'
-                    ? 'bg-white dark:bg-[#14151F] text-black dark:text-white shadow-xs'
+                    ? 'bg-white dark:bg-[#14151F] text-black dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -402,7 +402,7 @@ const HistoryDashboardComponent: React.FC<HistoryDashboardProps> = ({
                 onClick={() => setActiveTab('collab')}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'collab'
-                    ? 'bg-white dark:bg-[#14151F] text-black dark:text-white shadow-xs'
+                    ? 'bg-white dark:bg-[#14151F] text-black dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -435,7 +435,7 @@ const HistoryDashboardComponent: React.FC<HistoryDashboardProps> = ({
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="p-5 rounded-2xl bg-white dark:bg-[#0E1017] border border-slate-200/80 dark:border-neutral-800/80 shadow-xs space-y-4 animate-pulse"
+                className="p-5 rounded-2xl bg-white dark:bg-[#0E1017] border border-slate-200/80 dark:border-neutral-800/80 shadow-sm space-y-4 animate-pulse"
               >
                 <div className="flex items-start justify-between">
                   <div className="space-y-1.5 flex-1 pr-2">
@@ -480,7 +480,7 @@ const HistoryDashboardComponent: React.FC<HistoryDashboardProps> = ({
                 </p>
                 <button
                   onClick={onNavigateToSimulator}
-                  className="px-4 py-2 rounded-xl bg-black dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black text-xs font-semibold transition-all shadow-xs cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-black dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black text-xs font-semibold transition-all shadow-sm cursor-pointer"
                 >
                   Create New Architecture
                 </button>
@@ -552,7 +552,7 @@ const HistoryDashboardComponent: React.FC<HistoryDashboardProps> = ({
                   href="/collab"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl bg-black dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black text-xs font-semibold transition-all shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-black dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black text-xs font-semibold transition-all shadow-sm cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <span>Start Collab Meeting</span>
                   <ExternalLink className="w-3.5 h-3.5" />

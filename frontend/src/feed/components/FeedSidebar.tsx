@@ -126,7 +126,7 @@ export const FeedSidebar: React.FC<FeedSidebarProps> = ({
 
   if (!user) {
     return (
-      <aside className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-5 shadow-xs">
+      <aside className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] p-5 shadow-sm">
         <div className="flex flex-col items-center text-center">
           <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-neutral-800 flex items-center justify-center text-slate-500 dark:text-neutral-400 mb-3">
             <User className="w-6 h-6" />
@@ -148,7 +148,7 @@ export const FeedSidebar: React.FC<FeedSidebarProps> = ({
             {onOpenSignUp && (
               <button
                 onClick={onOpenSignUp}
-                className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Create Account</span>
@@ -166,7 +166,7 @@ export const FeedSidebar: React.FC<FeedSidebarProps> = ({
   const defaultBannerBg = getRandomBannerColor(profile?.id || user.id || username);
 
   return (
-    <aside className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] overflow-hidden shadow-xs">
+    <aside className="w-full rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] overflow-hidden shadow-sm">
       {/* 1. Cover Banner with Background Image Support */}
       <div className="relative h-24 w-full bg-slate-100 dark:bg-neutral-900 overflow-hidden group">
         {(coverImage || profile?.banner_url) && !bannerFailed ? (
@@ -184,7 +184,7 @@ export const FeedSidebar: React.FC<FeedSidebarProps> = ({
         <button
           type="button"
           onClick={() => coverInputRef.current?.click()}
-          className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-xs"
+          className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-sm"
           title="Add or change background cover image"
         >
           <Camera className="w-3.5 h-3.5" />
