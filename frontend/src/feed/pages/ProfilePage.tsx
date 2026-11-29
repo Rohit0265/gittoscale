@@ -3,13 +3,11 @@ import { useProfile } from '../hooks/useProfile';
 import { LandingHeader } from '../../components/LandingHeader';
 import { PostCard } from '../components/PostCard';
 import { CommentPanel } from '../components/CommentPanel';
-import { ShareModal } from '../components/ShareModal';
 import { EditProfileModal } from '../components/EditProfileModal';
 import { FollowersListModal } from '../components/FollowersListModal';
 import { FloatingFeedbackButton } from '../../components/FloatingFeedbackButton';
 import {
   ArrowLeft,
-  Share2,
   UserCheck,
   UserPlus,
   Loader2,
@@ -73,8 +71,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     isOpen: false,
     initialTab: 'followers',
   });
-
-  const profileShareUrl = `${window.location.origin}/feed/profile/${profileId}`;
 
   const isOwner = Boolean(user && user.id === profileId);
 
