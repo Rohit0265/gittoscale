@@ -933,33 +933,43 @@ export async function toggleFeedDislike(postId: string, userId: string): Promise
   try {
     const db = getSql();
 
-    const postCheck = await db`SELECT id FROM public.feed_posts WHERE id = ${postId} LIMIT 1;`;
+    const postCheck = await db`SELECT id FROM public.feed_posts WHERE id = ${postId} AND deleted_at IS NULL LIMIT 1;`;
     if (!postCheck || postCheck.length === 0) {
       throw new Error('POST_NOT_FOUND');
     }
 
-    const existingDislike = await db`
-      SELECT id FROM public.feed_dislikes WHERE post_id = ${postId} AND user_id = ${userId} LIMIT 1;
+    const existingReaction = await db`
+      SELECT id, reaction_type FROM public.feed_reactions WHERE post_id = ${postId} AND user_id = ${userId} LIMIT 1;
     `;
 
     let disliked = false;
-    if (existingDislike && existingDislike.length > 0) {
+    if (existingReaction && existingReaction.length > 0 && existingReaction[0].reaction_type === 'dislike') {
       await db`
-        DELETE FROM public.feed_dislikes WHERE post_id = ${postId} AND user_id = ${userId};
+        DELETE FROM public.feed_reactions WHERE post_id = ${postId} AND user_id = ${userId};
       `;
       disliked = false;
     } else {
       await db`
-        INSERT INTO public.feed_dislikes (post_id, user_id, created_at)
-        VALUES (${postId}, ${userId}, timezone('utc'::text, now()))
-        ON CONFLICT (post_id, user_id) DO NOTHING;
-      `;
-      // When disliking, remove like if any
-      await db`
-        DELETE FROM public.feed_likes WHERE post_id = ${postId} AND user_id = ${userId};
+        INSERT INTO public.feed_reactions (post_id, user_id, reaction_type, created_at)
+        VALUES (${postId}, ${userId}, 'dislike', timezone('utc'::text, now()))
+        ON CONFLICT (post_id, user_id) DO UPDATE SET reaction_type = 'dislike', created_at = timezone('utc'::text, now());
       `;
       disliked = true;
     }
+
+    const countsResult = await db`
+      SELECT
+        COUNT(*) FILTER (WHERE reaction_type = 'like')::int AS likes_count,
+        COUNT(*) FILTER (WHERE reaction_type = 'dislike')::int AS dislikes_count
+      FROM public.feed_reactions
+      WHERE post_id = ${postId};
+    `;
+    await db`
+      UPDATE public.feed_posts
+      SET likes_count = ${Number(countsResult[0]?.likes_count) || 0},
+          dislikes_count = ${Number(countsResult[0]?.dislikes_count) || 0}
+      WHERE id = ${postId};
+    `;
 
     return { disliked };
   } catch (err: any) {
@@ -1149,10 +1159,16 @@ export async function addPostComment(data: {
   try {
     const db = getSql();
 
-    // Check post exists
-    const postCheck = await db`SELECT id FROM public.feed_posts WHERE id = ${data.postId} LIMIT 1;`;
+    // Check post exists, is not soft-deleted, and has comments enabled
+    const postCheck = await db`
+      SELECT id, comments_enabled FROM public.feed_posts
+      WHERE id = ${data.postId} AND deleted_at IS NULL LIMIT 1;
+    `;
     if (!postCheck || postCheck.length === 0) {
       throw new Error('POST_NOT_FOUND');
+    }
+    if (postCheck[0].comments_enabled === false) {
+      throw new Error('COMMENTS_DISABLED');
     }
 
     let parentId: string | null = data.parentId || null;
@@ -1192,6 +1208,11 @@ export async function addPostComment(data: {
     `;
 
     const newCommentId = insertRows[0].id;
+    await db`
+      UPDATE public.feed_posts
+      SET comments_count = (SELECT COUNT(*) FROM public.feed_comments WHERE post_id = ${data.postId})
+      WHERE id = ${data.postId};
+    `;
 
     const row = await db`
       SELECT 
@@ -1292,11 +1313,16 @@ export async function addPostComment(data: {
 export async function deletePostComment(commentId: string, userId: string): Promise<boolean> {
   try {
     const db = getSql();
-    const check = await db`SELECT user_id FROM public.feed_comments WHERE id = ${commentId} LIMIT 1;`;
+    const check = await db`SELECT user_id, post_id FROM public.feed_comments WHERE id = ${commentId} LIMIT 1;`;
     if (!check || check.length === 0) return false;
     if (check[0].user_id !== userId) throw new Error('FORBIDDEN_NOT_OWNER');
 
     await db`DELETE FROM public.feed_comments WHERE id = ${commentId} AND user_id = ${userId};`;
+    await db`
+      UPDATE public.feed_posts
+      SET comments_count = (SELECT COUNT(*) FROM public.feed_comments WHERE post_id = ${check[0].post_id})
+      WHERE id = ${check[0].post_id};
+    `;
     return true;
   } catch (err: any) {
     if (isDbConnectionError(err)) {
@@ -1631,11 +1657,11 @@ export async function getUserPosts(
         COALESCE(c_count.count, 0)::int as comment_count,
         COALESCE(p.views_count, 0)::int as views_count,
         CASE 
-          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_likes.id IS NOT NULL THEN true 
+          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'like' THEN true 
           ELSE false 
         END as has_liked,
         CASE 
-          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_dislikes.id IS NOT NULL THEN true 
+          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'dislike' THEN true 
           ELSE false 
         END as has_disliked,
         CASE 
@@ -1646,7 +1672,8 @@ export async function getUserPosts(
       JOIN public.profiles pr ON pr.id = p.user_id
       LEFT JOIN (
         SELECT post_id, count(*)::int as count 
-        FROM public.feed_likes 
+        FROM public.feed_reactions 
+        WHERE reaction_type = 'like'
         GROUP BY post_id
       ) l_count ON l_count.post_id = p.id
       LEFT JOIN (
@@ -1654,13 +1681,11 @@ export async function getUserPosts(
         FROM public.feed_comments 
         GROUP BY post_id
       ) c_count ON c_count.post_id = p.id
-      LEFT JOIN public.feed_likes user_likes 
-        ON user_likes.post_id = p.id AND user_likes.user_id = ${viewerUserId || null}::text
-      LEFT JOIN public.feed_dislikes user_dislikes 
-        ON user_dislikes.post_id = p.id AND user_dislikes.user_id = ${viewerUserId || null}::text
+      LEFT JOIN public.feed_reactions user_reaction 
+        ON user_reaction.post_id = p.id AND user_reaction.user_id = ${viewerUserId || null}::text
       LEFT JOIN public.feed_bookmarks user_bookmarks 
         ON user_bookmarks.post_id = p.id AND user_bookmarks.user_id = ${viewerUserId || null}::text
-      WHERE p.user_id = ${targetUserId}
+      WHERE p.user_id = ${targetUserId} AND p.deleted_at IS NULL
       ORDER BY p.created_at DESC;
     `;
 
@@ -1747,23 +1772,24 @@ export async function getUserLikedPosts(
         COALESCE(c_count.count, 0)::int as comment_count,
         COALESCE(p.views_count, 0)::int as views_count,
         CASE 
-          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_likes.id IS NOT NULL THEN true 
+          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'like' THEN true 
           ELSE false 
         END as has_liked,
         CASE 
-          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_dislikes.id IS NOT NULL THEN true 
+          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'dislike' THEN true 
           ELSE false 
         END as has_disliked,
         CASE 
           WHEN ${viewerUserId || null}::text IS NOT NULL AND user_bookmarks.id IS NOT NULL THEN true 
           ELSE false 
         END as has_bookmarked
-      FROM public.feed_likes ul
+      FROM public.feed_reactions ul
       JOIN public.feed_posts p ON p.id = ul.post_id
       JOIN public.profiles pr ON pr.id = p.user_id
       LEFT JOIN (
         SELECT post_id, count(*)::int as count 
-        FROM public.feed_likes 
+        FROM public.feed_reactions 
+        WHERE reaction_type = 'like'
         GROUP BY post_id
       ) l_count ON l_count.post_id = p.id
       LEFT JOIN (
@@ -1771,13 +1797,11 @@ export async function getUserLikedPosts(
         FROM public.feed_comments 
         GROUP BY post_id
       ) c_count ON c_count.post_id = p.id
-      LEFT JOIN public.feed_likes user_likes 
-        ON user_likes.post_id = p.id AND user_likes.user_id = ${viewerUserId || null}::text
-      LEFT JOIN public.feed_dislikes user_dislikes 
-        ON user_dislikes.post_id = p.id AND user_dislikes.user_id = ${viewerUserId || null}::text
+      LEFT JOIN public.feed_reactions user_reaction 
+        ON user_reaction.post_id = p.id AND user_reaction.user_id = ${viewerUserId || null}::text
       LEFT JOIN public.feed_bookmarks user_bookmarks 
         ON user_bookmarks.post_id = p.id AND user_bookmarks.user_id = ${viewerUserId || null}::text
-      WHERE ul.user_id = ${targetUserId}
+      WHERE ul.user_id = ${targetUserId} AND ul.reaction_type = 'like' AND p.deleted_at IS NULL
       ORDER BY ul.created_at DESC;
     `;
 
@@ -1865,11 +1889,11 @@ export async function getUserSavedPosts(
         COALESCE(c_count.count, 0)::int as comment_count,
         COALESCE(p.views_count, 0)::int as views_count,
         CASE 
-          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_likes.id IS NOT NULL THEN true 
+          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'like' THEN true 
           ELSE false 
         END as has_liked,
         CASE 
-          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_dislikes.id IS NOT NULL THEN true 
+          WHEN ${viewerUserId || null}::text IS NOT NULL AND user_reaction.reaction_type = 'dislike' THEN true 
           ELSE false 
         END as has_disliked,
         CASE 
@@ -1881,7 +1905,8 @@ export async function getUserSavedPosts(
       JOIN public.profiles pr ON pr.id = p.user_id
       LEFT JOIN (
         SELECT post_id, count(*)::int as count 
-        FROM public.feed_likes 
+        FROM public.feed_reactions 
+        WHERE reaction_type = 'like'
         GROUP BY post_id
       ) l_count ON l_count.post_id = p.id
       LEFT JOIN (
@@ -1889,13 +1914,11 @@ export async function getUserSavedPosts(
         FROM public.feed_comments 
         GROUP BY post_id
       ) c_count ON c_count.post_id = p.id
-      LEFT JOIN public.feed_likes user_likes 
-        ON user_likes.post_id = p.id AND user_likes.user_id = ${viewerUserId || null}::text
-      LEFT JOIN public.feed_dislikes user_dislikes 
-        ON user_dislikes.post_id = p.id AND user_dislikes.user_id = ${viewerUserId || null}::text
+      LEFT JOIN public.feed_reactions user_reaction 
+        ON user_reaction.post_id = p.id AND user_reaction.user_id = ${viewerUserId || null}::text
       LEFT JOIN public.feed_bookmarks user_bookmarks 
         ON user_bookmarks.post_id = p.id AND user_bookmarks.user_id = ${viewerUserId || null}::text
-      WHERE ub.user_id = ${targetUserId}
+      WHERE ub.user_id = ${targetUserId} AND p.deleted_at IS NULL
       ORDER BY ub.created_at DESC;
     `;
 
