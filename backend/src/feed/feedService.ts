@@ -114,6 +114,7 @@ export async function ensureFeedSchema(): Promise<void> {
     await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS comments_count BIGINT NOT NULL DEFAULT 0;`;
     await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS views_count BIGINT DEFAULT 0;`;
     await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;`;
+    await db`ALTER TABLE public.feed_posts ADD COLUMN IF NOT EXISTS architecture_data JSONB;`;
     await db`CREATE UNIQUE INDEX IF NOT EXISTS idx_profiles_username_unique ON public.profiles (LOWER(username)) WHERE username IS NOT NULL;`;
     await db`
       CREATE TABLE IF NOT EXISTS public.feed_reactions (
@@ -294,6 +295,7 @@ export async function getFeedPosts(
             p.media_url,
             p.media_type,
             p.media_metadata,
+            p.architecture_data,
             p.created_at,
             p.updated_at,
             pr.full_name as author_name,
@@ -347,6 +349,7 @@ export async function getFeedPosts(
             p.media_url,
             p.media_type,
             p.media_metadata,
+            p.architecture_data,
             p.created_at,
             p.updated_at,
             pr.full_name as author_name,
@@ -406,6 +409,7 @@ export async function getFeedPosts(
         media_type: media.media_type,
         media_metadata: media.media_metadata,
         media_items: media.media_items,
+        architecture_data: r.architecture_data || null,
         created_at: r.created_at,
         updated_at: r.updated_at,
         author: {
@@ -494,6 +498,7 @@ export async function getPostById(postId: string, currentUserId?: string): Promi
         p.media_url,
         p.media_type,
         p.media_metadata,
+        p.architecture_data,
         p.created_at,
         p.updated_at,
         pr.full_name as author_name,
@@ -607,6 +612,7 @@ export async function createFeedPost(data: {
   mediaUrl?: string | null;
   mediaType?: 'image' | 'video' | null;
   mediaItems?: MediaItem[];
+  architectureData?: any | null;
   authorName?: string;
   authorEmail?: string;
 }): Promise<FeedPost> {
@@ -643,37 +649,25 @@ export async function createFeedPost(data: {
       ? { items, r2Key: primaryR2Key, publicUrl: primaryUrl }
       : null;
     const metadataJson = metadataPayload ? JSON.stringify(metadataPayload) : null;
+    const archJson = data.architectureData ? JSON.stringify(data.architectureData) : null;
 
     let rows: any[];
-    if (metadataJson) {
-      rows = await db`
-        INSERT INTO public.feed_posts (user_id, content, media_url, media_type, media_metadata, created_at, updated_at)
-        VALUES (
-          ${data.userId},
-          ${data.content.trim()},
-          ${primaryUrl},
-          ${primaryType},
-          ${metadataJson}::jsonb,
-          timezone('utc'::text, now()),
-          timezone('utc'::text, now())
-        )
-        RETURNING id;
-      `;
-    } else {
-      rows = await db`
-        INSERT INTO public.feed_posts (user_id, content, media_url, media_type, media_metadata, created_at, updated_at)
-        VALUES (
-          ${data.userId},
-          ${data.content.trim()},
-          ${primaryUrl},
-          ${primaryType},
-          NULL,
-          timezone('utc'::text, now()),
-          timezone('utc'::text, now())
-        )
-        RETURNING id;
-      `;
-    }
+    rows = await db`
+      INSERT INTO public.feed_posts (
+        user_id, content, media_url, media_type, media_metadata, architecture_data, created_at, updated_at
+      )
+      VALUES (
+        ${data.userId},
+        ${data.content.trim()},
+        ${primaryUrl},
+        ${primaryType},
+        ${metadataJson}::jsonb,
+        ${archJson}::jsonb,
+        timezone('utc'::text, now()),
+        timezone('utc'::text, now())
+      )
+      RETURNING id;
+    `;
 
     const newPostId = rows[0].id;
 
@@ -735,6 +729,7 @@ export async function createFeedPost(data: {
         media_type: primaryType,
         media_items: items,
         media_metadata: metadataPayload,
+        architecture_data: data.architectureData || null,
         created_at: now,
         updated_at: now,
         author_name: data.authorName || 'GitToScale User',
@@ -751,6 +746,7 @@ export async function createFeedPost(data: {
         media_type: inMem.media_type,
         media_metadata: inMem.media_metadata,
         media_items: inMem.media_items,
+        architecture_data: inMem.architecture_data || null,
         created_at: inMem.created_at,
         updated_at: inMem.updated_at,
         author: {
@@ -1692,6 +1688,7 @@ export async function getUserPosts(
         p.media_url,
         p.media_type,
         p.media_metadata,
+        p.architecture_data,
         p.created_at,
         p.updated_at,
         pr.full_name as author_name,
@@ -1744,6 +1741,7 @@ export async function getUserPosts(
         media_type: media.media_type,
         media_metadata: media.media_metadata,
         media_items: media.media_items,
+        architecture_data: r.architecture_data || null,
         created_at: r.created_at,
         updated_at: r.updated_at,
         author: {
@@ -1807,6 +1805,7 @@ export async function getUserLikedPosts(
         p.media_url,
         p.media_type,
         p.media_metadata,
+        p.architecture_data,
         p.created_at,
         p.updated_at,
         pr.full_name as author_name,
@@ -1860,6 +1859,7 @@ export async function getUserLikedPosts(
         media_type: media.media_type,
         media_metadata: media.media_metadata,
         media_items: media.media_items,
+        architecture_data: r.architecture_data || null,
         created_at: r.created_at,
         updated_at: r.updated_at,
         author: {
@@ -1924,6 +1924,7 @@ export async function getUserSavedPosts(
         p.media_url,
         p.media_type,
         p.media_metadata,
+        p.architecture_data,
         p.created_at,
         p.updated_at,
         pr.full_name as author_name,
@@ -1977,6 +1978,7 @@ export async function getUserSavedPosts(
         media_type: media.media_type,
         media_metadata: media.media_metadata,
         media_items: media.media_items,
+        architecture_data: r.architecture_data || null,
         created_at: r.created_at,
         updated_at: r.updated_at,
         author: {
