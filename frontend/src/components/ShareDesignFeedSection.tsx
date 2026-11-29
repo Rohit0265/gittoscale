@@ -214,16 +214,16 @@ export const ShareDesignFeedSection: FC<ShareDesignFeedSectionProps> = ({ onNavi
         <div className="max-w-xl">
 
 
-          <h2 className="mt-5 text-3xl font-black leading-[0.97] tracking-[-0.03em] text-slate-900 dark:text-white sm:text-4xl md:text-[44px]">
-            <PenHighlight className="block w-fit" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
+          <h2 className="mt-5 text-center text-3xl font-black leading-[0.97] tracking-[-0.03em] text-slate-900 dark:text-white sm:text-4xl md:text-[44px] lg:text-left">
+            <PenHighlight className="mx-auto block w-fit lg:mx-0" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
               Share your design
             </PenHighlight>
-            <PenHighlight className="mt-1 block w-fit" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
+            <PenHighlight className="mx-auto mt-1 block w-fit lg:mx-0" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
               with the community.
             </PenHighlight>
           </h2>
 
-          <p className="mt-5 text-base leading-relaxed text-slate-600 dark:text-neutral-400 sm:text-lg">
+          <p className="mt-5 text-center text-base leading-relaxed text-slate-600 dark:text-neutral-400 sm:text-lg lg:text-left">
             Publish real architectures, browse what other engineers shipped, and fork their
             topologies into your own canvas. Every post carries its live simulation data — so the
             critique is grounded in numbers, not opinions.
