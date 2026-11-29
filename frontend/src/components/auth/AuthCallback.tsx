@@ -236,7 +236,7 @@ export const AuthCallback: React.FC<AuthCallbackProps> = ({ onNavigate, isDark =
       <div className="w-full max-w-md bg-white/90 dark:bg-[#0D0E15]/90 border border-slate-200/80 dark:border-neutral-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-slate-900/5 dark:shadow-black/50 backdrop-blur-xl z-10 text-center transition-colors">
         {status === 'verifying' && (
           <div className="py-6 flex flex-col items-center">
-            <div className="w-16 h-8 text-indigo-400 mb-4">
+            <div className="w-16 h-8 text-slate-900 dark:text-white mb-4">
               <WanderingEyes className="w-full h-full" />
             </div>
             <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">

@@ -198,7 +198,7 @@ export const FollowersListModal: React.FC<FollowersListModalProps> = ({
             <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-neutral-800/60 p-2 min-h-[220px]">
               {loading ? (
                 <div className="flex flex-col items-center justify-center h-48 gap-3 text-slate-400 dark:text-neutral-500">
-                  <div className="w-14 h-7 text-indigo-500">
+                  <div className="w-14 h-7 text-slate-900 dark:text-white">
                     <WanderingEyes className="w-full h-full" />
                   </div>
                   <span className="text-xs">Loading {activeTab}...</span>

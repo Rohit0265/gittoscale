@@ -389,7 +389,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   if (initialLoading) {
     return (
       <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-[#050505] text-slate-700 dark:text-neutral-300 gap-4">
-        <div className="w-16 h-8 text-indigo-500">
+        <div className="w-16 h-8 text-slate-900 dark:text-white">
           <WanderingEyes className="w-full h-full" />
         </div>
         <span className="text-xs font-medium">Entering collaborative meeting...</span>

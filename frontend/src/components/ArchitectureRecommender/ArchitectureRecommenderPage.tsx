@@ -155,7 +155,7 @@ export const ArchitectureRecommenderPage: React.FC<ArchitectureRecommenderPagePr
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-neutral-800/70">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-4 text-indigo-500 inline-flex items-center">
+                      <div className="w-8 h-4 text-slate-900 dark:text-white inline-flex items-center">
                         <WanderingEyes className="w-full h-full" />
                       </div>
                       <span className="text-sm font-semibold text-slate-800 dark:text-neutral-200">

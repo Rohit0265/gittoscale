@@ -218,7 +218,7 @@ export type AppView =
 
 const SeamlessPageFallback: React.FC<{ isDark?: boolean }> = ({ isDark = true }) => (
   <div className={`min-h-screen w-full ${isDark ? 'bg-[#020202]' : 'bg-slate-50'} flex flex-col items-center justify-center transition-opacity duration-150 gap-4`}>
-    <div className="w-16 h-8 text-indigo-500">
+    <div className={`w-16 h-8 ${isDark ? 'text-white' : 'text-slate-900'}`}>
       <WanderingEyes className="w-full h-full" />
     </div>
   </div>

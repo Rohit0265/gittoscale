@@ -352,7 +352,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   if (isCheckingAuth) {
     return (
       <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col items-center justify-center text-slate-600 dark:text-slate-300 gap-4">
-        <div className="w-16 h-8 text-indigo-500">
+        <div className="w-16 h-8 text-slate-900 dark:text-white">
           <WanderingEyes className="w-full h-full" />
         </div>
         <p className="text-sm font-medium">Verifying superuser privileges...</p>
