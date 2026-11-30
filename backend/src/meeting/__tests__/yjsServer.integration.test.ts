@@ -20,7 +20,7 @@ function connectClient(url: string, token: string): Promise<ClientSocket> {
       reconnection: false,
     });
     socket.once('connect', () => resolve(socket));
-    socket.once('connect_error', (err) => reject(err));
+    socket.once('connect_error', (err: Error) => reject(err));
   });
 }
 
