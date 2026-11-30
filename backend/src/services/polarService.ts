@@ -7,20 +7,25 @@ import {
 } from './subscriptionService.js';
 
 export function getPolarBaseUrl(): string {
-  const server = process.env.POLAR_SERVER || (process.env.POLAR_ACCESS_TOKEN?.startsWith('polar_live_') ? 'production' : 'sandbox');
+  const server = (
+    process.env.POLAR_SERVER ||
+    (process.env.POLAR_ACCESS_TOKEN?.trim().startsWith('polar_live_') ? 'production' : 'sandbox')
+  )
+    .trim()
+    .toLowerCase();
   return server === 'production' ? 'https://api.polar.sh/v1' : 'https://sandbox-api.polar.sh/v1';
 }
 
 export function getPolarAccessToken(): string {
-  return process.env.POLAR_ACCESS_TOKEN || '';
+  return (process.env.POLAR_ACCESS_TOKEN || '').trim();
 }
 
 export function getPolarWebhookSecret(): string {
-  return process.env.POLAR_WEBHOOK_SECRET || '';
+  return (process.env.POLAR_WEBHOOK_SECRET || '').trim();
 }
 
 export function getPolarProductId(): string {
-  return process.env.POLAR_PRODUCT_ID || 'prod_gittoscale_pro';
+  return (process.env.POLAR_PRODUCT_ID || 'prod_gittoscale_pro').trim();
 }
 
 export function getFrontendUrl(): string {
@@ -84,8 +89,8 @@ export async function createPolarCheckoutSession(user: {
 
   if (!response.ok) {
     const errText = await response.text();
-    console.error(`[Polar Checkout API Error] HTTP ${response.status}:`, errText);
-    throw new Error(`Polar checkout creation failed (${response.status}): ${errText}`);
+    console.error(`[Polar Checkout API Error] (${baseUrl}) HTTP ${response.status}:`, errText);
+    throw new Error(`Polar checkout creation failed (${response.status} from ${baseUrl}): ${errText}`);
   }
 
   const data = (await response.json()) as any;
