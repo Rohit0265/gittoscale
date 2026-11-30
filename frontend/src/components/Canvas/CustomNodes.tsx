@@ -20,6 +20,13 @@ interface CustomNodeData {
   selected?: boolean;
 }
 
+const NODE_HANDLES: ReadonlyArray<{ id: 'top' | 'right' | 'bottom' | 'left'; position: Position }> = [
+  { id: 'top', position: Position.Top },
+  { id: 'right', position: Position.Right },
+  { id: 'bottom', position: Position.Bottom },
+  { id: 'left', position: Position.Left },
+];
+
 export const ArchitectureCustomNode: React.FC<NodeProps> = memo(({ data, selected }) => {
   const nodeData = data as unknown as CustomNodeData;
   const { node, result } = nodeData;
@@ -125,48 +132,26 @@ export const ArchitectureCustomNode: React.FC<NodeProps> = memo(({ data, selecte
   };
 
   const isSource = node.type === 'load_generator';
+  const handleClassName = `!w-2.5 !h-2.5 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!bg-black dark:hover:!bg-white hover:!ring-2 hover:!ring-neutral-400/50 dark:hover:!ring-neutral-500/50 transition-[opacity,background-color,box-shadow] duration-150 cursor-crosshair z-30 ${
+    selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+  }`;
 
   return (
     <div
-      className={`group relative rounded-xl border p-3.5 w-64 transition-all duration-200 cursor-pointer ${getCardBorder()}`}
+      className={`group relative rounded-xl border p-3.5 w-64 transition-colors duration-200 cursor-pointer ${getCardBorder()}`}
     >
-      {/* Target & Source Handles with dedicated non-overlapping coordinates */}
-      {!isSource && (
-        <>
-          {/* Top Target Handle */}
-          <Handle
-            type="target"
-            id="target-top"
-            position={Position.Top}
-            style={{ left: '50%' }}
-            className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-          />
-          {/* Left Target Handle (Offset at 36% to avoid overlapping source-left) */}
-          <Handle
-            type="target"
-            id="target-left"
-            position={Position.Left}
-            style={{ top: '36%' }}
-            className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-          />
-          {/* Right Target Handle (Offset at 64% to avoid overlapping source-right) */}
-          <Handle
-            type="target"
-            id="target-right"
-            position={Position.Right}
-            style={{ top: '64%' }}
-            className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-          />
-          {/* Bottom Target Handle (For reverse / upward connections) */}
-          <Handle
-            type="target"
-            id="target-bottom"
-            position={Position.Bottom}
-            style={{ left: '60%' }}
-            className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-          />
-        </>
-      )}
+      {/* 4 centered side handles (Loose connection mode; visible on hover/select/connect, stationary on hover) */}
+      {NODE_HANDLES.map(({ id, position }) => (
+        <Handle
+          key={id}
+          type="source"
+          id={id}
+          position={position}
+          isConnectableStart={true}
+          isConnectableEnd={!isSource}
+          className={handleClassName}
+        />
+      ))}
 
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -241,54 +226,6 @@ export const ArchitectureCustomNode: React.FC<NodeProps> = memo(({ data, selecte
           </div>
         )}
       </div>
-
-      {/* Source Handles (Distributed to never collide with target handles) */}
-      {/* Top Source Handle (For clean upward flow) */}
-      <Handle
-        type="source"
-        id="source-top"
-        position={Position.Top}
-        style={{ left: '35%' }}
-        className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-      />
-      {/* Bottom Center Source Handle */}
-      <Handle
-        type="source"
-        id="source-bottom"
-        position={Position.Bottom}
-        style={{ left: '40%' }}
-        className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-      />
-      <Handle
-        type="source"
-        id="source-bottom-left"
-        position={Position.Bottom}
-        style={{ left: '20%' }}
-        className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-      />
-      <Handle
-        type="source"
-        id="source-bottom-right"
-        position={Position.Bottom}
-        style={{ left: '80%' }}
-        className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-      />
-      {/* Right Source Handle (Offset at 36% to avoid target-right at 64%) */}
-      <Handle
-        type="source"
-        id="source-right"
-        position={Position.Right}
-        style={{ top: '36%' }}
-        className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-      />
-      {/* Left Source Handle (Offset at 64% to avoid target-left at 36%) */}
-      <Handle
-        type="source"
-        id="source-left"
-        position={Position.Left}
-        style={{ top: '64%' }}
-        className="!w-3 !h-3 !bg-neutral-800 dark:!bg-neutral-200 !border-2 !border-white dark:!border-[#141416] hover:!scale-125 hover:!bg-black dark:hover:!bg-white transition-all cursor-crosshair z-30"
-      />
     </div>
   );
 });

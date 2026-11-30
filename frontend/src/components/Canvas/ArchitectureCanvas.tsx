@@ -10,6 +10,7 @@ import {
   Node,
   Edge,
   Connection,
+  ConnectionMode,
   addEdge,
   useNodesState,
   useEdgesState,
@@ -36,6 +37,15 @@ import {
   Zap,
   LayoutGrid,
 } from 'lucide-react';
+
+const normalizeHandleId = (id?: string): 'top' | 'right' | 'bottom' | 'left' | undefined => {
+  if (!id) return undefined;
+  if (id === 'top' || id.endsWith('-top')) return 'top';
+  if (id === 'bottom' || id.includes('-bottom')) return 'bottom';
+  if (id === 'left' || id.endsWith('-left')) return 'left';
+  if (id === 'right' || id.endsWith('-right')) return 'right';
+  return undefined;
+};
 
 interface ArchitectureCanvasProps {
   nodes: ArchitectureNode[];
@@ -332,8 +342,8 @@ const ArchitectureCanvasComponent: React.FC<ArchitectureCanvasProps> = ({
       const sNode = nodeMap.get(edge.source);
       const tNode = nodeMap.get(edge.target);
 
-      let sourceHandle: string | undefined = (edge as any).sourceHandle;
-      let targetHandle: string | undefined = (edge as any).targetHandle;
+      let sourceHandle: string | undefined = normalizeHandleId((edge as any).sourceHandle);
+      let targetHandle: string | undefined = normalizeHandleId((edge as any).targetHandle);
 
       if (!sourceHandle || !targetHandle) {
         if (sNode && tNode) {
@@ -345,28 +355,19 @@ const ArchitectureCanvasComponent: React.FC<ArchitectureCanvasProps> = ({
           const dx = tx - sx;
 
           if (dy > 90) {
-            // Downward tree flow
-            if (dx < -60) {
-              sourceHandle = 'source-bottom-left';
-            } else if (dx > 60) {
-              sourceHandle = 'source-bottom-right';
-            } else {
-              sourceHandle = 'source-bottom';
-            }
-            targetHandle = 'target-top';
+            sourceHandle = 'bottom';
+            targetHandle = 'top';
           } else if (Math.abs(dy) <= 90) {
-            // Peer horizontal connection in same row/tier
             if (dx >= 0) {
-              sourceHandle = 'source-right';
-              targetHandle = 'target-left';
+              sourceHandle = 'right';
+              targetHandle = 'left';
             } else {
-              sourceHandle = 'source-left';
-              targetHandle = 'target-right';
+              sourceHandle = 'left';
+              targetHandle = 'right';
             }
           } else {
-            // Upward flow
-            sourceHandle = 'source-top';
-            targetHandle = 'target-bottom';
+            sourceHandle = 'top';
+            targetHandle = 'bottom';
           }
         }
       }
@@ -506,7 +507,7 @@ const ArchitectureCanvasComponent: React.FC<ArchitectureCanvasProps> = ({
   // Handle edge connection: defaults to bidirectional flow
   const handleConnect = useCallback(
     (connection: Connection) => {
-      if (!connection.source || !connection.target) return;
+      if (!connection.source || !connection.target || connection.source === connection.target) return;
       const isDarkMode =
         isDark !== undefined
           ? Boolean(isDark)
@@ -572,6 +573,7 @@ const ArchitectureCanvasComponent: React.FC<ArchitectureCanvasProps> = ({
     >
       <ReactFlow
         style={{ width: '100%', height: '100%' }}
+        connectionMode={ConnectionMode.Loose}
         nodes={rfNodes}
         edges={rfEdges}
         nodeTypes={nodeTypes}

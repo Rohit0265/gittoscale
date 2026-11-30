@@ -324,4 +324,13 @@
   text-underline-offset: 2px;
 }
 
+/* Reveal React Flow node handles on hover/selection/connection without moving or scaling them */
+.react-flow__node:hover .react-flow__handle,
+.react-flow__node.selected .react-flow__handle,
+.react-flow__handle.connectingfrom,
+.react-flow__handle.connectingto,
+.react-flow:has(.react-flow__connectionline) .react-flow__handle.connectionindicator {
+  opacity: 1 !important;
+}
+
 
