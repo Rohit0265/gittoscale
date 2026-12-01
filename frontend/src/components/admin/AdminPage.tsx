@@ -240,6 +240,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     if (activeSection === 'help') fetchHelpTickets();
   }, [isAdmin, activeSection, fetchPlatformPosts, fetchPayments, fetchHelpTickets]);
 
+  // Preload open User Help count on initial admin load so the sidebar badge stays accurate
+  useEffect(() => {
+    if (isAdmin) {
+      fetchHelpTickets();
+    }
+  }, [isAdmin, fetchHelpTickets]);
+
   const handleRefreshActive = useCallback(() => {
     if (activeSection === 'users') fetchUsers();
     else if (activeSection === 'posts') fetchPlatformPosts();
