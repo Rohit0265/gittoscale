@@ -662,7 +662,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         {/* Metric Statistics Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
           <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-sm">
@@ -830,7 +830,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         {/* Two-Column Split Layout: Left Navigation Stack + Right Main Workspace */}
         <div className="flex flex-col lg:flex-row gap-5 items-start">
           {/* Left Stacked Section Cards */}
-          <aside className="w-full lg:w-64 shrink-0 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-3">
+          <aside className="w-full lg:w-56 shrink-0 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-3">
             {(
               [
                 {
@@ -912,17 +912,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           {/* Right Main Content Panel */}
           <section className="flex-1 w-full min-w-0 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-xl min-h-[460px]">
             {activeSection === 'users' && (
-              <div className="overflow-x-auto">
+              <div className="w-full">
                 <table className="w-full text-left text-sm">
               <thead className="bg-slate-950/80 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-semibold border-b border-slate-800/80">
                 <tr>
-                  <th className="px-5 py-3.5">User</th>
-                  <th className="px-4 py-3.5">Role</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5">Warnings (3 Max)</th>
-                  <th className="px-4 py-3.5">Posts</th>
-                  <th className="px-4 py-3.5">Joined</th>
-                  <th className="px-5 py-3.5 text-right">Moderation Actions</th>
+                  <th className="px-4 py-4">User</th>
+                  <th className="px-3 py-4">Role</th>
+                  <th className="px-3 py-4">Status</th>
+                  <th className="px-3 py-4">Warnings</th>
+                  <th className="px-3 py-4">Posts</th>
+                  <th className="px-3 py-4">Joined</th>
+                  <th className="px-4 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
@@ -950,7 +950,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         className="hover:bg-slate-800/40 transition-colors group"
                       >
                         {/* User Identity Column */}
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-5">
                           <div className="flex items-center gap-3">
                             <button
                               onClick={() => handleInspectUser(user)}
@@ -961,8 +961,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                 src={user.avatar_url}
                                 name={user.full_name || user.username}
                                 seed={user.id || user.full_name}
-                                className="w-9 h-9 rounded-full border border-slate-300 dark:border-slate-700"
-                                fallbackClassName="w-9 h-9 rounded-full text-slate-900 dark:text-white font-bold text-xs flex items-center justify-center uppercase shadow-sm"
+                                className="w-10 h-10 rounded-full border border-slate-300 dark:border-slate-700"
+                                fallbackClassName="w-10 h-10 rounded-full text-slate-900 dark:text-white font-bold text-xs flex items-center justify-center uppercase shadow-sm"
                               />
                               {isBanned && (
                                 <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-rose-600 border border-slate-200 dark:border-slate-900 flex items-center justify-center text-white text-[9px]">
@@ -971,19 +971,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               )}
                             </button>
 
-                            <div className="min-w-0">
+                            <div className="min-w-0 max-w-[180px]">
                               <button
                                 onClick={() => handleInspectUser(user)}
                                 className="font-semibold text-slate-900 dark:text-white hover:text-indigo-400 transition-colors truncate block text-left cursor-pointer"
                               >
                                 {user.full_name}
                               </button>
-                              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                <span>@{user.username}</span>
+                              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 truncate">
+                                <span className="truncate">@{user.username}</span>
                                 {user.email && (
                                   <>
                                     <span>&bull;</span>
-                                    <span className="truncate max-w-[140px] text-slate-500">{user.email}</span>
+                                    <span className="truncate text-slate-500">{user.email}</span>
                                   </>
                                 )}
                               </div>
@@ -992,7 +992,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         </td>
 
                         {/* Role Column */}
-                        <td className="px-4 py-3.5">
+                        <td className="px-3 py-5">
                           {user.is_admin ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
                               <ShieldCheck className="w-3 h-3" />
