@@ -1,4 +1,5 @@
 import { getSql, isNeonConfigured } from './neon.js';
+import { sendInvoiceEmail } from './emailService.js';
 
 export interface UserSubscription {
   user_id: string;
@@ -473,6 +474,70 @@ export async function checkAndIncrementMeetingUsage(userId: string): Promise<{
 }
 
 /**
+ * Sends a payment invoice email idempotently (at most once per subscription/session/month).
+ */
+async function dispatchInvoiceEmailOnce(params: {
+  userId: string;
+  invoiceId: string;
+  invoiceKey: string;
+  customerEmail?: string | null;
+  customerName?: string | null;
+  amount: number;
+  currency: string;
+  expiresAt?: string | null;
+  paymentMethod?: string;
+}): Promise<void> {
+  try {
+    const shouldSend = await recordSubscriptionEventIdempotent({
+      userId: params.userId,
+      provider: 'polar',
+      providerEventId: `invoice:${params.invoiceKey}`,
+      eventType: 'invoice.sent',
+      payload: { invoiceId: params.invoiceId, amount: params.amount, currency: params.currency },
+    });
+
+    if (!shouldSend) return;
+
+    let email = params.customerEmail?.trim() || '';
+    let name = params.customerName?.trim() || '';
+
+    if ((!email || !name) && isNeonConfigured()) {
+      try {
+        const db = getSql();
+        const profs = await db`
+          SELECT email, full_name FROM public.profiles
+          WHERE id::text = ${params.userId}::text
+          LIMIT 1;
+        `;
+        if (profs && profs.length > 0) {
+          if (!email && profs[0].email) email = String(profs[0].email);
+          if (!name && profs[0].full_name) name = String(profs[0].full_name);
+        }
+      } catch {
+        // Ignore profile lookup errors
+      }
+    }
+
+    if (!email || !email.includes('@')) return;
+
+    await sendInvoiceEmail({
+      email,
+      name: name || undefined,
+      invoiceId: params.invoiceId,
+      plan: 'GitToScale Pro (Monthly)',
+      amount: params.amount,
+      currency: params.currency,
+      paidAt: new Date().toISOString(),
+      expiresAt: params.expiresAt,
+      paymentMethod: params.paymentMethod || 'Card / UPI',
+      appUrl: process.env.FRONTEND_URL || process.env.APP_URL,
+    });
+  } catch (err: any) {
+    console.warn('[Subscription] Non-fatal invoice email error:', err?.message || err);
+  }
+}
+
+/**
  * Activate or upgrade user subscription to Pro
  */
 export async function activateSubscription(params: {
@@ -481,12 +546,30 @@ export async function activateSubscription(params: {
   polarSubscriptionId?: string | null;
   expiresAt?: string | null;
   plan?: 'pro';
+  customerEmail?: string | null;
+  customerName?: string | null;
+  amount?: number;
+  currency?: string;
+  invoiceKey?: string | null;
 }): Promise<UserSubscription> {
-  const { userId, polarCustomerId, polarSubscriptionId, expiresAt, plan = 'pro' } = params;
+  const {
+    userId,
+    polarCustomerId,
+    polarSubscriptionId,
+    expiresAt,
+    plan = 'pro',
+    customerEmail,
+    customerName,
+    amount = 299,
+    currency = 'INR',
+    invoiceKey,
+  } = params;
 
   await ensureSubscriptionSchema();
 
   const now = new Date().toISOString();
+  const resolvedInvoiceKey =
+    invoiceKey || polarSubscriptionId || `${userId}:${now.slice(0, 7)}`;
 
   if (isNeonConfigured()) {
     try {
@@ -511,15 +594,29 @@ export async function activateSubscription(params: {
       `;
       if (rows.length > 0) {
         // Record transaction in database
-        await recordUserTransaction({
+        const tx = await recordUserTransaction({
           userId,
           plan: 'pro',
-          amount: 299,
-          currency: 'INR',
+          amount,
+          currency,
           status: 'paid',
           subscriptionId: polarSubscriptionId,
           expiresAt,
-        }).catch((e) => console.warn('[Subscription] Failed to record transaction log:', e.message));
+        }).catch((e) => {
+          console.warn('[Subscription] Failed to record transaction log:', e.message);
+          return null;
+        });
+
+        void dispatchInvoiceEmailOnce({
+          userId,
+          invoiceId: tx?.id ? `INV-${tx.id.toUpperCase()}` : `INV-${Date.now()}`,
+          invoiceKey: resolvedInvoiceKey,
+          customerEmail,
+          customerName,
+          amount,
+          currency,
+          expiresAt,
+        });
 
         return rows[0] as UserSubscription;
       }
@@ -541,15 +638,29 @@ export async function activateSubscription(params: {
   };
   inMemSubscriptions.set(userId, sub);
 
-  recordUserTransaction({
+  const memTx = await recordUserTransaction({
     userId,
     plan: 'pro',
-    amount: 299,
-    currency: 'INR',
+    amount,
+    currency,
     status: 'paid',
     subscriptionId: polarSubscriptionId,
     expiresAt,
-  }).catch((e) => console.warn('[Subscription] Failed to record in-memory transaction log:', e.message));
+  }).catch((e) => {
+    console.warn('[Subscription] Failed to record in-memory transaction log:', e.message);
+    return null;
+  });
+
+  void dispatchInvoiceEmailOnce({
+    userId,
+    invoiceId: memTx?.id ? `INV-${memTx.id.toUpperCase()}` : `INV-${Date.now()}`,
+    invoiceKey: resolvedInvoiceKey,
+    customerEmail,
+    customerName,
+    amount,
+    currency,
+    expiresAt,
+  });
 
   return sub;
 }

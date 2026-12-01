@@ -162,12 +162,21 @@ export async function verifyAndActivateCheckoutSession(
       checkout.expires_at ||
       new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
 
+    const rawAmount = typeof checkout.total_amount === 'number' ? checkout.total_amount : checkout.amount;
+    const resolvedAmount = typeof rawAmount === 'number' && rawAmount > 0 ? rawAmount / 100 : 299;
+    const resolvedCurrency = (checkout.currency || 'INR').toUpperCase();
+
     await activateSubscription({
       userId,
       polarCustomerId: checkout.customer_id || null,
       polarSubscriptionId: checkout.subscription_id || checkout.id,
       expiresAt,
       plan: 'pro',
+      customerEmail: checkout.customer_email || checkout.metadata?.userEmail || null,
+      customerName: checkout.customer_name || checkout.metadata?.fullName || null,
+      amount: resolvedAmount,
+      currency: resolvedCurrency,
+      invoiceKey: checkout.subscription_id || checkout.id,
     });
 
     return {
@@ -329,6 +338,12 @@ export async function handlePolarWebhookEvent(
     data.expires_at ||
     (data.current_period_end_timestamp ? new Date(data.current_period_end_timestamp * 1000).toISOString() : null);
 
+  const customerEmail = data.customer_email || data.customer?.email || data.metadata?.userEmail || data.metadata?.email || null;
+  const customerName = data.customer_name || data.customer?.name || data.metadata?.fullName || null;
+  const rawAmount = typeof data.total_amount === 'number' ? data.total_amount : data.amount;
+  const resolvedAmount = typeof rawAmount === 'number' && rawAmount > 0 ? rawAmount / 100 : 299;
+  const resolvedCurrency = (data.currency || 'INR').toUpperCase();
+
   switch (eventType) {
     case 'checkout.updated': {
       if (data.status === 'succeeded' || data.status === 'confirmed') {
@@ -339,6 +354,11 @@ export async function handlePolarWebhookEvent(
             polarSubscriptionId: data.subscription_id || data.id,
             expiresAt,
             plan: 'pro',
+            customerEmail,
+            customerName,
+            amount: resolvedAmount,
+            currency: resolvedCurrency,
+            invoiceKey: data.subscription_id || data.id,
           });
           return { processed: true, event: eventType, userId, message: 'Subscription activated via checkout' };
         }
@@ -355,6 +375,11 @@ export async function handlePolarWebhookEvent(
           polarSubscriptionId,
           expiresAt,
           plan: 'pro',
+          customerEmail,
+          customerName,
+          amount: resolvedAmount,
+          currency: resolvedCurrency,
+          invoiceKey: polarSubscriptionId || data.id,
         });
         return { processed: true, event: eventType, userId, message: 'Subscription activated via order' };
       }
@@ -370,6 +395,11 @@ export async function handlePolarWebhookEvent(
           polarSubscriptionId: data.id || polarSubscriptionId,
           expiresAt,
           plan: 'pro',
+          customerEmail,
+          customerName,
+          amount: resolvedAmount,
+          currency: resolvedCurrency,
+          invoiceKey: data.id || polarSubscriptionId,
         });
         return { processed: true, event: eventType, userId, message: 'Subscription activated' };
       }

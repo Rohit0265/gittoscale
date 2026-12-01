@@ -23,6 +23,19 @@ export interface WelcomeEmailPayload {
   appUrl?: string;
 }
 
+export interface InvoiceEmailPayload {
+  name?: string;
+  email: string;
+  invoiceId: string;
+  plan?: string;
+  amount: number;
+  currency?: string;
+  paidAt?: string;
+  expiresAt?: string | null;
+  paymentMethod?: string;
+  appUrl?: string;
+}
+
 export interface SendEmailResult {
   success: boolean;
   messageId?: string;
@@ -423,6 +436,146 @@ export async function sendWelcomeEmail(payload: WelcomeEmailPayload): Promise<Se
 }
 
 /**
+ * Generates an itemized HTML & plain-text invoice email for completed Pro payments.
+ */
+export function generateInvoiceEmailTemplate(payload: InvoiceEmailPayload): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const recipientName = (payload.name && payload.name.trim()) || payload.email.split('@')[0] || 'Customer';
+  const currency = (payload.currency || 'INR').toUpperCase();
+  const formattedAmount =
+    currency === 'INR'
+      ? `₹${Number(payload.amount || 0).toLocaleString('en-IN')}`
+      : `${currency} ${Number(payload.amount || 0).toFixed(2)}`;
+  const paidDate = new Date(payload.paidAt || Date.now()).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+  const validUntil = payload.expiresAt
+    ? new Date(payload.expiresAt).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      })
+    : 'Monthly Renewal';
+  const planLabel = payload.plan || 'GitToScale Pro Subscription';
+  const billingUrl = `${payload.appUrl || APP_URL}/payment-history`;
+  const subject = `Payment Receipt & Invoice (${payload.invoiceId}) — GitToScale`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${subject}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #060709; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #ededed;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #060709; width: 100%;">
+    <tr>
+      <td align="center" style="padding: 40px 16px;">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 580px; background-color: #0d0f12; border: 1px solid #1f242d; border-radius: 16px; overflow: hidden;">
+          <tr>
+            <td height="4" style="background-color: #10b981; font-size: 0; line-height: 0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding: 32px 36px 20px;">
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td>
+                    <span style="font-size: 18px; font-weight: 800; color: #ffffff;">GitToScale</span>
+                    <span style="display: block; font-size: 11px; font-family: monospace; color: #8892b0; text-transform: uppercase; letter-spacing: 1px;">Payment Invoice</span>
+                  </td>
+                  <td align="right" style="vertical-align: top;">
+                    <span style="display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #34d399; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;">PAID</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 36px 20px;">
+              <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #ffffff;">Thanks for upgrading, ${recipientName}.</h1>
+              <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #94a3b8;">
+                Here is your payment receipt and invoice for your GitToScale Pro subscription.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 36px 24px;">
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #13171f; border: 1px solid #202735; border-radius: 12px;">
+                <tr>
+                  <td style="padding: 16px 18px; border-bottom: 1px solid #202735; font-size: 12px; color: #94a3b8;">Invoice ID</td>
+                  <td align="right" style="padding: 16px 18px; border-bottom: 1px solid #202735; font-size: 12px; font-family: monospace; color: #f8fafc; font-weight: 600;">${payload.invoiceId}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 14px 18px; border-bottom: 1px solid #202735; font-size: 12px; color: #94a3b8;">Billed To</td>
+                  <td align="right" style="padding: 14px 18px; border-bottom: 1px solid #202735; font-size: 12px; color: #f8fafc;">${recipientName} (${payload.email})</td>
+                </tr>
+                <tr>
+                  <td style="padding: 14px 18px; border-bottom: 1px solid #202735; font-size: 12px; color: #94a3b8;">Plan</td>
+                  <td align="right" style="padding: 14px 18px; border-bottom: 1px solid #202735; font-size: 12px; color: #f8fafc; font-weight: 600;">${planLabel}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 14px 18px; border-bottom: 1px solid #202735; font-size: 12px; color: #94a3b8;">Payment Date</td>
+                  <td align="right" style="padding: 14px 18px; border-bottom: 1px solid #202735; font-size: 12px; color: #f8fafc;">${paidDate}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 14px 18px; border-bottom: 1px solid #202735; font-size: 12px; color: #94a3b8;">Valid Until</td>
+                  <td align="right" style="padding: 14px 18px; border-bottom: 1px solid #202735; font-size: 12px; color: #f8fafc;">${validUntil}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 16px 18px; font-size: 13px; color: #f8fafc; font-weight: 700;">Total Paid</td>
+                  <td align="right" style="padding: 16px 18px; font-size: 16px; color: #34d399; font-weight: 800; font-family: monospace;">${formattedAmount}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 36px 32px;">
+              <a href="${billingUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; border-radius: 10px; background-color: #10b981; font-size: 13px; font-weight: 700; color: #052e16; text-decoration: none;">
+                View Billing History &rarr;
+              </a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  return {
+    subject,
+    html,
+    text: htmlToPlainText(html),
+  };
+}
+
+/**
+ * Sends a payment receipt / invoice email to the user.
+ */
+export async function sendInvoiceEmail(payload: InvoiceEmailPayload): Promise<SendEmailResult> {
+  if (!payload.email || typeof payload.email !== 'string' || !payload.email.includes('@')) {
+    return {
+      success: false,
+      error: 'Invalid recipient email address provided.',
+      provider: 'simulated',
+    };
+  }
+
+  const { subject, html, text } = generateInvoiceEmailTemplate(payload);
+  return sendEmail({
+    to: payload.email.trim().toLowerCase(),
+    subject,
+    html,
+    text,
+  });
+}
+
+/**
  * Returns whether a live email provider API key is configured.
  */
 export function isEmailServiceConfigured(): boolean {
@@ -432,6 +585,8 @@ export function isEmailServiceConfigured(): boolean {
 export default {
   sendEmail,
   sendWelcomeEmail,
+  sendInvoiceEmail,
   generateWelcomeEmailTemplate,
+  generateInvoiceEmailTemplate,
   isEmailServiceConfigured,
 };
