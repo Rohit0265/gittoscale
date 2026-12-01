@@ -191,21 +191,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const fetchPlatformPosts = useCallback(async () => {
     if (!isAdmin) return;
     setIsLoadingPlatformPosts(true);
+    const activeToken = token || (typeof getAuthToken === 'function' ? getAuthToken() : null);
     try {
-      const data = await adminApi.getPosts(token, searchQuery);
+      const data = await adminApi.getPosts(activeToken, searchQuery);
       setPlatformPosts(data || []);
     } catch (err: any) {
       showToast(err?.response?.data?.message || 'Failed to load platform posts', 'error');
     } finally {
       setIsLoadingPlatformPosts(false);
     }
-  }, [isAdmin, token, searchQuery, showToast]);
+  }, [isAdmin, token, getAuthToken, searchQuery, showToast]);
 
   const fetchPayments = useCallback(async () => {
     if (!isAdmin) return;
     setIsLoadingPayments(true);
+    const activeToken = token || (typeof getAuthToken === 'function' ? getAuthToken() : null);
     try {
-      const data = await adminApi.getPayments(token, searchQuery, paymentFilter);
+      const data = await adminApi.getPayments(activeToken, searchQuery, paymentFilter);
       if (data) {
         setPayments(data.transactions || []);
         if (data.summary) setPaymentSummary(data.summary);
@@ -215,20 +217,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     } finally {
       setIsLoadingPayments(false);
     }
-  }, [isAdmin, token, searchQuery, paymentFilter, showToast]);
+  }, [isAdmin, token, getAuthToken, searchQuery, paymentFilter, showToast]);
 
   const fetchHelpTickets = useCallback(async () => {
     if (!isAdmin) return;
     setIsLoadingHelp(true);
+    const activeToken = token || (typeof getAuthToken === 'function' ? getAuthToken() : null);
     try {
-      const data = await adminApi.getFeedback(token);
+      const data = await adminApi.getFeedback(activeToken);
       setHelpTickets(data || []);
     } catch (err: any) {
       showToast(err?.response?.data?.message || 'Failed to load user help tickets', 'error');
     } finally {
       setIsLoadingHelp(false);
     }
-  }, [isAdmin, token, showToast]);
+  }, [isAdmin, token, getAuthToken, showToast]);
 
   useEffect(() => {
     if (!isAdmin) return;

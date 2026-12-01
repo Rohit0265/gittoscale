@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { getSql } from './neon.js';
 import { FeedPost } from '../feed/types.js';
-import { inMemPosts } from '../feed/feedService.js';
+import { inMemPosts, ensureFeedSchema } from '../feed/feedService.js';
 import { isServerSupabaseConfigured, supabaseServer } from './supabase.js';
 import {
   ensureSubscriptionSchema,
@@ -371,7 +371,6 @@ export async function getAdminUserPosts(targetUserId: string): Promise<FeedPost[
         p.media_url,
         p.media_type,
         p.media_metadata,
-        p.media_items,
         p.created_at,
         p.updated_at,
         COALESCE(pr.full_name, 'User') as author_name,
@@ -818,6 +817,7 @@ export async function getAdminPosts(params: {
   const searchClean = search.trim().toLowerCase();
 
   try {
+    await ensureFeedSchema();
     const db = getSql();
     const rows = await db`
       SELECT
@@ -827,7 +827,6 @@ export async function getAdminPosts(params: {
         p.media_url,
         p.media_type,
         p.media_metadata,
-        p.media_items,
         p.architecture_data,
         p.created_at,
         p.updated_at,
@@ -861,7 +860,7 @@ export async function getAdminPosts(params: {
       media_url: r.media_url,
       media_type: r.media_type,
       media_metadata: r.media_metadata,
-      media_items: r.media_items,
+      media_items: Array.isArray(r.media_metadata?.items) ? r.media_metadata.items : [],
       architecture_data: r.architecture_data,
       created_at: r.created_at,
       updated_at: r.updated_at,
