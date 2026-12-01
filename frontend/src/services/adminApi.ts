@@ -48,6 +48,42 @@ export interface AdminUsersResponse {
   offset: number;
 }
 
+export interface AdminPaymentTransaction {
+  id: string;
+  user_id: string;
+  user_name: string;
+  user_username: string;
+  user_email: string;
+  plan: string;
+  amount: number;
+  currency: string;
+  status: string;
+  payment_method: string;
+  provider: string;
+  provider_transaction_id?: string | null;
+  created_at: string;
+  expires_at?: string | null;
+}
+
+export interface AdminPaymentsResponse {
+  transactions: AdminPaymentTransaction[];
+  summary: {
+    totalRevenue: number;
+    paidCount: number;
+    activeProSubscribers: number;
+  };
+}
+
+export interface AdminFeedbackItem {
+  id: string;
+  name: string;
+  email: string;
+  type: 'recommendation' | 'bug';
+  message: string;
+  status?: 'open' | 'resolved';
+  createdAt: string;
+}
+
 export const adminApi = {
   /**
    * Check if the authenticated user has superuser/admin privileges
@@ -196,5 +232,55 @@ export const adminApi = {
       success: res.data?.success,
       message: res.data?.message,
     };
+  },
+
+  /**
+   * Fetch all platform posts for admin moderation
+   */
+  async getPosts(token?: string | null, search?: string, limit = 50, offset = 0): Promise<FeedPost[]> {
+    const res = await axios.get(`${API_BASE}/admin/posts`, {
+      params: { search, limit, offset },
+      headers: getAuthHeader(token),
+    });
+    return res.data?.data || [];
+  },
+
+  /**
+   * Fetch payment transactions and subscription summary
+   */
+  async getPayments(
+    token?: string | null,
+    search?: string,
+    status?: string,
+    limit = 50,
+    offset = 0
+  ): Promise<AdminPaymentsResponse> {
+    const res = await axios.get(`${API_BASE}/admin/payments`, {
+      params: { search, status, limit, offset },
+      headers: getAuthHeader(token),
+    });
+    return res.data?.data;
+  },
+
+  /**
+   * Fetch user help / feedback tickets
+   */
+  async getFeedback(token?: string | null): Promise<AdminFeedbackItem[]> {
+    const res = await axios.get(`${API_BASE}/admin/feedback`, {
+      headers: getAuthHeader(token),
+    });
+    return res.data?.data || [];
+  },
+
+  /**
+   * Toggle resolved status of a user help ticket
+   */
+  async toggleFeedbackResolve(id: string, token?: string | null): Promise<AdminFeedbackItem> {
+    const res = await axios.post(
+      `${API_BASE}/admin/feedback/${id}/resolve`,
+      {},
+      { headers: getAuthHeader(token) }
+    );
+    return res.data?.data;
   },
 };

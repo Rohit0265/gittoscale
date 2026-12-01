@@ -19,8 +19,18 @@ import {
   Eye,
   FileText,
   RotateCcw,
+  CreditCard,
+  LifeBuoy,
+  Bug,
+  Lightbulb,
 } from 'lucide-react';
-import { adminApi, AdminUserRecord, AdminStats } from '../../services/adminApi';
+import {
+  adminApi,
+  AdminUserRecord,
+  AdminStats,
+  AdminPaymentTransaction,
+  AdminFeedbackItem,
+} from '../../services/adminApi';
 import { feedApi } from '../../feed/services/feedApi';
 import { FeedPost } from '../../feed/types';
 import { UserAvatar } from '../../feed/components/UserAvatar';
@@ -63,6 +73,29 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'warned' | 'suspended'>('all');
+
+  // Active section in the split sidebar layout
+  const [activeSection, setActiveSection] = useState<'users' | 'posts' | 'payments' | 'help'>('users');
+
+  // Platform Posts state
+  const [platformPosts, setPlatformPosts] = useState<FeedPost[]>([]);
+  const [isLoadingPlatformPosts, setIsLoadingPlatformPosts] = useState(false);
+  const [postFilter, setPostFilter] = useState<'all' | 'media' | 'architecture'>('all');
+
+  // Payments & Subscriptions state
+  const [payments, setPayments] = useState<AdminPaymentTransaction[]>([]);
+  const [paymentSummary, setPaymentSummary] = useState({
+    totalRevenue: 0,
+    paidCount: 0,
+    activeProSubscribers: 0,
+  });
+  const [isLoadingPayments, setIsLoadingPayments] = useState(false);
+  const [paymentFilter, setPaymentFilter] = useState<'all' | 'paid' | 'refunded' | 'canceled'>('all');
+
+  // User Help / Feedback tickets state
+  const [helpTickets, setHelpTickets] = useState<AdminFeedbackItem[]>([]);
+  const [isLoadingHelp, setIsLoadingHelp] = useState(false);
+  const [helpFilter, setHelpFilter] = useState<'all' | 'open' | 'resolved' | 'bug'>('all');
 
   // Selected User state (for inspection modal/drawer)
   const [selectedUser, setSelectedUser] = useState<AdminUserRecord | null>(null);
@@ -151,6 +184,113 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       fetchUsers();
     }
   }, [isAdmin, fetchUsers]);
+
+  const fetchPlatformPosts = useCallback(async () => {
+    if (!isAdmin) return;
+    setIsLoadingPlatformPosts(true);
+    try {
+      const data = await adminApi.getPosts(token, searchQuery);
+      setPlatformPosts(data || []);
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || 'Failed to load platform posts', 'error');
+    } finally {
+      setIsLoadingPlatformPosts(false);
+    }
+  }, [isAdmin, token, searchQuery, showToast]);
+
+  const fetchPayments = useCallback(async () => {
+    if (!isAdmin) return;
+    setIsLoadingPayments(true);
+    try {
+      const data = await adminApi.getPayments(token, searchQuery, paymentFilter);
+      if (data) {
+        setPayments(data.transactions || []);
+        if (data.summary) setPaymentSummary(data.summary);
+      }
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || 'Failed to load payments', 'error');
+    } finally {
+      setIsLoadingPayments(false);
+    }
+  }, [isAdmin, token, searchQuery, paymentFilter, showToast]);
+
+  const fetchHelpTickets = useCallback(async () => {
+    if (!isAdmin) return;
+    setIsLoadingHelp(true);
+    try {
+      const data = await adminApi.getFeedback(token);
+      setHelpTickets(data || []);
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || 'Failed to load user help tickets', 'error');
+    } finally {
+      setIsLoadingHelp(false);
+    }
+  }, [isAdmin, token, showToast]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    if (activeSection === 'posts') fetchPlatformPosts();
+    if (activeSection === 'payments') fetchPayments();
+    if (activeSection === 'help') fetchHelpTickets();
+  }, [isAdmin, activeSection, fetchPlatformPosts, fetchPayments, fetchHelpTickets]);
+
+  const handleRefreshActive = useCallback(() => {
+    if (activeSection === 'users') fetchUsers();
+    else if (activeSection === 'posts') fetchPlatformPosts();
+    else if (activeSection === 'payments') fetchPayments();
+    else if (activeSection === 'help') fetchHelpTickets();
+  }, [activeSection, fetchUsers, fetchPlatformPosts, fetchPayments, fetchHelpTickets]);
+
+  const handleDeletePlatformPost = async (postId: string) => {
+    const activeToken = token || (typeof getAuthToken === 'function' ? getAuthToken() : null);
+    try {
+      const ok = await adminApi.deletePost(postId, activeToken);
+      if (ok) {
+        setPlatformPosts((prev) => prev.filter((p) => p.id !== postId));
+        setStats((prev) => ({ ...prev, totalPosts: Math.max(0, prev.totalPosts - 1) }));
+        showToast('Post deleted by administrator.', 'success');
+      }
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || 'Failed to delete post', 'error');
+    }
+  };
+
+  const handleToggleHelpResolve = async (id: string) => {
+    const activeToken = token || (typeof getAuthToken === 'function' ? getAuthToken() : null);
+    try {
+      const updated = await adminApi.toggleFeedbackResolve(id, activeToken);
+      if (updated) {
+        setHelpTickets((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      }
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || 'Failed to update ticket', 'error');
+    }
+  };
+
+  const filteredPlatformPosts = useMemo(() => {
+    if (postFilter === 'media') {
+      return platformPosts.filter((p) => Boolean(p.media_url || (p.media_items && p.media_items.length > 0)));
+    }
+    if (postFilter === 'architecture') {
+      return platformPosts.filter((p) => Boolean(p.architecture_data?.nodes?.length));
+    }
+    return platformPosts;
+  }, [platformPosts, postFilter]);
+
+  const filteredHelpTickets = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return helpTickets.filter((t) => {
+      if (helpFilter === 'open' && t.status === 'resolved') return false;
+      if (helpFilter === 'resolved' && t.status !== 'resolved') return false;
+      if (helpFilter === 'bug' && t.type !== 'bug') return false;
+      if (!q) return true;
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.email.toLowerCase().includes(q) ||
+        t.message.toLowerCase().includes(q)
+      );
+    });
+  }, [helpTickets, helpFilter, searchQuery]);
 
   // Inspect user posts
   const handleInspectUser = async (user: AdminUserRecord) => {
@@ -454,7 +594,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-600/30">
+            <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
               <Shield className="w-4 h-4" />
             </div>
             <div>
@@ -471,11 +611,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
         <div className="flex items-center gap-2.5">
           <button
-            onClick={fetchUsers}
-            disabled={isLoadingUsers}
+            onClick={handleRefreshActive}
+            disabled={isLoadingUsers || isLoadingPlatformPosts || isLoadingPayments || isLoadingHelp}
             className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoadingUsers ? 'animate-spin text-indigo-400' : ''}`} />
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${
+                isLoadingUsers || isLoadingPlatformPosts || isLoadingPayments || isLoadingHelp
+                  ? 'animate-spin text-indigo-400'
+                  : ''
+              }`}
+            />
             <span>Refresh</span>
           </button>
           <button
@@ -526,14 +672,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 shadow-sm col-span-2 sm:col-span-1">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
               <span>Platform Posts</span>
-              <FileText className="w-4 h-4 text-purple-400" />
+              <FileText className="w-4 h-4 text-slate-400" />
             </div>
-            <div className="text-2xl font-black text-purple-400">{stats.totalPosts}</div>
+            <div className="text-2xl font-black text-slate-900 dark:text-white">{stats.totalPosts}</div>
           </div>
         </div>
 
         {/* Search & Filter Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-900/60 border border-slate-800/80 p-3 rounded-2xl">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-3 rounded-2xl">
           {/* Search Box */}
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -541,8 +687,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search user by @username, full name, or email..."
-              className="w-full pl-10 pr-9 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+              placeholder={
+                activeSection === 'users'
+                  ? 'Search user by @username, full name, or email...'
+                  : activeSection === 'posts'
+                  ? 'Search posts by content or @author...'
+                  : activeSection === 'payments'
+                  ? 'Search payments by user name, email, or transaction ID...'
+                  : 'Search user help tickets by name, email, or message...'
+              }
+              className="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
             />
             {searchQuery && (
               <button
@@ -554,35 +708,184 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             )}
           </div>
 
-          {/* Filter Pills */}
+          {/* Context-aware Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            {(
-              [
-                { id: 'all', label: 'All Users' },
-                { id: 'active', label: 'Active' },
-                { id: 'warned', label: 'Warned (1-2)' },
-                { id: 'suspended', label: 'Suspended (Banned)' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                  statusFilter === tab.id
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {activeSection === 'users' &&
+              (
+                [
+                  { id: 'all', label: 'All Users' },
+                  { id: 'active', label: 'Active' },
+                  { id: 'warned', label: 'Warned (1-2)' },
+                  { id: 'suspended', label: 'Suspended (Banned)' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    statusFilter === tab.id
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+
+            {activeSection === 'posts' &&
+              (
+                [
+                  { id: 'all', label: 'All Posts' },
+                  { id: 'media', label: 'With Media' },
+                  { id: 'architecture', label: 'Architectures' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setPostFilter(tab.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    postFilter === tab.id
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+
+            {activeSection === 'payments' &&
+              (
+                [
+                  { id: 'all', label: 'All Payments' },
+                  { id: 'paid', label: 'Paid' },
+                  { id: 'refunded', label: 'Refunded' },
+                  { id: 'canceled', label: 'Canceled' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setPaymentFilter(tab.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    paymentFilter === tab.id
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+
+            {activeSection === 'help' &&
+              (
+                [
+                  { id: 'all', label: 'All Tickets' },
+                  { id: 'open', label: 'Open' },
+                  { id: 'resolved', label: 'Resolved' },
+                  { id: 'bug', label: 'Bugs' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setHelpFilter(tab.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    helpFilter === tab.id
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
           </div>
         </div>
 
-        {/* Users Table / List */}
-        <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+        {/* Two-Column Split Layout: Left Navigation Stack + Right Main Workspace */}
+        <div className="flex flex-col lg:flex-row gap-5 items-start">
+          {/* Left Stacked Section Cards */}
+          <aside className="w-full lg:w-64 shrink-0 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-3">
+            {(
+              [
+                {
+                  id: 'users',
+                  label: 'User Account',
+                  subtitle: 'Accounts, warnings & bans',
+                  icon: Users,
+                  count: stats.totalUsers,
+                },
+                {
+                  id: 'posts',
+                  label: 'Post',
+                  subtitle: 'Feed posts & moderation',
+                  icon: FileText,
+                  count: stats.totalPosts,
+                },
+                {
+                  id: 'payments',
+                  label: 'Payment',
+                  subtitle: 'Pro plans & transactions',
+                  icon: CreditCard,
+                  count: paymentSummary.paidCount || undefined,
+                },
+                {
+                  id: 'help',
+                  label: 'User Help',
+                  subtitle: 'Bug reports & feedback',
+                  icon: LifeBuoy,
+                  count: helpTickets.filter((t) => t.status !== 'resolved').length || undefined,
+                },
+              ] as const
+            ).map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveSection(item.id)}
+                  className={`w-full text-left rounded-2xl border px-4 py-3.5 transition-colors cursor-pointer flex items-center justify-between gap-3 ${
+                    isActive
+                      ? 'bg-indigo-600/15 border-indigo-500/60 text-slate-900 dark:text-white shadow-sm'
+                      : 'bg-white dark:bg-slate-900/50 border-slate-200 dark:border-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                        isActive
+                          ? 'bg-indigo-600 text-white border-indigo-500'
+                          : 'bg-slate-100 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold truncate">{item.label}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">
+                        {item.subtitle}
+                      </div>
+                    </div>
+                  </div>
+                  {item.count !== undefined && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                        isActive
+                          ? 'bg-indigo-500/20 text-indigo-300'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </aside>
+
+          {/* Right Main Content Panel */}
+          <section className="flex-1 w-full min-w-0 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-xl min-h-[460px]">
+            {activeSection === 'users' && (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
               <thead className="bg-slate-950/80 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-semibold border-b border-slate-800/80">
                 <tr>
                   <th className="px-5 py-3.5">User</th>
@@ -784,6 +1087,248 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               </tbody>
             </table>
           </div>
+            )}
+
+            {activeSection === 'posts' && (
+              <div className="divide-y divide-slate-200 dark:divide-slate-800/60">
+                {isLoadingPlatformPosts ? (
+                  <div className="px-5 py-16 text-center text-slate-500 dark:text-slate-400">
+                    <RefreshCw className="w-6 h-6 animate-spin mx-auto text-indigo-500 mb-2" />
+                    Loading platform posts...
+                  </div>
+                ) : filteredPlatformPosts.length === 0 ? (
+                  <div className="px-5 py-16 text-center text-slate-500 dark:text-slate-400">
+                    No posts found matching your filter.
+                  </div>
+                ) : (
+                  filteredPlatformPosts.map((post) => (
+                    <div
+                      key={post.id}
+                      className="p-5 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                    >
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <UserAvatar
+                          src={post.author?.avatar_url}
+                          name={post.author?.full_name || post.author?.username || 'User'}
+                          seed={post.user_id}
+                          className="w-9 h-9 rounded-full border border-slate-300 dark:border-slate-700 shrink-0"
+                          fallbackClassName="w-9 h-9 rounded-full text-slate-900 dark:text-white font-bold text-xs flex items-center justify-center uppercase"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2 text-xs mb-1">
+                            <span className="font-bold text-slate-900 dark:text-white">
+                              {post.author?.full_name || 'User'}
+                            </span>
+                            <span className="text-slate-500 dark:text-slate-400">
+                              @{post.author?.username || 'user'}
+                            </span>
+                            <span className="text-slate-400">&bull;</span>
+                            <span className="text-slate-500 dark:text-slate-400">
+                              {formatRelativeTime(post.created_at)}
+                            </span>
+                            {post.architecture_data?.nodes?.length ? (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/25">
+                                Architecture ({post.architecture_data.nodes.length} nodes)
+                              </span>
+                            ) : null}
+                            {(post.media_url || (post.media_items && post.media_items.length > 0)) && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/15 text-purple-400 border border-purple-500/25">
+                                Media
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words line-clamp-3">
+                            {post.content || '(No caption)'}
+                          </p>
+                          <div className="flex items-center gap-4 mt-2 text-xs text-slate-500 dark:text-slate-400">
+                            <span className="flex items-center gap-1">
+                              <Heart className="w-3.5 h-3.5" /> {post.like_count ?? 0}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <MessageSquare className="w-3.5 h-3.5" /> {post.comment_count ?? 0}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Eye className="w-3.5 h-3.5" /> {post.views_count ?? 0}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          onClick={() => handleDeletePlatformPost(post.id)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition-colors cursor-pointer"
+                          title="Delete post permanently"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activeSection === 'payments' && (
+              <div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/40">
+                  <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">Active Pro Subscribers</div>
+                    <div className="text-xl font-black text-emerald-400 mt-0.5">
+                      {paymentSummary.activeProSubscribers}
+                    </div>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">Paid Transactions</div>
+                    <div className="text-xl font-black text-slate-900 dark:text-white mt-0.5">
+                      {paymentSummary.paidCount}
+                    </div>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">Recorded Revenue</div>
+                    <div className="text-xl font-black text-indigo-400 mt-0.5">
+                      ₹{paymentSummary.totalRevenue.toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-800/80">
+                      <tr>
+                        <th className="px-5 py-3.5">User</th>
+                        <th className="px-4 py-3.5">Plan</th>
+                        <th className="px-4 py-3.5">Amount</th>
+                        <th className="px-4 py-3.5">Provider</th>
+                        <th className="px-4 py-3.5">Status</th>
+                        <th className="px-5 py-3.5 text-right">Date</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60">
+                      {isLoadingPayments ? (
+                        <tr>
+                          <td colSpan={6} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
+                            <RefreshCw className="w-6 h-6 animate-spin mx-auto text-indigo-500 mb-2" />
+                            Loading payments...
+                          </td>
+                        </tr>
+                      ) : payments.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="px-5 py-12 text-center text-slate-500 dark:text-slate-400">
+                            No payment transactions recorded yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        payments.map((tx) => (
+                          <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                            <td className="px-5 py-3.5">
+                              <div className="font-semibold text-slate-900 dark:text-white">{tx.user_name}</div>
+                              <div className="text-xs text-slate-500 dark:text-slate-400">
+                                {tx.user_email || tx.user_username || tx.user_id}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3.5 uppercase text-xs font-bold text-indigo-400">{tx.plan}</td>
+                            <td className="px-4 py-3.5 font-mono font-semibold text-slate-900 dark:text-white">
+                              {tx.currency === 'INR' ? '₹' : `${tx.currency} `}
+                              {Number(tx.amount || 0).toLocaleString()}
+                            </td>
+                            <td className="px-4 py-3.5 text-xs text-slate-500 dark:text-slate-400 capitalize">
+                              {tx.provider} &bull; {tx.payment_method}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                                  tx.status === 'paid' || tx.status === 'activated'
+                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                                    : tx.status === 'refunded'
+                                    ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                                    : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                                }`}
+                              >
+                                {tx.status}
+                              </span>
+                            </td>
+                            <td className="px-5 py-3.5 text-right text-xs text-slate-500 dark:text-slate-400">
+                              {formatRelativeTime(tx.created_at)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeSection === 'help' && (
+              <div className="divide-y divide-slate-200 dark:divide-slate-800/60">
+                {isLoadingHelp ? (
+                  <div className="px-5 py-16 text-center text-slate-500 dark:text-slate-400">
+                    <RefreshCw className="w-6 h-6 animate-spin mx-auto text-indigo-500 mb-2" />
+                    Loading user help tickets...
+                  </div>
+                ) : filteredHelpTickets.length === 0 ? (
+                  <div className="px-5 py-16 text-center text-slate-500 dark:text-slate-400">
+                    No user help requests or feedback tickets yet.
+                  </div>
+                ) : (
+                  filteredHelpTickets.map((ticket) => {
+                    const isResolved = ticket.status === 'resolved';
+                    return (
+                      <div
+                        key={ticket.id}
+                        className="p-5 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${
+                                ticket.type === 'bug'
+                                  ? 'bg-rose-500/10 text-rose-400 border-rose-500/25'
+                                  : 'bg-indigo-500/10 text-indigo-400 border-indigo-500/25'
+                              }`}
+                            >
+                              {ticket.type === 'bug' ? (
+                                <Bug className="w-3 h-3" />
+                              ) : (
+                                <Lightbulb className="w-3 h-3" />
+                              )}
+                              {ticket.type === 'bug' ? 'Bug Report' : 'Recommendation'}
+                            </span>
+                            <span className="font-bold text-slate-900 dark:text-white">{ticket.name}</span>
+                            <span className="text-slate-500 dark:text-slate-400">&lt;{ticket.email}&gt;</span>
+                            <span className="text-slate-400">&bull;</span>
+                            <span className="text-slate-500 dark:text-slate-400">
+                              {formatRelativeTime(ticket.createdAt)}
+                            </span>
+                            {isResolved && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                                Resolved
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words">
+                            {ticket.message}
+                          </p>
+                        </div>
+
+                        <button
+                          onClick={() => handleToggleHelpResolve(ticket.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors shrink-0 cursor-pointer ${
+                            isResolved
+                              ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
+                              : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20'
+                          }`}
+                        >
+                          {isResolved ? 'Reopen' : 'Mark Resolved'}
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </section>
         </div>
       </main>
 
