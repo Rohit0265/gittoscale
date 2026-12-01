@@ -206,6 +206,22 @@ export const adminApi = {
   },
 
   /**
+   * Permanently delete a user account and associated posts as administrator
+   */
+  async deleteUser(
+    targetUserId: string,
+    token?: string | null
+  ): Promise<{ success: boolean; message: string }> {
+    const res = await axios.delete(`${API_BASE}/admin/users/${targetUserId}`, {
+      headers: getAuthHeader(token),
+    });
+    return {
+      success: Boolean(res.data?.success),
+      message: res.data?.message || 'User deleted',
+    };
+  },
+
+  /**
    * Permanently delete an inappropriate post as administrator
    */
   async deletePost(postId: string, token?: string | null): Promise<boolean> {

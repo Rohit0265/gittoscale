@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { getSql } from './neon.js';
 import { FeedPost } from '../feed/types.js';
 import { inMemPosts } from '../feed/feedService.js';
+import { isServerSupabaseConfigured, supabaseServer } from './supabase.js';
 import {
   ensureSubscriptionSchema,
   inMemSubscriptions,
@@ -668,6 +669,60 @@ export async function resetWarnings(targetUserId: string): Promise<any> {
   }
 }
 
+
+/**
+ * Permanently removes a user profile, their posts/interactions, and auth record (if configured).
+ */
+export async function adminDeleteUser(targetUserId: string): Promise<boolean> {
+  try {
+    const db = getSql();
+    // Clean up feed interactions & posts first to satisfy foreign keys
+    await db`
+      DELETE FROM public.feed_reactions
+      WHERE user_id::text = ${targetUserId}::text
+         OR post_id IN (SELECT id FROM public.feed_posts WHERE user_id::text = ${targetUserId}::text);
+    `.catch(() => {});
+    await db`
+      DELETE FROM public.feed_bookmarks
+      WHERE user_id::text = ${targetUserId}::text
+         OR post_id IN (SELECT id FROM public.feed_posts WHERE user_id::text = ${targetUserId}::text);
+    `.catch(() => {});
+    await db`
+      DELETE FROM public.feed_comments
+      WHERE user_id::text = ${targetUserId}::text
+         OR post_id IN (SELECT id FROM public.feed_posts WHERE user_id::text = ${targetUserId}::text);
+    `.catch(() => {});
+    await db`
+      DELETE FROM public.feed_follows
+      WHERE follower_id::text = ${targetUserId}::text
+         OR following_id::text = ${targetUserId}::text;
+    `.catch(() => {});
+    await db`DELETE FROM public.feed_posts WHERE user_id::text = ${targetUserId}::text;`.catch(() => {});
+
+    const res = await db`DELETE FROM public.profiles WHERE id::text = ${targetUserId}::text RETURNING id;`;
+
+    if (isServerSupabaseConfigured && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      await supabaseServer.auth.admin.deleteUser(targetUserId).catch((e) => {
+        console.warn('[Admin] Supabase auth user deletion warning:', e?.message || e);
+      });
+    }
+
+    delete inMemAdminUsers[targetUserId];
+    return Boolean(res && res.length > 0);
+  } catch (err: any) {
+    if (isDbConnectionError(err)) {
+      const existed = Boolean(inMemAdminUsers[targetUserId]);
+      delete inMemAdminUsers[targetUserId];
+      for (let i = inMemPosts.length - 1; i >= 0; i--) {
+        if (inMemPosts[i].user_id === targetUserId) {
+          inMemPosts.splice(i, 1);
+        }
+      }
+      return existed || true;
+    }
+    throw err;
+  }
+}
 
 /**
  * Permanently removes any post as an administrator.

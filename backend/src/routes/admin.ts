@@ -9,6 +9,7 @@ import {
   unsuspendUser,
   resetWarnings,
   adminDeletePost,
+  adminDeleteUser,
   toggleAdminRole,
   getAdminPosts,
   getAdminPayments,
@@ -264,6 +265,51 @@ router.post(
         success: false,
         error: 'RESET_WARNINGS_FAILED',
         message: err?.message || 'Failed to reset warnings',
+      });
+    }
+  }
+);
+
+/**
+ * DELETE /api/admin/users/:userId
+ * Permanently deletes a user account and their posts
+ */
+router.delete(
+  '/users/:userId',
+  requireAuth,
+  requireSuperUser,
+  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    try {
+      const { userId } = req.params;
+      if (req.user?.id === userId) {
+        res.status(400).json({
+          success: false,
+          error: 'SELF_DELETE_FORBIDDEN',
+          message: 'You cannot delete your own administrator account.',
+        });
+        return;
+      }
+
+      const deleted = await adminDeleteUser(userId);
+      if (!deleted) {
+        res.status(404).json({
+          success: false,
+          error: 'USER_NOT_FOUND',
+          message: 'User not found or already deleted.',
+        });
+        return;
+      }
+
+      res.json({
+        success: true,
+        message: 'User account and associated posts have been permanently deleted.',
+      });
+    } catch (err: any) {
+      console.error('[Admin] Error deleting user:', err);
+      res.status(500).json({
+        success: false,
+        error: 'DELETE_USER_FAILED',
+        message: err?.message || 'Failed to delete user',
       });
     }
   }

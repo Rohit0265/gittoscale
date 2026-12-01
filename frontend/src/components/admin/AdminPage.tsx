@@ -112,6 +112,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [suspendReason, setSuspendReason] = useState('Severe policy violation: adult content distribution');
   const [isSubmittingSuspend, setIsSubmittingSuspend] = useState(false);
 
+  const [deleteModalUser, setDeleteModalUser] = useState<AdminUserRecord | null>(null);
+  const [isDeletingUser, setIsDeletingUser] = useState(false);
+
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' | 'warning' } | null>(
     null
   );
@@ -264,6 +267,31 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       }
     } catch (err: any) {
       showToast(err?.response?.data?.message || 'Failed to update ticket', 'error');
+    }
+  };
+
+  const handleExecuteDeleteUser = async () => {
+    if (!deleteModalUser) return;
+    setIsDeletingUser(true);
+    const activeToken = token || (typeof getAuthToken === 'function' ? getAuthToken() : null);
+    try {
+      const res = await adminApi.deleteUser(deleteModalUser.id, activeToken);
+      if (res.success) {
+        const deletedId = deleteModalUser.id;
+        setUsers((prev) => prev.filter((u) => u.id !== deletedId));
+        setPlatformPosts((prev) => prev.filter((p) => p.user_id !== deletedId));
+        if (selectedUser?.id === deletedId) {
+          setSelectedUser(null);
+          setUserPosts([]);
+        }
+        setDeleteModalUser(null);
+        showToast(res.message || 'User permanently deleted.', 'success');
+        fetchUsers();
+      }
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || 'Failed to delete user', 'error');
+    } finally {
+      setIsDeletingUser(false);
     }
   };
 
@@ -1078,6 +1106,20 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                 Suspend
                               </button>
                             )}
+
+                            {/* Delete user permanently */}
+                            <button
+                              onClick={() => setDeleteModalUser(user)}
+                              disabled={effectiveUser?.id === user.id}
+                              className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                              title={
+                                effectiveUser?.id === user.id
+                                  ? 'Cannot delete your own account'
+                                  : 'Delete user permanently'
+                              }
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -1723,6 +1765,53 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isSubmittingSuspend ? 'Suspending...' : 'Suspend Account Now'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete User Confirmation Modal */}
+      {deleteModalUser && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-slate-50 dark:bg-slate-900 border border-rose-800/60 rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 dark:text-white text-base">Delete User Account</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {deleteModalUser.full_name} (@{deleteModalUser.username})
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setDeleteModalUser(null)}
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-rose-300 bg-rose-950/40 p-3 rounded-xl border border-rose-900/60 leading-relaxed">
+              This will permanently delete <strong>@{deleteModalUser.username}</strong>&apos;s profile, posts, comments, and reactions. This action cannot be undone.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <button
+                onClick={() => setDeleteModalUser(null)}
+                className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleExecuteDeleteUser}
+                disabled={isDeletingUser}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {isDeletingUser ? 'Deleting...' : 'Delete Permanently'}
               </button>
             </div>
           </div>
