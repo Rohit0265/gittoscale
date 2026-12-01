@@ -1006,7 +1006,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         </td>
 
                         {/* Status Column */}
-                        <td className="px-4 py-3.5">
+                        <td className="px-3 py-5">
                           {isBanned ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
                               <Ban className="w-3 h-3" />
@@ -1026,7 +1026,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         </td>
 
                         {/* Warning Progress Column */}
-                        <td className="px-4 py-3.5">
+                        <td className="px-3 py-5">
                           <div className="flex items-center gap-1.5">
                             {[1, 2, 3].map((step) => {
                               const filled = warningTiers >= step;
@@ -1053,7 +1053,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         </td>
 
                         {/* Post count */}
-                        <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300 font-medium">
+                        <td className="px-3 py-5 text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap">
                           <button
                             onClick={() => handleInspectUser(user)}
                             className="hover:text-indigo-400 underline underline-offset-2 cursor-pointer"
@@ -1063,12 +1063,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         </td>
 
                         {/* Joined Date */}
-                        <td className="px-4 py-3.5 text-slate-500 dark:text-slate-400 text-xs">
+                        <td className="px-3 py-5 text-slate-500 dark:text-slate-400 text-xs whitespace-nowrap">
                           {formatRelativeTime(user.created_at)}
                         </td>
 
                         {/* Moderation Actions Column */}
-                        <td className="px-5 py-3.5 text-right">
+                        <td className="px-4 py-5 text-right">
                           <div className="flex items-center justify-end gap-1.5">
                             {/* Inspect posts */}
                             <button
@@ -1234,16 +1234,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="w-full">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-slate-50 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-800/80">
                       <tr>
-                        <th className="px-5 py-3.5">User</th>
-                        <th className="px-4 py-3.5">Plan</th>
-                        <th className="px-4 py-3.5">Amount</th>
-                        <th className="px-4 py-3.5">Provider</th>
-                        <th className="px-4 py-3.5">Status</th>
-                        <th className="px-5 py-3.5 text-right">Date</th>
+                        <th className="px-4 py-4">User</th>
+                        <th className="px-3 py-4">Plan</th>
+                        <th className="px-3 py-4">Amount</th>
+                        <th className="px-3 py-4">Provider</th>
+                        <th className="px-3 py-4">Status</th>
+                        <th className="px-4 py-4 text-right">Date</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60">
@@ -1263,21 +1263,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       ) : (
                         payments.map((tx) => (
                           <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                            <td className="px-5 py-3.5">
+                            <td className="px-4 py-5">
                               <div className="font-semibold text-slate-900 dark:text-white">{tx.user_name}</div>
                               <div className="text-xs text-slate-500 dark:text-slate-400">
                                 {tx.user_email || tx.user_username || tx.user_id}
                               </div>
                             </td>
-                            <td className="px-4 py-3.5 uppercase text-xs font-bold text-indigo-400">{tx.plan}</td>
-                            <td className="px-4 py-3.5 font-mono font-semibold text-slate-900 dark:text-white">
+                            <td className="px-3 py-5 uppercase text-xs font-bold text-indigo-400">{tx.plan}</td>
+                            <td className="px-3 py-5 font-mono font-semibold text-slate-900 dark:text-white">
                               {tx.currency === 'INR' ? '₹' : `${tx.currency} `}
                               {Number(tx.amount || 0).toLocaleString()}
                             </td>
-                            <td className="px-4 py-3.5 text-xs text-slate-500 dark:text-slate-400 capitalize">
+                            <td className="px-3 py-5 text-xs text-slate-500 dark:text-slate-400 capitalize">
                               {tx.provider} &bull; {tx.payment_method}
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td className="px-3 py-5">
                               <span
                                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                                   tx.status === 'paid' || tx.status === 'activated'
