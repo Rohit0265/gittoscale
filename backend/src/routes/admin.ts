@@ -10,7 +10,10 @@ import {
   resetWarnings,
   adminDeletePost,
   toggleAdminRole,
+  getAdminPosts,
+  getAdminPayments,
 } from '../services/adminService.js';
+import { feedbackStore } from './feedback.js';
 
 const router = Router();
 
@@ -333,5 +336,73 @@ router.post(
     }
   }
 );
+
+/**
+ * GET /api/admin/posts
+ * Lists recent platform posts for admin moderation
+ */
+router.get('/posts', requireAuth, requireSuperUser, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const search = req.query.search ? String(req.query.search) : undefined;
+    const limit = Math.min(Math.max(req.query.limit ? parseInt(String(req.query.limit), 10) || 50 : 50, 1), 100);
+    const offset = Math.max(req.query.offset ? parseInt(String(req.query.offset), 10) || 0 : 0, 0);
+    const posts = await getAdminPosts({ search, limit, offset });
+    res.json({ success: true, data: posts });
+  } catch (err: any) {
+    console.error('[Admin] Error fetching posts:', err);
+    res.status(500).json({
+      success: false,
+      error: 'FETCH_POSTS_FAILED',
+      message: err?.message || 'Failed to fetch platform posts',
+    });
+  }
+});
+
+/**
+ * GET /api/admin/payments
+ * Lists subscription & payment transactions for admin review
+ */
+router.get('/payments', requireAuth, requireSuperUser, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const search = req.query.search ? String(req.query.search) : undefined;
+    const status = req.query.status ? String(req.query.status) : 'all';
+    const limit = Math.min(Math.max(req.query.limit ? parseInt(String(req.query.limit), 10) || 50 : 50, 1), 100);
+    const offset = Math.max(req.query.offset ? parseInt(String(req.query.offset), 10) || 0 : 0, 0);
+    const data = await getAdminPayments({ search, status, limit, offset });
+    res.json({ success: true, data });
+  } catch (err: any) {
+    console.error('[Admin] Error fetching payments:', err);
+    res.status(500).json({
+      success: false,
+      error: 'FETCH_PAYMENTS_FAILED',
+      message: err?.message || 'Failed to fetch payments',
+    });
+  }
+});
+
+/**
+ * GET /api/admin/feedback
+ * Lists user help / bug reports / recommendations
+ */
+router.get('/feedback', requireAuth, requireSuperUser, async (_req: AuthenticatedRequest, res: Response): Promise<void> => {
+  const items = [...feedbackStore].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+  res.json({ success: true, data: items });
+});
+
+/**
+ * POST /api/admin/feedback/:id/resolve
+ * Marks a user help ticket as resolved/open
+ */
+router.post('/feedback/:id/resolve', requireAuth, requireSuperUser, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  const item = feedbackStore.find((f) => f.id === req.params.id);
+  if (!item) {
+    res.status(404).json({ success: false, error: 'NOT_FOUND', message: 'Feedback item not found.' });
+    return;
+  }
+  item.status = item.status === 'resolved' ? 'open' : 'resolved';
+  res.json({ success: true, data: item });
+});
 
 export default router;

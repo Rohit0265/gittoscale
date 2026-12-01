@@ -23,6 +23,7 @@ export interface FeedbackItem {
   email: string;
   type: 'recommendation' | 'bug';
   message: string;
+  status?: 'open' | 'resolved';
   createdAt: string;
 }
 
@@ -58,6 +59,7 @@ router.post('/', async (req: Request, res: Response) => {
   const feedback: FeedbackItem = {
     id: `fb_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
     ...result.data,
+    status: 'open',
     createdAt: new Date().toISOString(),
   };
 
