@@ -1036,3 +1036,121 @@ export async function getAdminPayments(params: {
     throw err;
   }
 }
+
+export interface AdminFeedbackRecord {
+  id: string;
+  name: string;
+  email: string;
+  type: 'recommendation' | 'bug';
+  message: string;
+  status: 'open' | 'resolved';
+  createdAt: string;
+}
+
+export const inMemFeedbackStore: AdminFeedbackRecord[] = [];
+let hasEnsuredFeedbackSchema = false;
+
+export async function ensureFeedbackSchema(): Promise<void> {
+  if (hasEnsuredFeedbackSchema) return;
+  try {
+    const db = getSql();
+    await db`
+      CREATE TABLE IF NOT EXISTS public.user_feedback (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        type TEXT NOT NULL CHECK (type IN ('recommendation', 'bug')),
+        message TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+      );
+    `;
+    await db`CREATE INDEX IF NOT EXISTS idx_user_feedback_created_at ON public.user_feedback (created_at DESC);`;
+    hasEnsuredFeedbackSchema = true;
+  } catch (err: any) {
+    console.warn('[Feedback Schema] Migration warning:', err?.message || err);
+  }
+}
+
+export async function saveFeedbackItem(item: AdminFeedbackRecord): Promise<void> {
+  if (inMemFeedbackStore.length >= 500) {
+    inMemFeedbackStore.shift();
+  }
+  inMemFeedbackStore.push(item);
+
+  try {
+    await ensureFeedbackSchema();
+    const db = getSql();
+    await db`
+      INSERT INTO public.user_feedback (id, name, email, type, message, status, created_at)
+      VALUES (${item.id}, ${item.name}, ${item.email}, ${item.type}, ${item.message}, ${item.status}, ${item.createdAt});
+    `;
+  } catch (err: any) {
+    if (!isDbConnectionError(err)) {
+      console.warn('[Feedback] Failed to persist feedback to DB:', err?.message || err);
+    }
+  }
+}
+
+export async function getAdminFeedbackItems(): Promise<AdminFeedbackRecord[]> {
+  try {
+    await ensureFeedbackSchema();
+    const db = getSql();
+    const rows = await db`
+      SELECT id, name, email, type, message, status, created_at
+      FROM public.user_feedback
+      ORDER BY created_at DESC
+      LIMIT 200;
+    `;
+    return rows.map((r: any) => ({
+      id: r.id,
+      name: r.name,
+      email: r.email,
+      type: r.type === 'bug' ? 'bug' : 'recommendation',
+      message: r.message,
+      status: r.status === 'resolved' ? 'resolved' : 'open',
+      createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+    }));
+  } catch (err: any) {
+    if (isDbConnectionError(err)) {
+      return [...inMemFeedbackStore].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
+    throw err;
+  }
+}
+
+export async function toggleFeedbackStatus(id: string): Promise<AdminFeedbackRecord | null> {
+  try {
+    await ensureFeedbackSchema();
+    const db = getSql();
+    const rows = await db`
+      UPDATE public.user_feedback
+      SET status = CASE WHEN status = 'resolved' THEN 'open' ELSE 'resolved' END
+      WHERE id = ${id}
+      RETURNING id, name, email, type, message, status, created_at;
+    `;
+    if (!rows || rows.length === 0) {
+      return null;
+    }
+    const r: any = rows[0];
+    return {
+      id: r.id,
+      name: r.name,
+      email: r.email,
+      type: r.type === 'bug' ? 'bug' : 'recommendation',
+      message: r.message,
+      status: r.status === 'resolved' ? 'resolved' : 'open',
+      createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+    };
+  } catch (err: any) {
+    if (isDbConnectionError(err)) {
+      const item = inMemFeedbackStore.find((f) => f.id === id);
+      if (!item) return null;
+      item.status = item.status === 'resolved' ? 'open' : 'resolved';
+      return item;
+    }
+    throw err;
+  }
+}

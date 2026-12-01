@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { sendFeedbackTelegramMessage } from '../services/telegramService.js';
+import { saveFeedbackItem, inMemFeedbackStore } from '../services/adminService.js';
 
 const router = Router();
 
@@ -28,9 +29,9 @@ export interface FeedbackItem {
 }
 
 /**
- * In-memory storage for feedback submissions.
+ * In-memory storage reference for feedback submissions.
  */
-export const feedbackStore: FeedbackItem[] = [];
+export const feedbackStore = inMemFeedbackStore;
 
 /**
  * Dispatches a formatted notification to Telegram using the Telegram Bot API.
@@ -56,17 +57,14 @@ router.post('/', async (req: Request, res: Response) => {
     });
   }
 
-  const feedback: FeedbackItem = {
+  const feedback = {
     id: `fb_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
     ...result.data,
-    status: 'open',
+    status: 'open' as const,
     createdAt: new Date().toISOString(),
   };
 
-  if (feedbackStore.length >= 500) {
-    feedbackStore.shift();
-  }
-  feedbackStore.push(feedback);
+  await saveFeedbackItem(feedback);
   console.log(`[Feedback] Received ${feedback.type} from ${feedback.name} <${feedback.email}>: "${feedback.message}"`);
 
   // Forward to Telegram

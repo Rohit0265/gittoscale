@@ -13,8 +13,9 @@ import {
   toggleAdminRole,
   getAdminPosts,
   getAdminPayments,
+  getAdminFeedbackItems,
+  toggleFeedbackStatus,
 } from '../services/adminService.js';
-import { feedbackStore } from './feedback.js';
 
 const router = Router();
 
@@ -431,10 +432,17 @@ router.get('/payments', requireAuth, requireSuperUser, async (req: Authenticated
  * Lists user help / bug reports / recommendations
  */
 router.get('/feedback', requireAuth, requireSuperUser, async (_req: AuthenticatedRequest, res: Response): Promise<void> => {
-  const items = [...feedbackStore].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
-  res.json({ success: true, data: items });
+  try {
+    const items = await getAdminFeedbackItems();
+    res.json({ success: true, data: items });
+  } catch (err: any) {
+    console.error('[Admin] Error fetching feedback:', err);
+    res.status(500).json({
+      success: false,
+      error: 'FETCH_FEEDBACK_FAILED',
+      message: err?.message || 'Failed to fetch feedback tickets',
+    });
+  }
 });
 
 /**
@@ -442,13 +450,21 @@ router.get('/feedback', requireAuth, requireSuperUser, async (_req: Authenticate
  * Marks a user help ticket as resolved/open
  */
 router.post('/feedback/:id/resolve', requireAuth, requireSuperUser, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-  const item = feedbackStore.find((f) => f.id === req.params.id);
-  if (!item) {
-    res.status(404).json({ success: false, error: 'NOT_FOUND', message: 'Feedback item not found.' });
-    return;
+  try {
+    const item = await toggleFeedbackStatus(req.params.id);
+    if (!item) {
+      res.status(404).json({ success: false, error: 'NOT_FOUND', message: 'Feedback item not found.' });
+      return;
+    }
+    res.json({ success: true, data: item });
+  } catch (err: any) {
+    console.error('[Admin] Error toggling feedback status:', err);
+    res.status(500).json({
+      success: false,
+      error: 'UPDATE_FEEDBACK_FAILED',
+      message: err?.message || 'Failed to update feedback ticket',
+    });
   }
-  item.status = item.status === 'resolved' ? 'open' : 'resolved';
-  res.json({ success: true, data: item });
 });
 
 export default router;
