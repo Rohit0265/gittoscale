@@ -12,8 +12,9 @@
       --bg-pill: #141414;
       --border-pill: #262626;
       --text-primary: #ffffff;
-      --text-muted: #a1a1aa;
-      --text-subtle: #71717a;
+      --text-muted: #d4d4d8;
+      --text-subtle: #a1a1aa;
+      --accent-emerald: #34d399;
       --bg-free-card: #111113;
       --border-free-card: #262626;
       --text-free-feature: #d4d4d8;
@@ -36,8 +37,9 @@
       --bg-pill: #f8fafc;
       --border-pill: #cbd5e1;
       --text-primary: #0f172a;
-      --text-muted: #475569;
-      --text-subtle: #64748b;
+      --text-muted: #334155;
+      --text-subtle: #475569;
+      --accent-emerald: #047857;
       --bg-free-card: #ffffff;
       --border-free-card: #e2e8f0;
       --text-free-feature: #334155;
@@ -59,7 +61,7 @@
       padding: 32px 14px;
       background-color: var(--bg-page);
       color: var(--text-primary);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -105,7 +107,7 @@
       border: 1px solid var(--border-pill);
       padding: 3px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10px;
+      font-size: 11px;
     }
 
     .theme-switch button {
@@ -113,7 +115,7 @@
       background: transparent;
       color: var(--text-subtle);
       font-family: inherit;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.6px;
       padding: 4px 8px;
@@ -135,7 +137,7 @@
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 1.6px;
-      color: #10b981;
+      color: var(--accent-emerald);
       font-weight: 700;
     }
     .greeting h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.6px; }
@@ -168,9 +170,9 @@
     .tier-kicker {
       display: block;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10px;
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 1.8px;
+      letter-spacing: 1.6px;
       color: var(--text-subtle);
       font-weight: 700;
     }
@@ -236,7 +238,7 @@
       font-size: 13px;
       color: var(--text-muted);
     }
-    .support-box a { color: #10b981; font-weight: 700; text-decoration: none; }
+    .support-box a { color: var(--accent-emerald); font-weight: 700; text-decoration: none; }
 
     .footer {
       padding: 22px 28px 26px;
@@ -314,14 +316,14 @@
       <div class="paid-card">
         <div class="card-top">
           <div>
-            <span class="tier-kicker" style="color: #71717a;">Full Access · Paid Tier</span>
+            <span class="tier-kicker" style="color: #52525b;">Full Access · Paid Tier</span>
             <h2 class="card-title" style="color: #09090b;">GitToScale Pro</h2>
           </div>
           <div style="text-align: right;">
             <span class="price-val" style="color: #09090b;">&#8377;299</span>
-            <span style="font-size: 13px; font-weight: 600; color: #a1a1aa; text-decoration: line-through; margin-left: 4px;">&#8377;399</span>
+            <span style="font-size: 13px; font-weight: 600; color: #52525b; text-decoration: line-through; margin-left: 4px;">&#8377;399</span>
             <div style="margin-top: 4px;">
-              <span style="display: inline-block; padding: 3px 8px; border-radius: 999px; background-color: #09090b; color: #ffffff; font-size: 10px; font-weight: 700; letter-spacing: 0.6px;">25% OFF / MO</span>
+              <span style="display: inline-block; padding: 3px 8px; border-radius: 999px; background-color: #09090b; color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;">25% OFF / MO</span>
             </div>
           </div>
         </div>
