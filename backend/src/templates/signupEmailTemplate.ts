@@ -196,7 +196,7 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
                     <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
                       <tr>
                         <td>
-                          <span class="text-subtle" style="display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 1.8px; color: #71717a;">
+                          <span class="text-subtle" style="display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 1.6px; color: #a1a1aa; font-weight: 700;">
                             Starter · Free Tier
                           </span>
                           <h2 class="free-card-title" style="margin: 4px 0 0; font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px;">
@@ -205,7 +205,7 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
                         </td>
                         <td align="right" style="vertical-align: top;">
                           <span class="free-card-title" style="font-size: 28px; font-weight: 900; color: #ffffff;">&#8377;0</span>
-                          <span class="text-subtle" style="font-size: 12px; color: #71717a;"> / forever</span>
+                          <span class="text-subtle" style="font-size: 12px; color: #a1a1aa;"> / forever</span>
                         </td>
                       </tr>
                     </table>
@@ -257,7 +257,7 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
                     <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
                       <tr>
                         <td>
-                          <span style="display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: #71717a;">
+                          <span style="display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; color: #52525b;">
                             Full Access · Paid Tier
                           </span>
                           <h2 style="margin: 4px 0 0; font-size: 20px; font-weight: 900; color: #09090b; letter-spacing: -0.3px;">
@@ -266,9 +266,9 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
                         </td>
                         <td align="right" style="vertical-align: top;">
                           <span style="font-size: 28px; font-weight: 900; color: #09090b;">&#8377;299</span>
-                          <span style="font-size: 13px; font-weight: 600; color: #a1a1aa; text-decoration: line-through; margin-left: 4px;">&#8377;399</span>
+                          <span style="font-size: 13px; font-weight: 600; color: #52525b; text-decoration: line-through; margin-left: 4px;">&#8377;399</span>
                           <div style="margin-top: 4px;">
-                            <span style="display: inline-block; padding: 3px 8px; border-radius: 999px; background-color: #09090b; color: #ffffff; font-size: 10px; font-weight: 700; letter-spacing: 0.6px;">25% OFF / MO</span>
+                            <span style="display: inline-block; padding: 3px 8px; border-radius: 999px; background-color: #09090b; color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;">25% OFF / MO</span>
                           </div>
                         </td>
                       </tr>
@@ -300,9 +300,9 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
             <td style="padding: 0 28px 24px;">
               <table role="presentation" class="support-box" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #141414; border: 1px solid #262626; border-radius: 12px;">
                 <tr>
-                  <td class="text-muted" style="padding: 14px 18px; font-size: 13px; color: #a1a1aa; text-align: center;">
+                  <td class="text-muted" style="padding: 14px 18px; font-size: 13px; color: #d4d4d8; text-align: center;">
                     Any problem? Contact us anytime at
-                    <a href="mailto:${contactEmail}" style="color: #10b981; font-weight: 700; text-decoration: none;">${contactEmail}</a>
+                    <a href="mailto:${contactEmail}" class="accent-link" style="color: #34d399; font-weight: 700; text-decoration: none;">${contactEmail}</a>
                   </td>
                 </tr>
               </table>
@@ -314,17 +314,17 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
             <td class="footer-shell" style="padding: 22px 28px 26px; background-color: #060607; border-top: 1px solid #1f1f23; text-align: center;">
               <p style="margin: 0 0 10px; font-size: 12px; color: #a1a1aa;">
                 <a href="${pricingUrl}" class="footer-link" style="color: #d4d4d8; text-decoration: none; font-weight: 500;">Pricing</a>
-                <span style="color: #52525b;"> &bull; </span>
+                <span style="color: #a1a1aa;"> &bull; </span>
                 <a href="${cookieUrl}" class="footer-link" style="color: #d4d4d8; text-decoration: none; font-weight: 500;">Cookie Policy</a>
-                <span style="color: #52525b;"> &bull; </span>
+                <span style="color: #a1a1aa;"> &bull; </span>
                 <a href="${privacyUrl}" class="footer-link" style="color: #d4d4d8; text-decoration: none; font-weight: 500;">Privacy Policy</a>
-                <span style="color: #52525b;"> &bull; </span>
+                <span style="color: #a1a1aa;"> &bull; </span>
                 <a href="${termsUrl}" class="footer-link" style="color: #d4d4d8; text-decoration: none; font-weight: 500;">Terms &amp; Conditions</a>
               </p>
-              <p class="text-subtle" style="margin: 0; font-size: 11px; line-height: 1.5; color: #71717a;">
+              <p class="text-subtle" style="margin: 0; font-size: 11px; line-height: 1.5; color: #a1a1aa;">
                 Sent to <strong>${safeEmail}</strong> because you created a GitToScale account.
               </p>
-              <p class="text-subtle" style="margin: 6px 0 0; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #52525b;">
+              <p class="text-subtle" style="margin: 6px 0 0; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #a1a1aa;">
                 &copy; ${new Date().getFullYear()} GitToScale LLC. All rights reserved.
               </p>
             </td>
