@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to GitToScale — Design &amp; Simulate Without Limits</title>
+  <style>
+    :root {
+      --bg-page: #020202;
+      --bg-shell: #0a0a0a;
+      --border-shell: #262626;
+      --bg-pill: #141414;
+      --border-pill: #262626;
+      --text-primary: #ffffff;
+      --text-muted: #a1a1aa;
+      --text-subtle: #71717a;
+      --bg-free-card: #111113;
+      --border-free-card: #262626;
+      --text-free-feature: #d4d4d8;
+      --check-free-bg: rgba(16, 185, 129, 0.14);
+      --check-free-color: #34d399;
+      --btn-primary-bg: #ffffff;
+      --btn-primary-text: #09090b;
+      --btn-secondary-bg: #141416;
+      --btn-secondary-border: #2e2e32;
+      --btn-secondary-text: #e4e4e7;
+      --bg-footer: #060607;
+      --border-footer: #1f1f23;
+      --link-footer: #d4d4d8;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-shell: #ffffff;
+      --border-shell: #e2e8f0;
+      --bg-pill: #f8fafc;
+      --border-pill: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --bg-free-card: #ffffff;
+      --border-free-card: #e2e8f0;
+      --text-free-feature: #334155;
+      --check-free-bg: #ecfdf5;
+      --check-free-color: #059669;
+      --btn-primary-bg: #09090b;
+      --btn-primary-text: #ffffff;
+      --btn-secondary-bg: #f8fafc;
+      --btn-secondary-border: #cbd5e1;
+      --btn-secondary-text: #0f172a;
+      --bg-footer: #f1f5f9;
+      --border-footer: #e2e8f0;
+      --link-footer: #334155;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 14px;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .email-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: var(--bg-shell);
+      border: 1px solid var(--border-shell);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 28px 16px;
+      gap: 12px;
+    }
+
+    .header-spacer { width: 98px; }
+
+    .logo-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-pill);
+      text-decoration: none;
+    }
+
+    .logo-pill img { height: 24px; width: auto; display: block; }
+    html[data-theme="dark"] .logo-light { display: none; }
+    html[data-theme="light"] .logo-dark { display: none; }
+
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-pill);
+      padding: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+    }
+
+    .theme-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--text-subtle);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    html[data-theme="dark"] .theme-switch button[data-mode="dark"],
+    html[data-theme="light"] .theme-switch button[data-mode="light"] {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-weight: 800;
+    }
+
+    .greeting { padding: 12px 32px 22px; }
+    .eyebrow {
+      margin: 0 0 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: #10b981;
+      font-weight: 700;
+    }
+    .greeting h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.6px; }
+    .greeting p { margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-muted); }
+
+    .section-wrap { padding: 0 28px 22px; }
+
+    .free-card {
+      background-color: var(--bg-free-card);
+      border: 1px solid var(--border-free-card);
+      border-radius: 20px;
+      padding: 24px 26px;
+    }
+
+    .paid-card {
+      background-color: #f4f4f5;
+      border: 1px solid #d4d4d8;
+      border-radius: 20px;
+      padding: 24px 26px;
+      color: #09090b;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tier-kicker {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: var(--text-subtle);
+      font-weight: 700;
+    }
+
+    .card-title { margin: 4px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .price-val { font-size: 28px; font-weight: 900; }
+    .price-unit { font-size: 12px; color: var(--text-subtle); }
+    .divider { margin: 16px 0; border-top: 1px solid var(--border-free-card); }
+    .paid-card .divider { border-top-color: #d4d4d8; }
+
+    .feature-list { list-style: none; margin: 0; padding: 0; }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 5px 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-free-feature);
+    }
+    .paid-card .feature-list li { color: #3f3f46; font-weight: 500; }
+
+    .check-free {
+      width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0; margin-top: 2px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background-color: var(--check-free-bg); color: var(--check-free-color);
+      font-size: 11px; font-weight: 800;
+    }
+    .check-pro {
+      width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0; margin-top: 2px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background-color: #e4e4e7; border: 1px solid #d4d4d8; color: #18181b;
+      font-size: 11px; font-weight: 800;
+    }
+
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    .btn-primary {
+      display: inline-block; padding: 11px 20px; border-radius: 10px;
+      background-color: var(--btn-primary-bg); color: var(--btn-primary-text);
+      font-size: 13px; font-weight: 700; text-decoration: none;
+    }
+    .btn-secondary {
+      display: inline-block; padding: 10px 16px; border-radius: 10px;
+      background-color: var(--btn-secondary-bg); border: 1px solid var(--btn-secondary-border);
+      color: var(--btn-secondary-text); font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+    .btn-pro {
+      display: block; width: 100%; text-align: center; padding: 12px 20px; margin-top: 20px;
+      border-radius: 10px; background-color: #09090b; color: #ffffff;
+      font-size: 13px; font-weight: 700; text-decoration: none;
+    }
+
+    .bridge { text-align: center; padding: 4px 32px 14px; }
+    .bridge h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+    .bridge p { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .support-box {
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-pill);
+      border-radius: 12px;
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .support-box a { color: #10b981; font-weight: 700; text-decoration: none; }
+
+    .footer {
+      padding: 22px 28px 26px;
+      background-color: var(--bg-footer);
+      border-top: 1px solid var(--border-footer);
+      text-align: center;
+    }
+    .footer-links { font-size: 12px; margin: 0 0 10px; }
+    .footer-links a { color: var(--link-footer); text-decoration: none; font-weight: 500; }
+    .footer-links span { color: var(--text-subtle); margin: 0 4px; }
+    .footer-note { margin: 0; font-size: 11px; color: var(--text-subtle); }
+    .footer-copy { margin: 6px 0 0; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-subtle); }
+
+    @media (max-width: 520px) {
+      .header-spacer { display: none; }
+      .header-row { padding: 20px 20px 12px; }
+      .greeting, .section-wrap, .footer { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="email-shell">
+    <div class="header-row">
+      <div class="header-spacer"></div>
+      <a href="https://gittoscale.tech" target="_blank" class="logo-pill">
+        <img src="https://gittoscale.tech/logo.png" alt="GitToScale" class="logo-dark" />
+        <img src="https://gittoscale.tech/logo-light.png" alt="GitToScale" class="logo-light" />
+      </a>
+      <div class="theme-switch" role="group" aria-label="Theme preview toggle">
+        <button type="button" data-mode="dark" onclick="document.documentElement.setAttribute('data-theme', 'dark')">DARK</button>
+        <button type="button" data-mode="light" onclick="document.documentElement.setAttribute('data-theme', 'light')">LIGHT</button>
+      </div>
+    </div>
+
+    <div class="greeting">
+      <p class="eyebrow">Account Ready</p>
+      <h1>Thanks for signing up.</h1>
+      <p>Welcome aboard! Look what you get right away with your GitToScale account.</p>
+    </div>
+
+    <div class="section-wrap">
+      <div class="free-card">
+        <div class="card-top">
+          <div>
+            <span class="tier-kicker">Starter · Free Tier</span>
+            <h2 class="card-title">Free Plan Included</h2>
+          </div>
+          <div>
+            <span class="price-val">&#8377;0</span>
+            <span class="price-unit"> / forever</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <ul class="feature-list">
+          <li><span class="check-free">&#10003;</span><span>Unlimited manual diagram design &amp; node creation</span></li>
+          <li><span class="check-free">&#10003;</span><span>3 AI-generated architectures (prompts &amp; GitHub scans)</span></li>
+          <li><span class="check-free">&#10003;</span><span>3 live collaborative design meetings</span></li>
+          <li><span class="check-free">&#10003;</span><span>Unlimited joining of team meetings via invite link</span></li>
+          <li><span class="check-free">&#10003;</span><span>Real-time traffic &amp; bottleneck simulation engine</span></li>
+          <li><span class="check-free">&#10003;</span><span>Standard export to PNG, SVG, JSON &amp; Mermaid</span></li>
+        </ul>
+        <div class="cta-row">
+          <a href="https://gittoscale.tech/app" target="_blank" class="btn-primary">Launch Studio &rarr;</a>
+          <a href="https://gittoscale.tech/feed" target="_blank" class="btn-secondary">Explore Feed</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="bridge">
+      <h3>You can get more with Premium</h3>
+      <p>Remove all AI &amp; meeting limits when your team is ready to scale.</p>
+    </div>
+
+    <div class="section-wrap">
+      <div class="paid-card">
+        <div class="card-top">
+          <div>
+            <span class="tier-kicker" style="color: #71717a;">Full Access · Paid Tier</span>
+            <h2 class="card-title" style="color: #09090b;">GitToScale Pro</h2>
+          </div>
+          <div style="text-align: right;">
+            <span class="price-val" style="color: #09090b;">&#8377;299</span>
+            <span style="font-size: 13px; font-weight: 600; color: #a1a1aa; text-decoration: line-through; margin-left: 4px;">&#8377;399</span>
+            <div style="margin-top: 4px;">
+              <span style="display: inline-block; padding: 3px 8px; border-radius: 999px; background-color: #09090b; color: #ffffff; font-size: 10px; font-weight: 700; letter-spacing: 0.6px;">25% OFF / MO</span>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <ul class="feature-list">
+          <li><span class="check-pro">&#10003;</span><span>+ Everything included in Free</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited AI-assisted architecture generation</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited AI Architect interactive chat</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited repository imports &amp; AI architecture scans</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited live collaborative meetings</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited manual diagram editing &amp; canvas designs</span></li>
+        </ul>
+        <a href="https://gittoscale.tech/payment" target="_blank" class="btn-pro">Upgrade to Pro &rarr;</a>
+      </div>
+    </div>
+
+    <div class="section-wrap">
+      <div class="support-box">
+        Any problem? Contact us anytime at
+        <a href="mailto:rohit@myportfolio-rsm.in">rohit@myportfolio-rsm.in</a>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p class="footer-links">
+        <a href="https://gittoscale.tech/payment">Pricing</a><span>&bull;</span>
+        <a href="https://gittoscale.tech/cookie">Cookie Policy</a><span>&bull;</span>
+        <a href="https://gittoscale.tech/privacy">Privacy Policy</a><span>&bull;</span>
+        <a href="https://gittoscale.tech/terms">Terms &amp; Conditions</a>
+      </p>
+      <p class="footer-note">Sent because you created a GitToScale account.</p>
+      <p class="footer-copy">&copy; 2026 GitToScale LLC. All rights reserved.</p>
+    </footer>
+  </div>
+</body>
+</html>

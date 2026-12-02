@@ -21,6 +21,11 @@ describe('Email Service & Welcome Email Pipeline', () => {
       expect(template.html).toContain('Sarah Connor');
       expect(template.html).toContain('/app');
       expect(template.html).toContain('/feed');
+      expect(template.html).toContain('/payment');
+      expect(template.html).toContain('Free Plan Included');
+      expect(template.html).toContain('GitToScale Pro');
+      expect(template.html).toContain('rohit@myportfolio-rsm.in');
+      expect(template.html).toContain('prefers-color-scheme: light');
       expect(template.html).toContain('sarah@skynet-defense.io');
       expect(template.text).toContain('Welcome aboard, Sarah Connor');
       expect(template.text).not.toContain('<table');
