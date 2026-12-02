@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanks for your purchase — Invoice — GitToScale</title>
+  <style>
+    :root {
+      --bg-page: #020202;
+      --bg-shell: #0a0a0a;
+      --border-shell: #262626;
+      --bg-pill: #141414;
+      --border-pill: #262626;
+      --text-primary: #ffffff;
+      --text-muted: #d4d4d8;
+      --text-subtle: #a1a1aa;
+      --accent-emerald: #34d399;
+      --paid-badge-bg: rgba(16, 185, 129, 0.16);
+      --paid-badge-border: rgba(52, 211, 153, 0.4);
+      --bg-invoice-card: #111113;
+      --border-invoice-card: #262626;
+      --btn-primary-bg: #ffffff;
+      --btn-primary-text: #09090b;
+      --bg-footer: #060607;
+      --border-footer: #1f1f23;
+      --link-footer: #d4d4d8;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-shell: #ffffff;
+      --border-shell: #e2e8f0;
+      --bg-pill: #f8fafc;
+      --border-pill: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-muted: #334155;
+      --text-subtle: #475569;
+      --accent-emerald: #047857;
+      --paid-badge-bg: #ecfdf5;
+      --paid-badge-border: #a7f3d0;
+      --bg-invoice-card: #ffffff;
+      --border-invoice-card: #e2e8f0;
+      --btn-primary-bg: #09090b;
+      --btn-primary-text: #ffffff;
+      --bg-footer: #f1f5f9;
+      --border-footer: #e2e8f0;
+      --link-footer: #334155;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 14px;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .email-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: var(--bg-shell);
+      border: 1px solid var(--border-shell);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 28px 16px;
+      gap: 12px;
+    }
+
+    .header-spacer { width: 98px; }
+
+    .logo-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-pill);
+      text-decoration: none;
+    }
+
+    .logo-pill img { height: 24px; width: auto; display: block; }
+    html[data-theme="dark"] .logo-light { display: none; }
+    html[data-theme="light"] .logo-dark { display: none; }
+
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-pill);
+      padding: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    .theme-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--text-subtle);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    html[data-theme="dark"] .theme-switch button[data-mode="dark"],
+    html[data-theme="light"] .theme-switch button[data-mode="light"] {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-weight: 800;
+    }
+
+    .greeting { padding: 12px 32px 20px; }
+    .eyebrow {
+      margin: 0 0 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--accent-emerald);
+      font-weight: 700;
+    }
+    .greeting h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.6px; }
+    .greeting p { margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-muted); }
+
+    .section-wrap { padding: 0 28px 22px; }
+
+    .invoice-card {
+      background-color: var(--bg-invoice-card);
+      border: 1px solid var(--border-invoice-card);
+      border-radius: 20px;
+      padding: 20px 24px;
+    }
+
+    .invoice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .kicker {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--text-subtle);
+      font-weight: 700;
+    }
+
+    .paid-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: var(--paid-badge-bg);
+      border: 1px solid var(--paid-badge-border);
+      color: var(--accent-emerald);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .invoice-table { width: 100%; border-collapse: collapse; }
+    .invoice-table td {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-invoice-card);
+      font-size: 13px;
+    }
+    .invoice-table td.label { color: var(--text-subtle); }
+    .invoice-table td.val { text-align: right; color: var(--text-primary); }
+    .invoice-table tr.total td { border-bottom: none; padding-top: 14px; padding-bottom: 4px; font-weight: 800; font-size: 15px; }
+    .invoice-table tr.total td.val { color: var(--accent-emerald); font-size: 18px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .unlock-head { padding: 2px 32px 14px; }
+    .unlock-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+    .unlock-head p { margin: 4px 0 0; font-size: 13px; color: var(--text-subtle); }
+
+    .paid-card {
+      background-color: #f4f4f5;
+      border: 1px solid #d4d4d8;
+      border-radius: 20px;
+      padding: 24px 26px;
+      color: #09090b;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .card-title { margin: 4px 0 0; font-size: 20px; font-weight: 900; color: #09090b; letter-spacing: -0.3px; }
+    .divider { margin: 16px 0; border-top: 1px solid #d4d4d8; }
+    .feature-list { list-style: none; margin: 0; padding: 0; }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 5px 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #3f3f46;
+      font-weight: 500;
+    }
+    .check-pro {
+      width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0; margin-top: 2px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background-color: #e4e4e7; border: 1px solid #d4d4d8; color: #18181b;
+      font-size: 11px; font-weight: 800;
+    }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    .btn-dark {
+      display: inline-block; padding: 11px 20px; border-radius: 10px;
+      background-color: #09090b; color: #ffffff;
+      font-size: 13px; font-weight: 700; text-decoration: none;
+    }
+    .btn-light-outline {
+      display: inline-block; padding: 10px 16px; border-radius: 10px;
+      background-color: #ffffff; border: 1px solid #d4d4d8; color: #09090b;
+      font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+
+    .support-box {
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-pill);
+      border-radius: 12px;
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .support-box a { color: var(--accent-emerald); font-weight: 700; text-decoration: none; }
+
+    .footer {
+      padding: 22px 28px 26px;
+      background-color: var(--bg-footer);
+      border-top: 1px solid var(--border-footer);
+      text-align: center;
+    }
+    .footer-links { font-size: 12px; margin: 0 0 10px; }
+    .footer-links a { color: var(--link-footer); text-decoration: none; font-weight: 500; }
+    .footer-links span { color: var(--text-subtle); margin: 0 4px; }
+    .footer-note { margin: 0; font-size: 11px; color: var(--text-subtle); }
+    .footer-copy { margin: 6px 0 0; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-subtle); }
+
+    @media (max-width: 520px) {
+      .header-spacer { display: none; }
+      .header-row { padding: 20px 20px 12px; }
+      .greeting, .unlock-head, .section-wrap, .footer { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="email-shell">
+    <div class="header-row">
+      <div class="header-spacer"></div>
+      <a href="https://gittoscale.tech" target="_blank" class="logo-pill">
+        <img src="https://gittoscale.tech/logo.png" alt="GitToScale" class="logo-dark" />
+        <img src="https://gittoscale.tech/logo-light.png" alt="GitToScale" class="logo-light" />
+      </a>
+      <div class="theme-switch" role="group" aria-label="Theme preview toggle">
+        <button type="button" data-mode="dark" onclick="document.documentElement.setAttribute('data-theme', 'dark')">DARK</button>
+        <button type="button" data-mode="light" onclick="document.documentElement.setAttribute('data-theme', 'light')">LIGHT</button>
+      </div>
+    </div>
+
+    <div class="greeting">
+      <p class="eyebrow">Payment Confirmed</p>
+      <h1>Thanks for your purchase.</h1>
+      <p>Your invoice is attached below (also included as a downloadable file) for your records.</p>
+    </div>
+
+    <div class="section-wrap">
+      <div class="invoice-card">
+        <div class="invoice-top">
+          <div>
+            <span class="kicker">Invoice Summary</span>
+            <div style="margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 700;">INV-TX-0001</div>
+          </div>
+          <span class="paid-badge">PAID</span>
+        </div>
+        <table class="invoice-table">
+          <tr><td class="label">Billed To</td><td class="val">User (user@example.com)</td></tr>
+          <tr><td class="label">Plan</td><td class="val" style="font-weight: 600;">GitToScale Pro (Monthly)</td></tr>
+          <tr><td class="label">Payment Date</td><td class="val">Dec 2, 2026</td></tr>
+          <tr><td class="label">Valid Until</td><td class="val">Jan 2, 2027</td></tr>
+          <tr><td class="label">Payment Method</td><td class="val">Card / UPI</td></tr>
+          <tr class="total"><td>Total Paid</td><td class="val">&#8377;299</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="unlock-head">
+      <h2>Features you unlock</h2>
+      <p>Your Pro benefits are active immediately across your entire workspace.</p>
+    </div>
+
+    <div class="section-wrap">
+      <div class="paid-card">
+        <div class="card-top">
+          <div>
+            <span class="kicker" style="color: #52525b;">Full Access · Paid Tier</span>
+            <h3 class="card-title">GitToScale Pro</h3>
+          </div>
+          <span style="display: inline-block; padding: 4px 10px; border-radius: 999px; background-color: #09090b; color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;">ACTIVE PRO</span>
+        </div>
+        <div class="divider"></div>
+        <ul class="feature-list">
+          <li><span class="check-pro">&#10003;</span><span>+ Everything included in Free</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited AI-assisted architecture generation</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited AI Architect interactive chat</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited repository imports &amp; AI architecture scans</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited live collaborative meetings</span></li>
+          <li><span class="check-pro">&#10003;</span><span>Unlimited manual diagram editing &amp; canvas designs</span></li>
+        </ul>
+        <div class="cta-row">
+          <a href="https://gittoscale.tech/app" target="_blank" class="btn-dark">Launch Pro Studio &rarr;</a>
+          <a href="https://gittoscale.tech/payment/history" target="_blank" class="btn-light-outline">Billing History</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-wrap">
+      <div class="support-box">
+        Any problem? Contact us anytime at
+        <a href="mailto:rohit@myportfolio-rsm.in">rohit@myportfolio-rsm.in</a>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p class="footer-links">
+        <a href="https://gittoscale.tech/payment">Pricing</a><span>&bull;</span>
+        <a href="https://gittoscale.tech/cookie">Cookie Policy</a><span>&bull;</span>
+        <a href="https://gittoscale.tech/privacy">Privacy Policy</a><span>&bull;</span>
+        <a href="https://gittoscale.tech/terms">Terms &amp; Conditions</a>
+      </p>
+      <p class="footer-note">Receipt sent for your GitToScale Pro subscription.</p>
+      <p class="footer-copy">&copy; 2026 GitToScale LLC. All rights reserved.</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -3,7 +3,9 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import {
   generateWelcomeEmailTemplate,
+  generateInvoiceEmailTemplate,
   sendWelcomeEmail,
+  sendInvoiceEmail,
   isEmailServiceConfigured,
 } from '../src/services/emailService.js';
 
@@ -122,6 +124,39 @@ describe('Email Service & Welcome Email Pipeline', () => {
 
       expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
+    });
+  });
+
+  describe('Invoice Email Pipeline', () => {
+    it('generates purchase invoice email with Pro unlock list and attachment', () => {
+      const tpl = generateInvoiceEmailTemplate({
+        name: 'Grace Hopper',
+        email: 'grace@navy.mil',
+        invoiceId: 'INV-TX-1234',
+        amount: 299,
+        currency: 'INR',
+      });
+
+      expect(tpl.subject).toContain('INV-TX-1234');
+      expect(tpl.html).toContain('Thanks for your purchase, Grace Hopper');
+      expect(tpl.html).toContain('Features you unlock');
+      expect(tpl.html).toContain('GitToScale Pro');
+      expect(tpl.html).toContain('rohit@myportfolio-rsm.in');
+      expect(tpl.attachmentFilename).toBe('GitToScale-Invoice-INV-TX-1234.html');
+      expect(tpl.attachmentHtml).toContain('INV-TX-1234');
+    });
+
+    it('dispatches purchase invoice email in test simulation mode', async () => {
+      const res = await sendInvoiceEmail({
+        name: 'Grace Hopper',
+        email: 'grace@navy.mil',
+        invoiceId: 'INV-TX-1234',
+        amount: 299,
+        currency: 'INR',
+      });
+
+      expect(res.success).toBe(true);
+      expect(res.messageId).toBeDefined();
     });
   });
 });
