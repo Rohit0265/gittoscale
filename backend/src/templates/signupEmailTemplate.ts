@@ -120,12 +120,13 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
       .email-body-bg { background-color: #f8fafc !important; color: #0f172a !important; }
       .email-shell { background-color: #ffffff !important; border-color: #e2e8f0 !important; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important; }
       .logo-pill { background-color: #f8fafc !important; border-color: #e2e8f0 !important; }
-      .theme-pill { background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #475569 !important; }
-      .theme-pill-active-dark { color: #94a3b8 !important; font-weight: 500 !important; }
+      .theme-pill { background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #334155 !important; }
+      .theme-pill-active-dark { color: #475569 !important; font-weight: 500 !important; }
       .theme-pill-active-light { color: #0f172a !important; font-weight: 800 !important; }
       .heading-primary { color: #0f172a !important; }
-      .text-muted { color: #475569 !important; }
-      .text-subtle { color: #64748b !important; }
+      .text-muted { color: #334155 !important; }
+      .text-subtle { color: #475569 !important; }
+      .accent-link { color: #047857 !important; }
       .free-card { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
       .free-card-title { color: #0f172a !important; }
       .free-card-divider { border-color: #e2e8f0 !important; }
@@ -141,7 +142,7 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
     }
   </style>
 </head>
-<body class="email-body-bg" style="margin: 0; padding: 0; background-color: #020202; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #ededed; -webkit-font-smoothing: antialiased;">
+<body class="email-body-bg" style="margin: 0; padding: 0; background-color: #020202; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; color: #ededed; -webkit-font-smoothing: antialiased;">
   <table role="presentation" class="email-body-bg" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #020202; width: 100%;">
     <tr>
       <td align="center" style="padding: 32px 14px;">
@@ -160,10 +161,10 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
                     </a>
                   </td>
                   <td width="92" align="right" style="vertical-align: middle;">
-                    <span class="theme-pill" style="display: inline-block; padding: 5px 10px; border-radius: 999px; background-color: #141414; border: 1px solid #262626; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; letter-spacing: 0.6px; white-space: nowrap;">
+                    <span class="theme-pill" style="display: inline-block; padding: 5px 10px; border-radius: 999px; background-color: #141414; border: 1px solid #262626; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap;">
                       <span class="theme-pill-active-dark" style="color: #ffffff; font-weight: 800;">DARK</span>
-                      <span style="color: #52525b;"> | </span>
-                      <span class="theme-pill-active-light" style="color: #71717a; font-weight: 500;">LIGHT</span>
+                      <span style="color: #a1a1aa;"> | </span>
+                      <span class="theme-pill-active-light" style="color: #a1a1aa; font-weight: 500;">LIGHT</span>
                     </span>
                   </td>
                 </tr>
@@ -174,13 +175,13 @@ export function generateSignupEmailTemplate(params: SignupEmailTemplateParams): 
           <!-- Greeting: Thanks for signing up + Look what you get -->
           <tr>
             <td style="padding: 12px 32px 22px; text-align: left;">
-              <p style="margin: 0 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 1.6px; color: #10b981; font-weight: 700;">
+              <p class="accent-link" style="margin: 0 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 1.6px; color: #34d399; font-weight: 700;">
                 Account Ready
               </p>
               <h1 class="heading-primary" style="margin: 0; font-size: 26px; font-weight: 800; line-height: 1.25; letter-spacing: -0.6px; color: #ffffff;">
                 Thanks for signing up, ${safeName}.
               </h1>
-              <p class="text-muted" style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #a1a1aa;">
+              <p class="text-muted" style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #d4d4d8;">
                 Welcome aboard, ${safeName}! Look what you get right away with your GitToScale account.
               </p>
             </td>
