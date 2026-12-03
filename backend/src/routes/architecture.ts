@@ -4,14 +4,24 @@ import { getArchitectureFixture, getDetailedArchitectureFixture } from '../fixtu
 import { generateSystemDesignReport } from '../services/aiSystemDesignArchitect.js';
 import { resolveUserFromRequest } from '../middleware/auth.js';
 import { checkAndIncrementAiUsage } from '../services/subscriptionService.js';
+import { validateSafeLlmBaseUrlWithDns } from '../utils/ssrfGuard.js';
 
 const router = Router();
 
 router.post('/design-report', async (req: Request, res: Response, next: NextFunction) => {
   try {
+    if (req.body?.llmConfig?.baseUrl) {
+      const urlCheck = await validateSafeLlmBaseUrlWithDns(String(req.body.llmConfig.baseUrl));
+      if (!urlCheck.safe) {
+        return res.status(400).json({
+          success: false,
+          error: urlCheck.error || 'Blocked untrusted LLM base URL',
+        });
+      }
+    }
+
     const user = await resolveUserFromRequest(req);
-    const forwarded = req.headers['x-forwarded-for'];
-    const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket.remoteAddress || 'guest';
+    const ip = req.ip || req.socket.remoteAddress || 'guest';
     const userId = user?.id || 'anon_' + crypto.createHash('md5').update(ip).digest('hex').substring(0, 16);
 
     const usageCheck = await checkAndIncrementAiUsage(userId);

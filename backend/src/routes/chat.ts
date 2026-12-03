@@ -9,6 +9,7 @@ import {
 import { generateAIChatReply, streamAIChatReply } from '../services/aiChatService.js';
 import { resolveUserFromRequest } from '../middleware/auth.js';
 import { checkAndIncrementAiUsage } from '../services/subscriptionService.js';
+import { validateSafeLlmBaseUrlWithDns } from '../utils/ssrfGuard.js';
 
 const router = Router();
 
@@ -355,8 +356,7 @@ function getChatClientIdentifier(req: Request): string {
   if (process.env.NODE_ENV === 'test') {
     return 'anon_test_' + (req.headers['x-test-session-id'] || crypto.randomUUID());
   }
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket.remoteAddress || 'guest';
+  const ip = req.ip || req.socket.remoteAddress || 'guest';
   return 'anon_' + crypto.createHash('md5').update(ip).digest('hex').substring(0, 16);
 }
 
@@ -376,6 +376,16 @@ router.post('/message', async (req: Request, res: Response) => {
 
   if (!message || typeof message !== 'string' || message.trim().length === 0) {
     return res.status(400).json({ error: 'Message is required' });
+  }
+
+  if (llmConfig?.baseUrl) {
+    const urlCheck = await validateSafeLlmBaseUrlWithDns(String(llmConfig.baseUrl));
+    if (!urlCheck.safe) {
+      return res.status(400).json({
+        error: 'Invalid LLM Base URL',
+        message: urlCheck.error || 'Blocked untrusted LLM base URL',
+      });
+    }
   }
 
   const user = await resolveUserFromRequest(req);
