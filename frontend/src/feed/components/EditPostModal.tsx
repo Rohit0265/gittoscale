@@ -85,7 +85,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !content.trim()}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white shadow-sm transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 disabled:opacity-50 text-white dark:text-neutral-950 shadow-sm transition-colors cursor-pointer"
             >
               {isSubmitting ? (
                 <>

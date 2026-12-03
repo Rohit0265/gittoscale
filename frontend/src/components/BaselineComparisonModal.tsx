@@ -87,7 +87,7 @@ export const BaselineComparisonModal: React.FC<BaselineComparisonModalProps> = (
             </div>
             <button
               onClick={onSaveAsBaseline}
-              className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-none transition-colors cursor-pointer w-full sm:w-auto"
+              className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-medium shadow-none transition-colors cursor-pointer w-full sm:w-auto"
             >
               <BookmarkPlus className="w-3.5 h-3.5" />
               Save Current as Baseline

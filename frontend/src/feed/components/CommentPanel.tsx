@@ -374,7 +374,7 @@ export const CommentPanel: React.FC<CommentPanelProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !commentText.trim()}
-              className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white shadow-sm transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 disabled:opacity-50 text-white dark:text-neutral-950 shadow-sm transition-colors cursor-pointer shrink-0"
               title={replyingTo ? 'Post reply' : 'Post comment'}
             >
               {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
@@ -387,7 +387,7 @@ export const CommentPanel: React.FC<CommentPanelProps> = ({
               <button
                 type="button"
                 onClick={onOpenSignIn}
-                className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 transition-colors cursor-pointer"
+                className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 transition-colors cursor-pointer"
               >
                 <LogIn className="w-3 h-3" />
                 <span>Sign In</span>

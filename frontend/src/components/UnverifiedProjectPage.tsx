@@ -138,7 +138,7 @@ export const UnverifiedProjectPage: React.FC<UnverifiedProjectPageProps> = ({
 
             <button
               onClick={onGoHome}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 shadow-md shadow-indigo-500/20 transition-all cursor-pointer hover:scale-[1.02]"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white dark:text-neutral-950 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 active:bg-slate-950 dark:active:bg-neutral-100 shadow-md shadow-black/20 transition-all cursor-pointer hover:scale-[1.02]"
             >
               <Home className="w-4 h-4" />
               Return to Homepage

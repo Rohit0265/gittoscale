@@ -498,10 +498,10 @@ export const RecommendationResults: React.FC<RecommendationResultsProps> = ({
             <button
               type="submit"
               disabled={!refinementInput.trim() || isRefining}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white dark:text-neutral-950 transition-all cursor-pointer ${
                 !refinementInput.trim() || isRefining
                   ? 'bg-slate-300 dark:bg-neutral-800 cursor-not-allowed text-slate-500'
-                  : 'bg-indigo-600 hover:bg-indigo-500'
+                  : 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200'
               }`}
             >
               {isRefining ? (

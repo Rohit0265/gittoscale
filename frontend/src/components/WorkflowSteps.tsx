@@ -518,7 +518,7 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
                       isActive
                         ? isDarkMode
                           ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]'
-                          : 'bg-indigo-600 shadow-[0_0_6px_rgba(99,102,241,0.6)]'
+                          : 'bg-slate-900 shadow-[0_0_6px_rgba(15,23,42,0.35)]'
                         : isDarkMode
                         ? 'bg-neutral-600'
                         : 'bg-slate-400'

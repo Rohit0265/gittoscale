@@ -551,7 +551,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         </p>
         <button
           onClick={() => onNavigate('signin')}
-          className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition-colors cursor-pointer"
+          className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-sm font-semibold text-white dark:text-neutral-950 transition-colors cursor-pointer"
         >
           Sign In
         </button>
@@ -582,7 +582,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           </button>
           <button
             onClick={() => onNavigate('landing')}
-            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-sm font-semibold text-white dark:text-neutral-950 transition-colors cursor-pointer"
           >
             Return to Home
           </button>
@@ -632,7 +632,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+            <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-white flex items-center justify-center text-white dark:text-neutral-950 shadow-sm">
               <Shield className="w-4 h-4" />
             </div>
             <div>
@@ -664,7 +664,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           </button>
           <button
             onClick={() => onNavigate('feed')}
-            className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-xs font-semibold text-white dark:text-neutral-950 transition-colors cursor-pointer"
           >
             View Feed
           </button>
@@ -762,7 +762,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   onClick={() => setStatusFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     statusFilter === tab.id
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-neutral-950 shadow-sm'
                       : 'bg-slate-100 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -783,7 +783,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   onClick={() => setPostFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     postFilter === tab.id
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-neutral-950 shadow-sm'
                       : 'bg-slate-100 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -805,7 +805,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   onClick={() => setPaymentFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     paymentFilter === tab.id
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-neutral-950 shadow-sm'
                       : 'bg-slate-100 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -827,7 +827,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   onClick={() => setHelpFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     helpFilter === tab.id
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-neutral-950 shadow-sm'
                       : 'bg-slate-100 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -890,7 +890,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
                         isActive
-                          ? 'bg-indigo-600 text-white border-indigo-500'
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-neutral-950 border-slate-900 dark:border-white'
                           : 'bg-slate-100 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
                       }`}
                     >
@@ -1522,7 +1522,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
                   <button
                     onClick={() => handleToggleRole(selectedUser)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/20 text-xs font-semibold transition-colors cursor-pointer ml-auto"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/20 text-xs font-semibold transition-colors cursor-pointer ml-auto"
                   >
                     <Shield className="w-3.5 h-3.5" />
                     <span>{selectedUser.is_admin ? 'Revoke Superuser' : 'Make Superuser'}</span>

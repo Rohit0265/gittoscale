@@ -134,7 +134,7 @@ export const CreatePost: React.FC<CreatePostProps> = ({
           {onOpenSignIn && (
             <button
               onClick={onOpenSignIn}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors shrink-0 cursor-pointer text-center"
+              className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 shadow-sm transition-colors shrink-0 cursor-pointer text-center"
             >
               Sign In to Post
             </button>
@@ -458,7 +458,7 @@ export const CreatePost: React.FC<CreatePostProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || (!content.trim() && selectedMedia.length === 0)}
-              className="flex items-center gap-1.5 h-8 sm:h-9 px-4 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:hover:bg-indigo-600 text-white shadow-sm transition-all cursor-pointer"
+              className="flex items-center gap-1.5 h-8 sm:h-9 px-4 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 disabled:opacity-50 disabled:hover:bg-slate-900 dark:disabled:hover:bg-white text-white dark:text-neutral-950 shadow-sm transition-all cursor-pointer"
             >
               {isSubmitting ? (
                 <>

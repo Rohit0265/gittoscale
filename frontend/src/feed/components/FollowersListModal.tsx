@@ -257,7 +257,7 @@ export const FollowersListModal: React.FC<FollowersListModalProps> = ({
                           className={`shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                             isFollowingTarget
                               ? 'border border-slate-200 dark:border-neutral-700 bg-transparent text-slate-700 dark:text-neutral-300 hover:border-red-500/40 hover:text-red-500 hover:bg-red-50/50 dark:hover:bg-red-950/20'
-                              : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm'
+                              : 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 shadow-sm'
                           }`}
                         >
                           {isActionLoading ? (

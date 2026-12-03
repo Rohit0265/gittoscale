@@ -95,11 +95,11 @@ export const PlanLimitModal: React.FC<PlanLimitModalProps> = ({
 
         {/* Header Icon */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-3 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-400">
+          <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
             <Sparkles className="w-6 h-6 animate-pulse" />
           </div>
           <div>
-            <span className="text-xs font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20">
+            <span className="text-xs font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
               Free Plan Limit
             </span>
             <h3 id="plan-limit-title" className="text-xl font-bold tracking-tight mt-1">
@@ -145,7 +145,7 @@ export const PlanLimitModal: React.FC<PlanLimitModalProps> = ({
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <button
             onClick={handleGoToPayment}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-600/20 transition-all cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white dark:text-neutral-950 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 shadow-lg shadow-black/20 dark:shadow-black/40 transition-all cursor-pointer"
           >
             <span>Upgrade Plan</span>
             <ArrowRight className="w-4 h-4" />

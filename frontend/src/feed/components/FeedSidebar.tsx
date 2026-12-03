@@ -148,7 +148,7 @@ export const FeedSidebar: React.FC<FeedSidebarProps> = ({
             {onOpenSignUp && (
               <button
                 onClick={onOpenSignUp}
-                className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Create Account</span>

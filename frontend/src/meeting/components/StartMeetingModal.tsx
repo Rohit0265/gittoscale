@@ -161,7 +161,7 @@ export const StartMeetingModal: React.FC<StartMeetingModalProps> = ({
                       window.history.pushState({}, '', '/payment');
                       window.dispatchEvent(new PopStateEvent('popstate'));
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 transition-colors cursor-pointer"
                   >
                     <span>Upgrade Plan</span>
                     <ArrowRight className="w-3.5 h-3.5" />

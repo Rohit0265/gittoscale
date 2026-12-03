@@ -707,7 +707,7 @@ const ContextualQuerySidebarComponent: React.FC<ContextualQuerySidebarProps> = (
           aria-valuemin={Math.min(280, Math.floor((typeof window !== 'undefined' ? window.innerWidth : 1200) * 0.4))}
           aria-valuemax={Math.floor((typeof window !== 'undefined' ? window.innerWidth : 1200) * 0.4)}
           className={`absolute right-0 top-0 bottom-0 w-3 -mr-1.5 z-40 cursor-col-resize flex items-center justify-center group touch-none select-none transition-colors ${
-            isDragging ? 'bg-indigo-500/10 dark:bg-indigo-500/20' : 'hover:bg-indigo-500/10 dark:hover:bg-indigo-500/15'
+            isDragging ? 'bg-slate-500/10 dark:bg-white/10' : 'hover:bg-slate-500/10 dark:hover:bg-white/15'
           }`}
           title={`Drag to resize sidebar (max 2/5 of screen: ${Math.floor((typeof window !== 'undefined' ? window.innerWidth : 1200) * 0.4)}px) · Double-click to reset`}
         >
@@ -715,8 +715,8 @@ const ContextualQuerySidebarComponent: React.FC<ContextualQuerySidebarProps> = (
           <div
             className={`w-1 rounded-full transition-all ${
               isDragging
-                ? 'h-16 bg-indigo-500 dark:bg-indigo-400 shadow-sm'
-                : 'h-8 bg-slate-300 dark:bg-neutral-700 group-hover:h-12 group-hover:bg-indigo-500 dark:group-hover:bg-indigo-400'
+                ? 'h-16 bg-slate-900 dark:bg-white shadow-sm'
+                : 'h-8 bg-slate-300 dark:bg-neutral-700 group-hover:h-12 group-hover:bg-slate-900 dark:group-hover:bg-white'
             }`}
           />
         </div>

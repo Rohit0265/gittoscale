@@ -242,7 +242,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
               {onOpenAuth && (
                 <button
                   onClick={onOpenAuth}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 shadow-sm transition-colors cursor-pointer"
                 >
                   <span>Sign In to Continue</span>
                 </button>
@@ -333,7 +333,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({
               {filter === 'following' && (
                 <button
                   onClick={() => setFilter('all')}
-                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 shadow-sm transition-colors cursor-pointer"
                 >
                   <span>Explore Suggested Posts</span>
                 </button>

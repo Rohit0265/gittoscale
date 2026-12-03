@@ -310,7 +310,7 @@ export function Demo({ onLaunch }: { onLaunch: () => void }) {
             <span
               className={`h-2 rounded-full transition-all duration-300 block ${
                 activeSlide === idx
-                  ? 'w-7 bg-indigo-600 dark:bg-indigo-400 shadow-sm'
+                  ? 'w-7 bg-slate-900 dark:bg-white shadow-sm'
                   : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-neutral-700 dark:hover:bg-neutral-600 group-hover:scale-110'
               }`}
             />

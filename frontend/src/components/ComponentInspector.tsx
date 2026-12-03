@@ -324,7 +324,7 @@ export const ComponentInspector: React.FC<ComponentInspectorProps> = ({
                   onClick={() => handlePolicyChange(pol)}
                   className={`py-1.5 rounded-lg text-center font-medium capitalize text-xs transition-colors cursor-pointer ${
                     node.config.overflowPolicy === pol
-                      ? 'bg-indigo-600 text-white shadow-none'
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-neutral-950 shadow-none'
                       : 'border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >

@@ -107,7 +107,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-blue-600/20 cursor-pointer disabled:opacity-50"
+            className="w-full mt-2 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-neutral-200 active:scale-[0.99] text-white dark:text-neutral-950 font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-blue-600/20 cursor-pointer disabled:opacity-50"
           >
             {loading ? (
               <>
