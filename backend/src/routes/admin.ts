@@ -22,7 +22,7 @@ const router = Router();
 /**
  * Superuser Authorization Guard Middleware
  */
-async function requireSuperUser(
+export async function requireSuperUser(
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction

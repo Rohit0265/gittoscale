@@ -273,6 +273,7 @@ router.post('/test-llm', requireAuth, async (req: Request, res: Response) => {
             method: 'POST',
             headers,
             redirect: 'error',
+            body: JSON.stringify({
               model: req.body.model || 'default',
               messages: [{ role: 'user', content: 'test' }],
               max_tokens: 1,
