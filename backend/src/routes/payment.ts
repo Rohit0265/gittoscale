@@ -20,8 +20,7 @@ import {
 const router = Router();
 
 function getClientIdentifier(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket.remoteAddress || 'guest';
+  const ip = req.ip || req.socket.remoteAddress || 'guest';
   return 'anon_' + crypto.createHash('md5').update(ip).digest('hex').substring(0, 16);
 }
 
@@ -139,12 +138,19 @@ router.post('/create-checkout', async (req: Request, res: Response) => {
 router.post('/confirm-checkout', async (req: Request, res: Response) => {
   try {
     const user = await resolveUserFromRequest(req);
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        error: 'AUTHENTICATION_REQUIRED',
+        message: 'Please sign in to confirm your checkout session.',
+      });
+    }
     const { sessionId } = req.body;
     if (!sessionId) {
       return res.status(400).json({ success: false, error: 'Session ID is required' });
     }
 
-    const result = await verifyAndActivateCheckoutSession(sessionId, user?.id);
+    const result = await verifyAndActivateCheckoutSession(sessionId, user.id);
     return res.json(result);
   } catch (err: any) {
     console.error('[Payment Confirm Checkout Error]', err);
