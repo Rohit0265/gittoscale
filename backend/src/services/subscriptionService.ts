@@ -568,6 +568,9 @@ export async function activateSubscription(params: {
   await ensureSubscriptionSchema();
 
   const now = new Date().toISOString();
+  const resolvedExpiresAt = expiresAt
+    ? new Date(expiresAt).toISOString()
+    : new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
   const resolvedInvoiceKey =
     invoiceKey || polarSubscriptionId || `${userId}:${now.slice(0, 7)}`;
 
@@ -580,7 +583,7 @@ export async function activateSubscription(params: {
           subscription_start_date, subscription_expiration_date, updated_at
         ) VALUES (
           ${userId}, ${plan}, 'active', ${polarCustomerId || null}, ${polarSubscriptionId || null},
-          timezone('utc'::text, now()), ${expiresAt ? new Date(expiresAt).toISOString() : null}, timezone('utc'::text, now())
+          timezone('utc'::text, now()), ${resolvedExpiresAt}, timezone('utc'::text, now())
         )
         ON CONFLICT (user_id) DO UPDATE SET
           plan = ${plan},
@@ -588,7 +591,7 @@ export async function activateSubscription(params: {
           polar_customer_id = COALESCE(EXCLUDED.polar_customer_id, public.user_subscriptions.polar_customer_id),
           polar_subscription_id = COALESCE(EXCLUDED.polar_subscription_id, public.user_subscriptions.polar_subscription_id),
           subscription_start_date = COALESCE(public.user_subscriptions.subscription_start_date, timezone('utc'::text, now())),
-          subscription_expiration_date = EXCLUDED.subscription_expiration_date,
+          subscription_expiration_date = COALESCE(EXCLUDED.subscription_expiration_date, public.user_subscriptions.subscription_expiration_date),
           updated_at = timezone('utc'::text, now())
         RETURNING *;
       `;
@@ -601,7 +604,7 @@ export async function activateSubscription(params: {
           currency,
           status: 'paid',
           subscriptionId: polarSubscriptionId,
-          expiresAt,
+          expiresAt: resolvedExpiresAt,
         }).catch((e) => {
           console.warn('[Subscription] Failed to record transaction log:', e.message);
           return null;
@@ -615,7 +618,7 @@ export async function activateSubscription(params: {
           customerName,
           amount,
           currency,
-          expiresAt,
+          expiresAt: resolvedExpiresAt,
         });
 
         return rows[0] as UserSubscription;
@@ -633,7 +636,7 @@ export async function activateSubscription(params: {
     polar_customer_id: polarCustomerId || null,
     polar_subscription_id: polarSubscriptionId || null,
     subscription_start_date: now,
-    subscription_expiration_date: expiresAt || null,
+    subscription_expiration_date: resolvedExpiresAt,
     updated_at: now,
   };
   inMemSubscriptions.set(userId, sub);
@@ -645,7 +648,7 @@ export async function activateSubscription(params: {
     currency,
     status: 'paid',
     subscriptionId: polarSubscriptionId,
-    expiresAt,
+    expiresAt: resolvedExpiresAt,
   }).catch((e) => {
     console.warn('[Subscription] Failed to record in-memory transaction log:', e.message);
     return null;
@@ -659,7 +662,7 @@ export async function activateSubscription(params: {
     customerName,
     amount,
     currency,
-    expiresAt,
+    expiresAt: resolvedExpiresAt,
   });
 
   return sub;

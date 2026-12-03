@@ -164,10 +164,34 @@ export async function verifyAndActivateCheckoutSession(
       throw new Error('Unable to identify user for this checkout session.');
     }
 
-    const expiresAt =
+    // Note: checkout.expires_at is when the checkout link expires (~24h), NOT the subscription period end.
+    let expiresAt: string =
       checkout.current_period_end ||
-      checkout.expires_at ||
-      new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
+      checkout.subscription?.current_period_end ||
+      '';
+
+    if (!expiresAt && checkout.subscription_id) {
+      try {
+        const subRes = await fetch(`${baseUrl}/subscriptions/${encodeURIComponent(checkout.subscription_id)}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+        if (subRes.ok) {
+          const subData = (await subRes.json()) as any;
+          if (subData?.current_period_end) {
+            expiresAt = subData.current_period_end;
+          }
+        }
+      } catch {
+        // Fallback to 30-day cycle below
+      }
+    }
+
+    if (!expiresAt) {
+      expiresAt = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
+    }
 
     const rawAmount = typeof checkout.total_amount === 'number' ? checkout.total_amount : checkout.amount;
     const resolvedAmount = typeof rawAmount === 'number' && rawAmount > 0 ? rawAmount / 100 : 299;
@@ -339,11 +363,12 @@ export async function handlePolarWebhookEvent(
     });
   }
 
+  // Note: Do NOT read data.expires_at here — on checkout.updated events, data.expires_at is the 24h checkout link expiry.
   const expiresAt =
     data.current_period_end ||
     data.ends_at ||
-    data.expires_at ||
-    (data.current_period_end_timestamp ? new Date(data.current_period_end_timestamp * 1000).toISOString() : null);
+    (data.current_period_end_timestamp ? new Date(data.current_period_end_timestamp * 1000).toISOString() : null) ||
+    new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
 
   const customerEmail = data.customer_email || data.customer?.email || data.metadata?.userEmail || data.metadata?.email || null;
   const customerName = data.customer_name || data.customer?.name || data.metadata?.fullName || null;
