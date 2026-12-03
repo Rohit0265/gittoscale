@@ -333,6 +333,12 @@ async function fetchWithTimeout(url: string, options: any = {}, timeoutMs = 1200
 
 async function callMercuryRecommender(input: RecommenderInput, config: LLMConfig): Promise<any> {
   const prompt = buildRecommenderPrompt(input);
+  if (config.baseUrl) {
+    const ssrfCheck = validateSafeLlmBaseUrl(config.baseUrl);
+    if (!ssrfCheck.safe) {
+      throw new Error(ssrfCheck.error || 'Blocked untrusted LLM base URL.');
+    }
+  }
   const baseUrl = config.baseUrl || process.env.MERCURY_BASE_URL || 'https://api.inceptionlabs.ai/v1';
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const endpoint = cleanBase.endsWith('/chat/completions')
@@ -345,6 +351,7 @@ async function callMercuryRecommender(input: RecommenderInput, config: LLMConfig
     endpoint,
     {
       method: 'POST',
+      redirect: 'error',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${config.apiKey}`,
