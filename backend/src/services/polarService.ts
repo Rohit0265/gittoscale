@@ -121,6 +121,9 @@ export async function verifyAndActivateCheckoutSession(
   const baseUrl = getPolarBaseUrl();
 
   if (!token || token === 'mock') {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Payment provider is not configured in production.');
+    }
     if (fallbackUserId) {
       await activateSubscription({
         userId: fallbackUserId,
@@ -152,7 +155,11 @@ export async function verifyAndActivateCheckoutSession(
   console.log(`[Polar Checkout Verification] Session ${sessionId} status: ${status}`);
 
   if (status === 'succeeded' || status === 'confirmed') {
-    const userId = checkout.metadata?.userId || checkout.metadata?.user_id || fallbackUserId;
+    const metadataUserId = checkout.metadata?.userId || checkout.metadata?.user_id;
+    if (metadataUserId && fallbackUserId && metadataUserId !== fallbackUserId) {
+      throw new Error('Checkout session does not belong to the authenticated user.');
+    }
+    const userId = metadataUserId || fallbackUserId;
     if (!userId) {
       throw new Error('Unable to identify user for this checkout session.');
     }

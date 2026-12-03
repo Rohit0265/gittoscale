@@ -36,11 +36,23 @@ describe('Auth API Endpoints (Mock / No DB)', () => {
     expect(res.body.user.email).toBe('alex@example.com');
   });
 
-  it('GET /api/auth/me returns current mock session', async () => {
+  it('GET /api/auth/me rejects unauthenticated requests with 401', async () => {
     const res = await request(app).get('/api/auth/me');
+    expect(res.status).toBe(401);
+    expect(res.body.success).toBe(false);
+  });
+
+  it('GET /api/auth/me returns current authenticated session', async () => {
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'developer@example.com' });
+    const res = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.user).toBeDefined();
+    expect(res.body.user.email).toBe('developer@example.com');
   });
 });
 
