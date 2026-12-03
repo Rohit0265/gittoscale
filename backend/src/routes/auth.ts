@@ -144,19 +144,28 @@ router.post('/signup', (req: Request, res: Response) => {
  * Dispatches a Telegram notification and welcome email when a user signs up via Supabase (OAuth or Email/Password).
  * Uses database-backed flags (telegram_notified & welcome_email_sent) to prevent duplicate alerts.
  */
-router.post('/notify-signup', async (req: Request, res: Response) => {
+router.post('/notify-signup', requireAuth, async (req: Request, res: Response) => {
+  const authUser = (req as any).user!;
   const { name, email, userId, avatarUrl, provider, createdAt } = req.body || {};
 
-  if (!email || typeof email !== 'string' || !email.includes('@')) {
+  if (userId && String(userId).trim() !== authUser.id) {
+    return res.status(403).json({
+      success: false,
+      error: 'Forbidden: Cannot trigger signup notification for another user.',
+    });
+  }
+
+  const resolvedEmail = authUser.email || email;
+  if (!resolvedEmail || typeof resolvedEmail !== 'string' || !resolvedEmail.includes('@')) {
     return res.status(400).json({
       success: false,
       error: 'Valid email is required',
     });
   }
 
-  const cleanEmail = email.trim().toLowerCase();
-  const cleanName = (typeof name === 'string' && name.trim()) || cleanEmail.split('@')[0];
-  const effectiveUserId = (typeof userId === 'string' && userId.trim()) || `usr_${Date.now().toString(36)}`;
+  const cleanEmail = resolvedEmail.trim().toLowerCase();
+  const cleanName = (typeof name === 'string' && name.trim()) || authUser.fullName || cleanEmail.split('@')[0];
+  const effectiveUserId = authUser.id;
 
   let needsTelegramAlert = true;
   let needsWelcomeEmail = true;
@@ -372,13 +381,14 @@ router.post('/logout', (_req: Request, res: Response) => {
 
 /**
  * GET /api/auth/me
- * Returns mock authenticated user state
+ * Returns current authenticated user state
  */
-router.get('/me', (_req: Request, res: Response) => {
+router.get('/me', requireAuth, (req: Request, res: Response) => {
+  const authUser = (req as any).user;
   return res.json({
     success: true,
     authenticated: true,
-    user: mockUsers[0],
+    user: authUser,
   });
 });
 

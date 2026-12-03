@@ -104,17 +104,35 @@ router.get('/user/history', requireAuth, async (req: AuthenticatedRequest, res: 
 });
 
 /**
- * GET /api/meetings/:id
- * Retrieves meeting details.
+ * Helper to verify that the authenticated user is the host or a participant of the meeting.
  */
-router.get('/:id', async (req, res: Response) => {
+async function verifyMeetingAccess(meetingId: string, userId: string): Promise<{ allowed: boolean; meeting: any; participants: any[] }> {
+  const meeting = await getMeetingById(meetingId);
+  if (!meeting) {
+    return { allowed: false, meeting: null, participants: [] };
+  }
+  const participants = await getParticipants(meeting.id);
+  const isMember =
+    meeting.host_id === userId || participants.some((p: any) => p.user_id === userId);
+  return { allowed: isMember, meeting, participants };
+}
+
+/**
+ * GET /api/meetings/:id
+ * Retrieves meeting details (host or participant only).
+ */
+router.get('/:id', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const meeting = await getMeetingById(req.params.id);
+    const user = req.user!;
+    const { allowed, meeting, participants } = await verifyMeetingAccess(req.params.id, user.id);
     if (!meeting) {
       res.status(404).json({ success: false, error: 'Meeting not found' });
       return;
     }
-    const participants = await getParticipants(meeting.id);
+    if (!allowed) {
+      res.status(403).json({ success: false, error: 'Forbidden: You are not a participant of this meeting' });
+      return;
+    }
 
     res.json({
       success: true,
@@ -157,11 +175,20 @@ router.post('/:id/join', requireAuth, async (req: AuthenticatedRequest, res: Res
 
 /**
  * GET /api/meetings/:id/participants
- * Retrieves all participants for a meeting.
+ * Retrieves all participants for a meeting (host or participant only).
  */
-router.get('/:id/participants', async (req, res: Response) => {
+router.get('/:id/participants', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const participants = await getParticipants(req.params.id);
+    const user = req.user!;
+    const { allowed, meeting, participants } = await verifyMeetingAccess(req.params.id, user.id);
+    if (!meeting) {
+      res.status(404).json({ success: false, error: 'Meeting not found' });
+      return;
+    }
+    if (!allowed) {
+      res.status(403).json({ success: false, error: 'Forbidden: You are not a participant of this meeting' });
+      return;
+    }
     res.json({ success: true, participants });
   } catch (err: any) {
     res.status(500).json({ success: false, error: 'Failed to fetch participants' });
@@ -255,10 +282,20 @@ router.post('/:id/end', requireAuth, async (req: AuthenticatedRequest, res: Resp
 
 /**
  * GET /api/meetings/:id/messages
- * Retrieves persistent meeting chat history (authenticated meeting participants).
+ * Retrieves persistent meeting chat history (authenticated meeting participants only).
  */
 router.get('/:id/messages', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
+    const user = req.user!;
+    const { allowed, meeting } = await verifyMeetingAccess(req.params.id, user.id);
+    if (!meeting) {
+      res.status(404).json({ success: false, error: 'Meeting not found' });
+      return;
+    }
+    if (!allowed) {
+      res.status(403).json({ success: false, error: 'Forbidden: You are not a participant of this meeting' });
+      return;
+    }
     const messages = await getMeetingMessages(req.params.id);
     res.json({ success: true, messages });
   } catch (err: any) {
@@ -268,13 +305,18 @@ router.get('/:id/messages', requireAuth, async (req: AuthenticatedRequest, res: 
 
 /**
  * GET /api/meetings/:id/snapshot
- * Retrieves the latest architecture snapshot.
+ * Retrieves the latest architecture snapshot (host or participant only).
  */
-router.get('/:id/snapshot', async (req, res: Response) => {
+router.get('/:id/snapshot', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const meeting = await getMeetingById(req.params.id);
+    const user = req.user!;
+    const { allowed, meeting } = await verifyMeetingAccess(req.params.id, user.id);
     if (!meeting) {
       res.status(404).json({ success: false, error: 'Meeting not found' });
+      return;
+    }
+    if (!allowed) {
+      res.status(403).json({ success: false, error: 'Forbidden: You are not a participant of this meeting' });
       return;
     }
     res.json({

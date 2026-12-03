@@ -30,29 +30,15 @@ export async function resolveUserFromRequest(req: Request): Promise<Authenticate
   const allowMockAuth =
     process.env.NODE_ENV !== 'production' || process.env.ENABLE_MOCK_AUTH === 'true';
 
-  const customHeaderName =
-    typeof req.headers['x-user-name'] === 'string' && req.headers['x-user-name'].trim()
-      ? req.headers['x-user-name'].trim()
-      : (req.body && typeof req.body.authorName === 'string' && req.body.authorName.trim()
-          ? req.body.authorName.trim()
-          : null);
-
-  const customHeaderEmail =
-    typeof req.headers['x-user-email'] === 'string' && req.headers['x-user-email'].trim()
-      ? req.headers['x-user-email'].trim()
-      : (req.body && typeof req.body.authorEmail === 'string' && req.body.authorEmail.trim()
-          ? req.body.authorEmail.trim()
-          : null);
-
   if (token.startsWith('mock_jwt_')) {
     if (!allowMockAuth) return null;
     try {
       const payloadBase64 = token.replace('mock_jwt_', '');
       const payload = JSON.parse(Buffer.from(payloadBase64, 'base64').toString('utf-8'));
-      const resolvedName = customHeaderName || payload.name || payload.email?.split('@')[0] || 'GitToScale User';
+      const resolvedName = payload.name || payload.email?.split('@')[0] || 'GitToScale User';
       return {
         id: payload.id || 'usr_mock',
-        email: payload.email || customHeaderEmail || 'mock@gittoscale.tech',
+        email: payload.email || 'mock@gittoscale.tech',
         fullName: resolvedName,
         avatarUrl: payload.avatar_url || payload.picture || payload.avatar || undefined,
       };
@@ -77,8 +63,8 @@ export async function resolveUserFromRequest(req: Request): Promise<Authenticate
 
         return {
           id: user.id,
-          email: user.email || customHeaderEmail || '',
-          fullName: customHeaderName || meta.full_name || meta.name || user.email?.split('@')[0] || '',
+          email: user.email || '',
+          fullName: meta.full_name || meta.name || user.email?.split('@')[0] || '',
           avatarUrl: resolvedAvatar,
         };
       }
@@ -93,8 +79,8 @@ export async function resolveUserFromRequest(req: Request): Promise<Authenticate
   if (allowMockAuth && token.startsWith('mock_')) {
     return {
       id: 'usr_dev_default',
-      email: customHeaderEmail || 'developer@gittoscale.tech',
-      fullName: customHeaderName || 'Local Developer',
+      email: 'developer@gittoscale.tech',
+      fullName: 'Local Developer',
       avatarUrl: undefined,
     };
   }

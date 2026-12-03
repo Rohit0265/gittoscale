@@ -44,7 +44,9 @@ describe('Meeting API Endpoints (/api/meetings)', () => {
   });
 
   it('retrieves meeting details by id', async () => {
-    const res = await request(app).get(`/api/meetings/${createdMeetingId}`);
+    const res = await request(app)
+      .get(`/api/meetings/${createdMeetingId}`)
+      .set('Authorization', `Bearer ${hostToken}`);
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.meeting.id).toBe(createdMeetingId);
@@ -62,7 +64,9 @@ describe('Meeting API Endpoints (/api/meetings)', () => {
   });
 
   it('retrieves participants of the meeting', async () => {
-    const res = await request(app).get(`/api/meetings/${createdMeetingId}/participants`);
+    const res = await request(app)
+      .get(`/api/meetings/${createdMeetingId}/participants`)
+      .set('Authorization', `Bearer ${hostToken}`);
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.participants.some((p: any) => p.user_id === 'usr_host_1')).toBe(true);

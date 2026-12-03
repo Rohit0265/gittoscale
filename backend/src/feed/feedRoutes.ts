@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
+import { requireAuth, resolveUserFromRequest, AuthenticatedRequest } from '../middleware/auth.js';
 import { supabaseServer, isServerSupabaseConfigured } from '../services/supabase.js';
 import { uploadToR2 } from '../services/r2Service.js';
 import { compressImage, processAndValidateVideo } from '../services/mediaCompressionService.js';
@@ -39,53 +39,13 @@ const router = Router();
  */
 async function optionalAuth(req: AuthenticatedRequest, _res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return next();
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    req.token = authHeader.substring(7).trim();
   }
-
-  const token = authHeader.substring(7).trim();
-  req.token = token;
-
-  // Handle mock tokens if offline
-  if (token.startsWith('mock_jwt_')) {
-    try {
-      const payloadBase64 = token.replace('mock_jwt_', '');
-      const payload = JSON.parse(Buffer.from(payloadBase64, 'base64').toString('utf-8'));
-      req.user = {
-        id: payload.id || 'usr_mock',
-        email: payload.email || 'mock@gittoscale.tech',
-        fullName: payload.name || payload.email?.split('@')[0] || 'Mock User',
-        avatarUrl: payload.avatar_url || payload.picture || payload.avatar || undefined,
-      };
-      return next();
-    } catch {
-      return next();
-    }
-  }
-
-  if (!isServerSupabaseConfigured) {
-    return next();
-  }
-
   try {
-    const { data: { user } } = await supabaseServer.auth.getUser(token);
+    const user = await resolveUserFromRequest(req);
     if (user) {
-      const meta = user.user_metadata || {};
-      const identities = (user.identities && user.identities[0]?.identity_data) || {};
-      const resolvedAvatar =
-        meta.avatar_url ||
-        meta.picture ||
-        meta.avatar ||
-        identities.avatar_url ||
-        identities.picture ||
-        '';
-
-      req.user = {
-        id: user.id,
-        email: user.email || '',
-        fullName: meta.full_name || meta.name || user.email?.split('@')[0] || '',
-        avatarUrl: resolvedAvatar,
-      };
+      req.user = user;
     }
   } catch {
     // Ignore invalid tokens for optional auth
@@ -217,8 +177,8 @@ router.post('/posts', requireAuth, async (req: AuthenticatedRequest, res: Respon
       sanitizedMediaType = mediaType;
     }
 
-    const resolvedAuthorName = req.user?.fullName || req.body?.authorName;
-    const resolvedAuthorEmail = req.user?.email || req.body?.authorEmail;
+    const resolvedAuthorName = req.user?.fullName;
+    const resolvedAuthorEmail = req.user?.email;
 
     const post = await createFeedPost({
       userId,

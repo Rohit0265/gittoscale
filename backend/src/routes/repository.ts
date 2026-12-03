@@ -8,7 +8,7 @@ import { analyzeArchitectureWithLLM } from '../services/architectureAnalyzer.js'
 import { convertAnalysisToArchitecture } from '../services/diagramGenerator.js';
 import { validateGraphAcyclic } from '../simulation/validation.js';
 import { validateSafeLlmBaseUrl } from '../utils/ssrfGuard.js';
-import { resolveUserFromRequest } from '../middleware/auth.js';
+import { requireAuth, resolveUserFromRequest } from '../middleware/auth.js';
 import { checkAndIncrementAiUsage } from '../services/subscriptionService.js';
 
 const router = Router();
@@ -17,8 +17,7 @@ function getClientIdentifier(req: Request): string {
   if (process.env.NODE_ENV === 'test') {
     return 'anon_test_' + (req.headers['x-test-session-id'] || crypto.randomUUID());
   }
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket.remoteAddress || 'guest';
+  const ip = req.ip || req.socket.remoteAddress || 'guest';
   return 'anon_' + crypto.createHash('md5').update(ip).digest('hex').substring(0, 16);
 }
 
@@ -87,19 +86,22 @@ router.post('/analyze', async (req: Request, res: Response) => {
 
     let targetPath = process.cwd();
     if (localPath) {
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(403).json({
+          error: 'Forbidden',
+          message: 'Local filesystem scanning is disabled in production. Please provide a GitHub repoUrl.',
+        });
+      }
+
       const resolvedPath = path.resolve(localPath);
       const cwd = path.resolve(process.cwd());
       const tempDir = path.resolve(os.tmpdir());
 
-      const isInsideCwd = resolvedPath.startsWith(cwd);
-      const isInsideTemp = resolvedPath.startsWith(tempDir);
+      const isInsideDir = (target: string, base: string) =>
+        target === base || target.startsWith(base.endsWith(path.sep) ? base : base + path.sep);
 
-      if (process.env.NODE_ENV === 'production' && !isInsideCwd) {
-        return res.status(403).json({
-          error: 'Forbidden',
-          message: 'Access to the specified local path is not permitted in production.',
-        });
-      }
+      const isInsideCwd = isInsideDir(resolvedPath, cwd);
+      const isInsideTemp = isInsideDir(resolvedPath, tempDir);
 
       if (!isInsideCwd && !isInsideTemp) {
         return res.status(403).json({
@@ -124,7 +126,10 @@ router.post('/analyze', async (req: Request, res: Response) => {
     scanSpan?.end({ fileCount: inventory.analyzedFiles?.length });
 
     const revision = inventory.commitSha || 'local-rev';
-    const cacheKey = `${localPath || repoUrl}@${revision}-${ANALYZER_VERSION}-${llmConfig?.provider || 'default'}-${viewMode}-${githubToken ? 'auth' : 'pub'}`;
+    const tokenScope = githubToken
+      ? `auth_${crypto.createHash('sha256').update(githubToken).digest('hex').slice(0, 16)}`
+      : 'pub';
+    const cacheKey = `${localPath || repoUrl}@${revision}-${ANALYZER_VERSION}-${llmConfig?.provider || 'default'}-${viewMode}-${tokenScope}`;
     if (analysisCache.has(cacheKey)) {
       const cached = analysisCache.get(cacheKey);
       if (cached && cached.detailedGraph && cached.detailedGraph.nodes.length > 10) {
@@ -213,16 +218,19 @@ router.get('/llm-status', (_req: Request, res: Response) => {
 });
 
 // Endpoint to test LLM Connection
-router.post('/test-llm', async (req: Request, res: Response) => {
+router.post('/test-llm', requireAuth, async (req: Request, res: Response) => {
   const provider = req.body.provider || 'openai';
+  // Never forward server-side environment API keys to a user-supplied custom baseUrl
   const apiKey =
-    req.body.apiKey ||
-    process.env.LLM_API_KEY ||
-    (provider === 'openai'
-      ? process.env.OPENAI_API_KEY
-      : provider === 'gemini'
-      ? process.env.GEMINI_API_KEY
-      : process.env.ANTHROPIC_API_KEY);
+    provider === 'other'
+      ? req.body.apiKey
+      : req.body.apiKey ||
+        process.env.LLM_API_KEY ||
+        (provider === 'openai'
+          ? process.env.OPENAI_API_KEY
+          : provider === 'gemini'
+          ? process.env.GEMINI_API_KEY
+          : process.env.ANTHROPIC_API_KEY);
 
   if (!apiKey && provider !== 'other') {
     return res.status(400).json({ success: false, message: 'API key is required.' });
