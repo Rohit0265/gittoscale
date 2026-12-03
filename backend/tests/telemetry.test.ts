@@ -5,6 +5,9 @@ import { clearTelemetryStats } from '../src/middleware/telemetry.js';
 
 describe('Backend Request Telemetry & Slow Request Tracing', () => {
   const app = createApp();
+  const adminToken = `mock_jwt_${Buffer.from(
+    JSON.stringify({ id: 'usr_admin_test', email: 'rohitmathur00981@gmail.com', name: 'Admin' })
+  ).toString('base64')}`;
 
   beforeEach(() => {
     clearTelemetryStats();
@@ -30,11 +33,18 @@ describe('Backend Request Telemetry & Slow Request Tracing', () => {
     expect(res.headers['x-trace-id']).toBe(customTrace);
   });
 
+  it('rejects unauthenticated access to /api/telemetry/stats with 401', async () => {
+    const res = await request(app).get('/api/telemetry/stats');
+    expect(res.status).toBe(401);
+  });
+
   it('tracks request metrics in /api/telemetry/stats', async () => {
     await request(app).get('/api/health');
     await request(app).get('/api/scenarios');
 
-    const res = await request(app).get('/api/telemetry/stats');
+    const res = await request(app)
+      .get('/api/telemetry/stats')
+      .set('Authorization', `Bearer ${adminToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -47,13 +57,16 @@ describe('Backend Request Telemetry & Slow Request Tracing', () => {
     // POST /api/telemetry/test-slow simulates a slow request with child spans
     const res = await request(app)
       .post('/api/telemetry/test-slow')
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ delayMs: 1100 }); // Exceeds default 1000ms threshold
 
     expect(res.status).toBe(200);
     expect(res.body.traceId).toBeDefined();
 
     // Verify slow trace record
-    const tracesRes = await request(app).get('/api/telemetry/slow-traces');
+    const tracesRes = await request(app)
+      .get('/api/telemetry/slow-traces')
+      .set('Authorization', `Bearer ${adminToken}`);
     expect(tracesRes.status).toBe(200);
     expect(tracesRes.body.success).toBe(true);
     expect(tracesRes.body.totalSlow).toBeGreaterThanOrEqual(1);
@@ -73,14 +86,23 @@ describe('Backend Request Telemetry & Slow Request Tracing', () => {
   });
 
   it('clears telemetry history when DELETE /api/telemetry/slow-traces is called', async () => {
-    await request(app).post('/api/telemetry/test-slow').send({ delayMs: 1100 });
-    const beforeRes = await request(app).get('/api/telemetry/slow-traces');
+    await request(app)
+      .post('/api/telemetry/test-slow')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ delayMs: 1100 });
+    const beforeRes = await request(app)
+      .get('/api/telemetry/slow-traces')
+      .set('Authorization', `Bearer ${adminToken}`);
     expect(beforeRes.body.totalSlow).toBeGreaterThan(0);
 
-    const deleteRes = await request(app).delete('/api/telemetry/slow-traces');
+    const deleteRes = await request(app)
+      .delete('/api/telemetry/slow-traces')
+      .set('Authorization', `Bearer ${adminToken}`);
     expect(deleteRes.status).toBe(200);
 
-    const afterRes = await request(app).get('/api/telemetry/slow-traces');
+    const afterRes = await request(app)
+      .get('/api/telemetry/slow-traces')
+      .set('Authorization', `Bearer ${adminToken}`);
     expect(afterRes.body.totalSlow).toBe(0);
     expect(afterRes.body.traces).toHaveLength(0);
   });
