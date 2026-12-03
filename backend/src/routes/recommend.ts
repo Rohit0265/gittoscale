@@ -5,6 +5,7 @@ import { recommendArchitecture } from '../services/architectureRecommender.js';
 import { generateSystemDesignReport } from '../services/aiSystemDesignArchitect.js';
 import { resolveUserFromRequest } from '../middleware/auth.js';
 import { checkAndIncrementAiUsage } from '../services/subscriptionService.js';
+import { validateSafeLlmBaseUrlWithDns } from '../utils/ssrfGuard.js';
 
 const router = Router();
 
@@ -12,14 +13,23 @@ function getClientIdentifier(req: Request): string {
   if (process.env.NODE_ENV === 'test') {
     return 'anon_test_' + (req.headers['x-test-session-id'] || crypto.randomUUID());
   }
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket.remoteAddress || 'guest';
+  const ip = req.ip || req.socket.remoteAddress || 'guest';
   return 'anon_' + crypto.createHash('md5').update(ip).digest('hex').substring(0, 16);
 }
 
 // Endpoint for AI System Design Architect 7-Phase Report
 router.post('/design-report', async (req: Request, res: Response) => {
   try {
+    if (req.body?.llmConfig?.baseUrl) {
+      const urlCheck = await validateSafeLlmBaseUrlWithDns(String(req.body.llmConfig.baseUrl));
+      if (!urlCheck.safe) {
+        return res.status(400).json({
+          error: 'Invalid LLM Base URL',
+          message: urlCheck.error || 'Blocked untrusted LLM base URL',
+        });
+      }
+    }
+
     const user = await resolveUserFromRequest(req);
     const userId = user?.id || getClientIdentifier(req);
 
@@ -76,6 +86,15 @@ router.post('/', async (req: Request, res: Response) => {
     }
 
     const input = parseResult.data;
+    if (input.llmConfig?.baseUrl) {
+      const urlCheck = await validateSafeLlmBaseUrlWithDns(input.llmConfig.baseUrl);
+      if (!urlCheck.safe) {
+        return res.status(400).json({
+          error: 'Invalid LLM Base URL',
+          message: urlCheck.error || 'Blocked untrusted LLM base URL',
+        });
+      }
+    }
     const cacheKey = JSON.stringify({
       desc: input.projectDescription.trim(),
       scale: input.expectedScale || '',

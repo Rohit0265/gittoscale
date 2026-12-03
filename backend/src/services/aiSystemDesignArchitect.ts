@@ -1,5 +1,6 @@
 import { ArchitectureNode, ArchitectureEdge } from '../simulation/types.js';
 import { LLMConfig } from './architectureRecommender.js';
+import { validateSafeLlmBaseUrl } from '../utils/ssrfGuard.js';
 
 export interface SystemDesignArchitectInput {
   mode?: 'mode_a' | 'mode_b' | 'mode_c';
@@ -676,6 +677,12 @@ export async function generateSystemDesignReport(
   // Call LLM with cascade fallback: Mercury -> Google Gemini -> Groq
   try {
     if (provider === 'mercury' || provider === 'mercury-3') {
+      if (input.llmConfig?.baseUrl) {
+        const ssrfCheck = validateSafeLlmBaseUrl(input.llmConfig.baseUrl);
+        if (!ssrfCheck.safe) {
+          throw new Error(ssrfCheck.error || 'Blocked untrusted LLM base URL.');
+        }
+      }
       const baseUrl = input.llmConfig?.baseUrl || process.env.MERCURY_BASE_URL || 'https://api.inceptionlabs.ai/v1';
       const cleanBase = baseUrl.replace(/\/+$/, '');
       const endpoint = cleanBase.endsWith('/chat/completions') ? cleanBase : `${cleanBase}/chat/completions`;
@@ -684,6 +691,7 @@ export async function generateSystemDesignReport(
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
+          redirect: 'error',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${apiKey}`,
