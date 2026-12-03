@@ -1,5 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { getTelemetryStats, clearTelemetryStats, getSlowThresholdMs } from '../middleware/telemetry.js';
+import { requireAuth } from '../middleware/auth.js';
+import { requireSuperUser } from './admin.js';
 
 const router = Router();
 
@@ -7,7 +9,7 @@ const router = Router();
  * GET /api/telemetry/stats
  * Returns overall latency percentiles (p50, p95, p99), error rates, and slowest endpoints
  */
-router.get('/stats', (_req: Request, res: Response) => {
+router.get('/stats', requireAuth, requireSuperUser, (_req: Request, res: Response) => {
   const stats = getTelemetryStats();
   res.json({
     success: true,
@@ -20,7 +22,7 @@ router.get('/stats', (_req: Request, res: Response) => {
  * GET /api/telemetry/slow-traces
  * Returns historical list of detected slow requests with their child execution spans
  */
-router.get('/slow-traces', (req: Request, res: Response) => {
+router.get('/slow-traces', requireAuth, requireSuperUser, (req: Request, res: Response) => {
   const stats = getTelemetryStats();
   const limit = Math.min(Number(req.query.limit) || 20, 50);
 
@@ -36,7 +38,7 @@ router.get('/slow-traces', (req: Request, res: Response) => {
  * DELETE /api/telemetry/slow-traces
  * Clears telemetry slow trace records
  */
-router.delete('/slow-traces', (_req: Request, res: Response) => {
+router.delete('/slow-traces', requireAuth, requireSuperUser, (_req: Request, res: Response) => {
   clearTelemetryStats();
   res.json({ success: true, message: 'Telemetry stats and slow traces cleared' });
 });
@@ -45,7 +47,7 @@ router.delete('/slow-traces', (_req: Request, res: Response) => {
  * POST /api/telemetry/test-slow
  * Test endpoint to simulate a slow request and demonstrate telemetry tracing with child spans
  */
-router.post('/test-slow', async (req: Request, res: Response) => {
+router.post('/test-slow', requireAuth, requireSuperUser, async (req: Request, res: Response) => {
   if (process.env.NODE_ENV === 'production') {
     return res.status(403).json({
       error: 'Forbidden',
