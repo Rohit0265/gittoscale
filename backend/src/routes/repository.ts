@@ -7,7 +7,7 @@ import { buildStaticRepositoryInventory } from '../services/staticScanner.js';
 import { analyzeArchitectureWithLLM } from '../services/architectureAnalyzer.js';
 import { convertAnalysisToArchitecture } from '../services/diagramGenerator.js';
 import { validateGraphAcyclic } from '../simulation/validation.js';
-import { validateSafeLlmBaseUrl } from '../utils/ssrfGuard.js';
+import { validateSafeLlmBaseUrlWithDns } from '../utils/ssrfGuard.js';
 import { requireAuth, resolveUserFromRequest } from '../middleware/auth.js';
 import { checkAndIncrementAiUsage } from '../services/subscriptionService.js';
 
@@ -75,7 +75,7 @@ router.post('/analyze', async (req: Request, res: Response) => {
     }
 
     if (llmConfig?.baseUrl) {
-      const urlCheck = validateSafeLlmBaseUrl(llmConfig.baseUrl);
+      const urlCheck = await validateSafeLlmBaseUrlWithDns(llmConfig.baseUrl);
       if (!urlCheck.safe) {
         return res.status(400).json({
           error: 'Invalid LLM Base URL',
@@ -243,7 +243,7 @@ router.post('/test-llm', requireAuth, async (req: Request, res: Response) => {
       if (!baseUrl) {
         return res.status(400).json({ success: false, message: 'Base URL is required for custom LLM endpoint.' });
       }
-      const ssrfCheck = validateSafeLlmBaseUrl(String(baseUrl));
+      const ssrfCheck = await validateSafeLlmBaseUrlWithDns(String(baseUrl));
       if (!ssrfCheck.safe) {
         return res.status(400).json({ success: false, message: ssrfCheck.error || 'Unsafe base URL.' });
       }
@@ -260,6 +260,7 @@ router.post('/test-llm', requireAuth, async (req: Request, res: Response) => {
       const resp = await fetch(testUrl, {
         method: 'GET',
         headers,
+        redirect: 'error',
       });
 
       if (resp.ok) {
@@ -271,7 +272,7 @@ router.post('/test-llm', requireAuth, async (req: Request, res: Response) => {
           const chatResp = await fetch(chatUrl, {
             method: 'POST',
             headers,
-            body: JSON.stringify({
+            redirect: 'error',
               model: req.body.model || 'default',
               messages: [{ role: 'user', content: 'test' }],
               max_tokens: 1,
