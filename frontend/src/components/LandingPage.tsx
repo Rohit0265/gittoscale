@@ -415,7 +415,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
   return (
     <div
       ref={containerRef}
-      className="h-screen w-full overflow-y-scroll overflow-x-hidden bg-slate-50 dark:bg-[#020202] text-slate-800 dark:text-slate-100 transition-colors"
+      className="h-dvh w-full overflow-y-scroll overflow-x-hidden bg-slate-50 dark:bg-[#020202] text-slate-800 dark:text-slate-100 transition-colors"
     >
       <a
         href="#main-content"

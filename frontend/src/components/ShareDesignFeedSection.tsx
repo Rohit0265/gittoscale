@@ -211,7 +211,7 @@ export const ShareDesignFeedSection: FC<ShareDesignFeedSectionProps> = ({ onNavi
     >
       <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:px-10">
         {/* ── Copy column ──────────────────────────────────────── */}
-        <div className="max-w-xl">
+        <div className="mx-auto max-w-xl lg:mx-0 w-full">
 
 
           <h2 className="mt-5 text-center text-3xl font-black leading-[0.97] tracking-[-0.03em] text-slate-900 dark:text-white sm:text-4xl md:text-[44px] lg:text-left">
@@ -263,11 +263,11 @@ export const ShareDesignFeedSection: FC<ShareDesignFeedSectionProps> = ({ onNavi
             })}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3">
             <button
               type="button"
               onClick={openFeed}
-              className="group flex cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+              className="group flex w-full sm:w-auto justify-center cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
             >
               <span>Open the community feed</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

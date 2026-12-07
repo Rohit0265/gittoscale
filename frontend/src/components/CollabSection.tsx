@@ -102,7 +102,7 @@ export const CollabSection: React.FC<CollabSectionProps> = ({
           </div>
 
           {/* Capabilities & CTA column (Right on desktop) */}
-          <div className="max-w-xl lg:ml-auto w-full">
+          <div className="mx-auto max-w-xl lg:ml-auto lg:mr-0 w-full">
             <div className="flex flex-col gap-3">
               {CAPABILITIES.map((cap) => {
                 const Icon = cap.icon;
@@ -127,11 +127,11 @@ export const CollabSection: React.FC<CollabSectionProps> = ({
               })}
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3">
               <button
                 type="button"
                 onClick={openCollab}
-                className="group flex cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+                className="group flex w-full sm:w-auto justify-center cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
               >
                 <Users className="h-4 w-4" />
                 <span>Start a collab room</span>
