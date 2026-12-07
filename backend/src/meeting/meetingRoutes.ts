@@ -14,6 +14,8 @@ import {
   getMeetingMessages,
   getUserMeetings,
   deleteMeetingForUser,
+  saveArchitectureState,
+  saveMeetingMessage,
 } from './meetingService.js';
 
 const router = Router();
@@ -326,6 +328,75 @@ router.get('/:id/snapshot', requireAuth, async (req: AuthenticatedRequest, res: 
     });
   } catch (err: any) {
     res.status(500).json({ success: false, error: 'Failed to retrieve snapshot' });
+  }
+});
+
+/**
+ * POST /api/meetings/:id/snapshot
+ * Persists an architecture snapshot over REST (used by Supabase Realtime / serverless deployments).
+ */
+router.post('/:id/snapshot', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const user = req.user!;
+    const { allowed, meeting, participants } = await verifyMeetingAccess(req.params.id, user.id);
+    if (!meeting) {
+      res.status(404).json({ success: false, error: 'Meeting not found' });
+      return;
+    }
+    if (!allowed) {
+      res.status(403).json({ success: false, error: 'Forbidden: You are not a participant of this meeting' });
+      return;
+    }
+    const participant = participants.find((p) => p.user_id === user.id);
+    const role = meeting.host_id === user.id ? 'host' : participant?.role || 'viewer';
+    if (role !== 'host' && (meeting.is_locked || role !== 'editor')) {
+      res.status(403).json({ success: false, error: 'Forbidden: Editing is locked or viewer-only' });
+      return;
+    }
+    const nodes = Array.isArray(req.body?.nodes) ? req.body.nodes : [];
+    const edges = Array.isArray(req.body?.edges) ? req.body.edges : [];
+    await saveArchitectureState(req.params.id, { nodes, edges });
+    res.json({ success: true });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: 'Failed to save snapshot' });
+  }
+});
+
+/**
+ * POST /api/meetings/:id/messages
+ * Persists a meeting chat message over REST (used by Supabase Realtime / serverless deployments).
+ */
+router.post('/:id/messages', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const user = req.user!;
+    const { allowed, meeting } = await verifyMeetingAccess(req.params.id, user.id);
+    if (!meeting) {
+      res.status(404).json({ success: false, error: 'Meeting not found' });
+      return;
+    }
+    if (!allowed) {
+      res.status(403).json({ success: false, error: 'Forbidden: You are not a participant of this meeting' });
+      return;
+    }
+    const text = String(req.body?.text || '').trim();
+    if (!text) {
+      res.status(400).json({ success: false, error: 'Message text is required' });
+      return;
+    }
+    const type = req.body?.type === 'system' || req.body?.type === 'ai' ? req.body.type : 'chat';
+    const message = await saveMeetingMessage(
+      req.params.id,
+      {
+        id: user.id,
+        fullName: user.fullName || user.email?.split('@')[0] || 'Participant',
+        avatarUrl: user.avatarUrl,
+      },
+      text,
+      type
+    );
+    res.status(201).json({ success: true, message });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: 'Failed to save meeting message' });
   }
 });
 

@@ -1,5 +1,8 @@
 import { io, Socket } from 'socket.io-client';
 import * as Y from 'yjs';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { supabase, isSupabaseConfigured } from '../../services/supabase';
+import { meetingApi } from './meetingApi';
 import {
   Meeting,
   MeetingParticipant,
@@ -9,6 +12,15 @@ import {
   RemoteCursor,
   YjsSyncStatus,
 } from '../types';
+
+const PRESENCE_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
+function pickPresenceColor(userId: string): string {
+  let hash = 0;
+  for (let i = 0; i < userId.length; i++) {
+    hash = (hash * 31 + userId.charCodeAt(i)) >>> 0;
+  }
+  return PRESENCE_COLORS[hash % PRESENCE_COLORS.length];
+}
 
 export interface YjsMeetingCallbacks {
   onArchitectureChange?: (nodes: any[], edges: any[]) => void;
@@ -60,6 +72,15 @@ function normalizeChatMessage(raw: any): MeetingChatMessage {
 
 export class YjsMeetingManager {
   private socket: Socket | null = null;
+  private realtimeChannel: RealtimeChannel | null = null;
+  private authToken: string | null = null;
+  private myColor = '#10b981';
+  private snapshotSaveTimer: any = null;
+  private lastPresenceState: { cursor: { x: number; y: number } | null; isEditing: boolean; selectedNodeId?: string | null } = {
+    cursor: null,
+    isEditing: false,
+    selectedNodeId: null,
+  };
   private doc: Y.Doc;
   private nodesMap: Y.Map<any>;
   private edgesMap: Y.Map<any>;
@@ -98,18 +119,50 @@ export class YjsMeetingManager {
     this.nodesMap.observe(() => triggerChange());
     this.edgesMap.observe(() => triggerChange());
 
-    // When the doc is updated locally, send update to the socket server
+    // When the doc is updated locally, broadcast update via Socket.IO or Supabase Realtime
     this.doc.on('update', (update: Uint8Array, origin: any) => {
       if (origin === 'remote') return; // Do not loop remote updates back!
-      if (!this.socket || !this.socket.connected) return;
 
       const base64Update = this.uint8ArrayToBase64(update);
-      this.socket.emit('yjs-update', { update: base64Update });
-      this.callbacks.onSyncStatusChange?.('syncing');
-      setTimeout(() => {
-        if (!this.isDestroyed) this.callbacks.onSyncStatusChange?.('synced');
-      }, 300);
+
+      if (this.socket && this.socket.connected) {
+        this.socket.emit('yjs-update', { update: base64Update });
+        this.callbacks.onSyncStatusChange?.('syncing');
+        setTimeout(() => {
+          if (!this.isDestroyed) this.callbacks.onSyncStatusChange?.('synced');
+        }, 300);
+        return;
+      }
+
+      if (this.realtimeChannel && this.meetingId && this.user) {
+        this.callbacks.onSyncStatusChange?.('syncing');
+        void this.realtimeChannel.send({
+          type: 'broadcast',
+          event: 'yjs-update',
+          payload: { update: base64Update, senderId: this.user.id },
+        });
+        this.scheduleSnapshotPersist();
+        setTimeout(() => {
+          if (!this.isDestroyed) this.callbacks.onSyncStatusChange?.('synced');
+        }, 250);
+      }
     });
+  }
+
+  private scheduleSnapshotPersist() {
+    if (!this.meetingId || !this.authToken || !this.canEdit()) return;
+    if (this.snapshotSaveTimer) clearTimeout(this.snapshotSaveTimer);
+    const meetingId = this.meetingId;
+    const token = this.authToken;
+    this.snapshotSaveTimer = setTimeout(() => {
+      this.snapshotSaveTimer = null;
+      if (this.isDestroyed) return;
+      const nodes = Array.from(this.nodesMap.values());
+      const edges = Array.from(this.edgesMap.values());
+      meetingApi.saveSnapshot(meetingId, { nodes, edges }, token).catch((err) => {
+        console.warn('[YjsMeetingManager] Failed to persist snapshot:', err?.message || err);
+      });
+    }, 800);
   }
 
   public connect(
@@ -119,12 +172,26 @@ export class YjsMeetingManager {
   ) {
     this.meetingId = meetingId;
     this.user = user;
+    this.authToken = opts?.token || null;
+    this.myColor = pickPresenceColor(user.id);
     this.isDestroyed = false;
 
     this.callbacks.onSyncStatusChange?.('connecting');
 
+    const explicitBackendUrl = (import.meta.env.VITE_BACKEND_URL || '').trim();
+    const isLocalhost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+    // On Vercel / serverless deployments without a dedicated persistent backend URL,
+    // use Supabase Realtime (Broadcast + Presence) so wss:// never sleeps or fails.
+    if (isSupabaseConfigured && !explicitBackendUrl && !isLocalhost) {
+      void this.connectSupabaseRealtime(meetingId, user, opts?.token || '');
+      return;
+    }
+
     const backendUrl = (
-      import.meta.env.VITE_BACKEND_URL ||
+      explicitBackendUrl ||
       import.meta.env.VITE_API_URL ||
       window.location.origin
     ).replace(/\/+$/, '');
@@ -346,6 +413,170 @@ export class YjsMeetingManager {
     });
   }
 
+  private async connectSupabaseRealtime(
+    meetingId: string,
+    user: { id: string; fullName: string; avatarUrl?: string },
+    token: string
+  ) {
+    try {
+      const [{ meeting, role }, participants, snapshot, messages] = await Promise.all([
+        meetingApi.joinMeeting(meetingId, token),
+        meetingApi.getParticipants(meetingId, token).catch(() => [] as MeetingParticipant[]),
+        meetingApi.getSnapshot(meetingId, token).catch(() => ({ nodes: [], edges: [] })),
+        meetingApi.getMessages(meetingId, token).catch(() => [] as MeetingChatMessage[]),
+      ]);
+
+      if (this.isDestroyed) return;
+
+      this.currentRole = role;
+      this.isLocked = Boolean(meeting.is_locked);
+
+      // Hydrate Y.Doc from persisted snapshot with 'remote' origin so it doesn't rebroadcast
+      const archNodes = snapshot?.nodes || meeting.architecture_state?.nodes || [];
+      const archEdges = snapshot?.edges || meeting.architecture_state?.edges || [];
+      this.doc.transact(() => {
+        for (const n of archNodes) {
+          if (n?.id) this.nodesMap.set(n.id, n);
+        }
+        for (const e of archEdges) {
+          if (e?.id) this.edgesMap.set(e.id, e);
+        }
+      }, 'remote');
+
+      this.callbacks.onMeetingStateLoaded?.(meeting, role, this.isLocked);
+      this.callbacks.onParticipantsChange?.(participants);
+      if (Array.isArray(messages)) {
+        this.callbacks.onChatHistoryInitial?.(messages.map(normalizeChatMessage));
+      }
+
+      const channel = supabase.channel(`meeting:${meetingId}`, {
+        config: {
+          broadcast: { self: false },
+          presence: { key: user.id },
+        },
+      });
+      this.realtimeChannel = channel;
+
+      channel.on('broadcast', { event: 'yjs-update' }, ({ payload }) => {
+        if (!payload?.update || payload?.senderId === this.user?.id) return;
+        try {
+          const updateBytes = this.base64ToUint8Array(payload.update);
+          Y.applyUpdate(this.doc, updateBytes, 'remote');
+          this.callbacks.onSyncStatusChange?.('synced');
+        } catch (err) {
+          console.error('[YjsMeetingManager] Failed to apply Supabase Yjs update:', err);
+        }
+      });
+
+      channel.on('broadcast', { event: 'chat-message' }, ({ payload }) => {
+        if (payload) {
+          this.callbacks.onChatMessage?.(normalizeChatMessage(payload));
+        }
+      });
+
+      channel.on('broadcast', { event: 'participant-joined' }, async () => {
+        const refreshed = await meetingApi.getParticipants(meetingId, token).catch(() => null);
+        if (refreshed && !this.isDestroyed) {
+          this.callbacks.onParticipantsChange?.(refreshed);
+        }
+      });
+
+      channel.on('broadcast', { event: 'role-updated' }, async ({ payload }) => {
+        if (payload?.userId === this.user?.id && payload?.role) {
+          this.currentRole = payload.role;
+          this.callbacks.onRoleChanged?.(payload.role);
+        }
+        if (payload?.role === 'viewer' && payload?.userId) {
+          this.activeCursors.delete(payload.userId);
+          this.callbacks.onRemoteCursorsChange?.(Array.from(this.activeCursors.values()));
+        }
+        const refreshed = await meetingApi.getParticipants(meetingId, token).catch(() => null);
+        if (refreshed && !this.isDestroyed) {
+          this.callbacks.onParticipantsChange?.(refreshed);
+        }
+      });
+
+      channel.on('broadcast', { event: 'lock-updated' }, ({ payload }) => {
+        if (typeof payload?.isLocked === 'boolean') {
+          this.isLocked = payload.isLocked;
+          this.callbacks.onLockChanged?.(payload.isLocked);
+        }
+      });
+
+      channel.on('broadcast', { event: 'kicked' }, ({ payload }) => {
+        if (payload?.targetUserId === this.user?.id) {
+          this.callbacks.onMeetingEnded?.(payload.reason || 'You were removed from this meeting by the host.');
+        } else {
+          void meetingApi.getParticipants(meetingId, token).then((list) => {
+            if (!this.isDestroyed) this.callbacks.onParticipantsChange?.(list);
+          }).catch(() => {});
+        }
+      });
+
+      channel.on('broadcast', { event: 'meeting-ended' }, ({ payload }) => {
+        this.callbacks.onMeetingEnded?.(payload?.message || 'The meeting was concluded by the host.');
+      });
+
+      channel.on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState<ParticipantPresence>();
+        const presences: ParticipantPresence[] = [];
+        const cursors: RemoteCursor[] = [];
+
+        for (const key of Object.keys(state)) {
+          const latest = state[key]?.[0];
+          if (!latest) continue;
+          presences.push(latest);
+          if (latest.userId !== this.user?.id && latest.cursor && latest.role !== 'viewer') {
+            cursors.push({
+              userId: latest.userId,
+              userName: latest.userName,
+              color: latest.color,
+              x: latest.cursor.x,
+              y: latest.cursor.y,
+              role: latest.role,
+            });
+          }
+        }
+
+        this.activeCursors = new Map(cursors.map((c) => [c.userId, c]));
+        this.callbacks.onPresencesChange?.(presences);
+        this.callbacks.onRemoteCursorsChange?.(cursors);
+      });
+
+      channel.subscribe(async (status) => {
+        if (this.isDestroyed) return;
+        if (status === 'SUBSCRIBED') {
+          this.callbacks.onSyncStatusChange?.('connected');
+          await channel.track({
+            userId: user.id,
+            userName: user.fullName,
+            userAvatar: user.avatarUrl || null,
+            role: this.currentRole,
+            color: this.myColor,
+            cursor: null,
+            isEditing: false,
+            selectedNodeId: null,
+            lastActive: Date.now(),
+          });
+          await channel.send({
+            type: 'broadcast',
+            event: 'participant-joined',
+            payload: { userId: user.id },
+          });
+          this.callbacks.onSyncStatusChange?.('synced');
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          this.callbacks.onSyncStatusChange?.('error');
+        } else if (status === 'CLOSED') {
+          this.callbacks.onSyncStatusChange?.('disconnected');
+        }
+      });
+    } catch (err: any) {
+      console.error('[YjsMeetingManager] Supabase Realtime connection error:', err);
+      this.callbacks.onSyncStatusChange?.('error');
+      this.callbacks.onError?.(err?.response?.data?.error || err?.message || 'Failed to join meeting');
+    }
+  }
+
   // --- Editing Permissions Check ---
   public canEdit(): boolean {
     if (this.currentRole === 'host') return true;
@@ -420,7 +651,6 @@ export class YjsMeetingManager {
 
   // --- Live Awareness Broadcasting ---
   public broadcastCursor(x: number, y: number) {
-    if (!this.socket || !this.socket.connected) return;
     if (this.currentRole === 'viewer') return;
     if (this.cursorThrottleTimer) return;
 
@@ -428,39 +658,154 @@ export class YjsMeetingManager {
       this.cursorThrottleTimer = null;
     }, 40);
 
-    this.socket.emit('cursor-move', { x, y });
+    if (this.socket && this.socket.connected) {
+      this.socket.emit('cursor-move', { x, y });
+      return;
+    }
+
+    if (this.realtimeChannel && this.user) {
+      this.lastPresenceState.cursor = { x, y };
+      void this.realtimeChannel.track({
+        userId: this.user.id,
+        userName: this.user.fullName,
+        userAvatar: this.user.avatarUrl || null,
+        role: this.currentRole,
+        color: this.myColor,
+        cursor: this.lastPresenceState.cursor,
+        isEditing: this.lastPresenceState.isEditing,
+        selectedNodeId: this.lastPresenceState.selectedNodeId,
+        lastActive: Date.now(),
+      });
+    }
   }
 
   public broadcastAwareness(isEditing: boolean, selectedNodeId?: string | null) {
-    if (!this.socket || !this.socket.connected) return;
-    this.socket.emit('awareness-update', { isEditing, selectedNodeId });
+    if (this.socket && this.socket.connected) {
+      this.socket.emit('awareness-update', { isEditing, selectedNodeId });
+      return;
+    }
+
+    if (this.realtimeChannel && this.user) {
+      this.lastPresenceState.isEditing = isEditing;
+      this.lastPresenceState.selectedNodeId = selectedNodeId ?? null;
+      void this.realtimeChannel.track({
+        userId: this.user.id,
+        userName: this.user.fullName,
+        userAvatar: this.user.avatarUrl || null,
+        role: this.currentRole,
+        color: this.myColor,
+        cursor: this.lastPresenceState.cursor,
+        isEditing,
+        selectedNodeId: selectedNodeId ?? null,
+        lastActive: Date.now(),
+      });
+    }
   }
 
   // --- Chat Messaging ---
   public sendChatMessage(text: string, type: 'chat' | 'system' | 'ai' = 'chat') {
-    if (!this.socket || !this.socket.connected) return;
-    this.socket.emit('chat-message', { text, type });
+    if (this.socket && this.socket.connected) {
+      this.socket.emit('chat-message', { text, type });
+      return;
+    }
+
+    if (this.realtimeChannel && this.meetingId && this.user && this.authToken) {
+      meetingApi
+        .sendMessage(this.meetingId, text, type, this.authToken)
+        .then((saved) => {
+          const normalized = normalizeChatMessage(saved);
+          this.callbacks.onChatMessage?.(normalized);
+          void this.realtimeChannel?.send({
+            type: 'broadcast',
+            event: 'chat-message',
+            payload: normalized,
+          });
+        })
+        .catch((err) => {
+          console.error('[YjsMeetingManager] Failed to send chat message:', err);
+          this.callbacks.onError?.('Failed to send message');
+        });
+    }
   }
 
   // --- Host Actions ---
   public setParticipantRole(targetUserId: string, role: MeetingRole) {
-    if (this.currentRole !== 'host' || !this.socket) return;
-    this.socket.emit('update-participant-role', { targetUserId, role });
+    if (this.currentRole !== 'host') return;
+    if (this.socket) {
+      this.socket.emit('update-participant-role', { targetUserId, role });
+      return;
+    }
+    if (this.realtimeChannel && this.meetingId && this.authToken) {
+      void meetingApi
+        .updateParticipantRole(this.meetingId, targetUserId, role, this.authToken)
+        .then(() =>
+          this.realtimeChannel?.send({
+            type: 'broadcast',
+            event: 'role-updated',
+            payload: { userId: targetUserId, role },
+          })
+        );
+    }
   }
 
   public toggleLock(isLocked: boolean) {
-    if (this.currentRole !== 'host' || !this.socket) return;
-    this.socket.emit('toggle-lock', { isLocked });
+    if (this.currentRole !== 'host') return;
+    if (this.socket) {
+      this.socket.emit('toggle-lock', { isLocked });
+      return;
+    }
+    if (this.realtimeChannel && this.meetingId && this.authToken) {
+      this.isLocked = isLocked;
+      this.callbacks.onLockChanged?.(isLocked);
+      void meetingApi
+        .toggleMeetingLock(this.meetingId, isLocked, this.authToken)
+        .then(() =>
+          this.realtimeChannel?.send({
+            type: 'broadcast',
+            event: 'lock-updated',
+            payload: { isLocked },
+          })
+        );
+    }
   }
 
   public kickParticipant(targetUserId: string) {
-    if (this.currentRole !== 'host' || !this.socket) return;
-    this.socket.emit('kick-participant', { targetUserId });
+    if (this.currentRole !== 'host') return;
+    if (this.socket) {
+      this.socket.emit('kick-participant', { targetUserId });
+      return;
+    }
+    if (this.realtimeChannel && this.meetingId && this.authToken) {
+      void meetingApi
+        .removeParticipant(this.meetingId, targetUserId, this.authToken)
+        .then(() =>
+          this.realtimeChannel?.send({
+            type: 'broadcast',
+            event: 'kicked',
+            payload: { targetUserId, reason: 'You were removed from this meeting by the host.' },
+          })
+        );
+    }
   }
 
   public endMeeting() {
-    if (this.currentRole !== 'host' || !this.socket) return;
-    this.socket.emit('end-meeting');
+    if (this.currentRole !== 'host') return;
+    if (this.socket) {
+      this.socket.emit('end-meeting');
+      return;
+    }
+    if (this.realtimeChannel && this.meetingId && this.authToken) {
+      void meetingApi
+        .endMeeting(this.meetingId, this.authToken)
+        .then(async () => {
+          await this.realtimeChannel?.send({
+            type: 'broadcast',
+            event: 'meeting-ended',
+            payload: { message: 'The meeting was concluded by the host.' },
+          });
+          this.callbacks.onMeetingEnded?.('The meeting was concluded by the host.');
+        });
+    }
   }
 
   // --- Clean Up ---
@@ -477,9 +822,20 @@ export class YjsMeetingManager {
       clearTimeout(this.cursorThrottleTimer);
       this.cursorThrottleTimer = null;
     }
+    if (this.snapshotSaveTimer) {
+      clearTimeout(this.snapshotSaveTimer);
+      this.snapshotSaveTimer = null;
+    }
     if (this.socket) {
       this.socket.disconnect();
       this.socket = null;
+    }
+    if (this.realtimeChannel) {
+      const ch = this.realtimeChannel;
+      this.realtimeChannel = null;
+      void ch.untrack().finally(() => {
+        void supabase.removeChannel(ch);
+      });
     }
     this.doc.destroy();
     this.activeCursors.clear();

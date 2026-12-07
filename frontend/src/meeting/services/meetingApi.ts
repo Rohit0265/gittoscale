@@ -40,8 +40,9 @@ export const meetingApi = {
     return res.data;
   },
 
-  async getParticipants(meetingId: string): Promise<MeetingParticipant[]> {
-    const res = await axios.get(`${API_BASE}/meetings/${meetingId}/participants`);
+  async getParticipants(meetingId: string, token?: string | null): Promise<MeetingParticipant[]> {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.get(`${API_BASE}/meetings/${meetingId}/participants`, { headers });
     return res.data.participants;
   },
 
@@ -74,14 +75,35 @@ export const meetingApi = {
     await axios.post(`${API_BASE}/meetings/${meetingId}/end`, {}, { headers });
   },
 
-  async getSnapshot(meetingId: string): Promise<{ nodes: any[]; edges: any[] }> {
-    const res = await axios.get(`${API_BASE}/meetings/${meetingId}/snapshot`);
+  async getSnapshot(meetingId: string, token?: string | null): Promise<{ nodes: any[]; edges: any[] }> {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.get(`${API_BASE}/meetings/${meetingId}/snapshot`, { headers });
     return res.data.architecture;
+  },
+
+  async saveSnapshot(
+    meetingId: string,
+    architecture: { nodes: any[]; edges: any[] },
+    token: string
+  ): Promise<void> {
+    const headers = { Authorization: `Bearer ${token}` };
+    await axios.post(`${API_BASE}/meetings/${meetingId}/snapshot`, architecture, { headers });
   },
 
   async getMessages(meetingId: string, token: string): Promise<MeetingChatMessage[]> {
     const headers = { Authorization: `Bearer ${token}` };
     const res = await axios.get(`${API_BASE}/meetings/${meetingId}/messages`, { headers });
     return res.data.messages;
+  },
+
+  async sendMessage(
+    meetingId: string,
+    text: string,
+    type: 'chat' | 'system' | 'ai',
+    token: string
+  ): Promise<MeetingChatMessage> {
+    const headers = { Authorization: `Bearer ${token}` };
+    const res = await axios.post(`${API_BASE}/meetings/${meetingId}/messages`, { text, type }, { headers });
+    return res.data.message;
   },
 };
