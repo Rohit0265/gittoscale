@@ -922,7 +922,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           {/* Right Main Content Panel */}
           <section className="flex-1 w-full min-w-0 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-xl min-h-[460px]">
             {activeSection === 'users' && (
-              <div className="w-full">
+              <div className="w-full overflow-x-auto lg:overflow-x-visible">
                 <table className="w-full text-left text-sm">
               <thead className="bg-slate-950/80 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-semibold border-b border-slate-800/80">
                 <tr>
@@ -1244,7 +1244,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </div>
                 </div>
 
-                <div className="w-full">
+                <div className="w-full overflow-x-auto lg:overflow-x-visible">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-slate-50 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-800/80">
                       <tr>

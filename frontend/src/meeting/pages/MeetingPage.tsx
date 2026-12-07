@@ -189,9 +189,22 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [activeLeftTab, setActiveLeftTab] = useState<'ai' | 'chats' | 'participants'>('ai');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
   const [isRightCollapsed, setIsRightCollapsed] = useState(true);
   const [isExitPromptOpen, setIsExitPromptOpen] = useState(false);
+
+  useEffect(() => {
+    const onResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   // Resizable sidebar widths (up to 50% max of screen width)
   const [leftWidth, setLeftWidth] = useState(320);
@@ -315,7 +328,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   // Handle unauthenticated user
   if (!user && !initialLoading) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#050505] text-slate-800 dark:text-neutral-100">
+      <div className="h-dvh w-full flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#050505] text-slate-800 dark:text-neutral-100">
         <div className="w-full max-w-md p-6 rounded-2xl bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-neutral-800 shadow-xl text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 mx-auto flex items-center justify-center text-neutral-900 dark:text-white">
             <Users className="w-6 h-6" />
@@ -340,7 +353,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   // Handle meeting ended or kicked
   if (meetingEndedReason) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#050505] text-slate-800 dark:text-neutral-100">
+      <div className="h-dvh w-full flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#050505] text-slate-800 dark:text-neutral-100">
         <div className="w-full max-w-md p-6 rounded-2xl bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-neutral-800 shadow-xl text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 mx-auto flex items-center justify-center text-neutral-900 dark:text-white">
             <Info className="w-6 h-6" />
@@ -366,7 +379,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   // Handle initial loading error
   if (loadError) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#050505] text-slate-800 dark:text-neutral-100">
+      <div className="h-dvh w-full flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#050505] text-slate-800 dark:text-neutral-100">
         <div className="w-full max-w-md p-6 rounded-2xl bg-white dark:bg-[#0c0c0c] border border-rose-200 dark:border-rose-900/60 shadow-xl text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 mx-auto flex items-center justify-center text-rose-600 dark:text-rose-400">
             <AlertTriangle className="w-6 h-6" />
@@ -389,7 +402,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   // Handle initial loading
   if (initialLoading) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-[#050505] text-slate-700 dark:text-neutral-300 gap-4">
+      <div className="h-dvh w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-[#050505] text-slate-700 dark:text-neutral-300 gap-4">
         <div className="w-16 h-8 text-slate-900 dark:text-white">
           <WanderingEyes className="w-full h-full" />
         </div>
@@ -570,7 +583,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   const selectedNode = nodes.find((n) => n.id === selectedNodeId);
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-white dark:bg-[#020202] text-slate-900 dark:text-neutral-100">
+    <div className="h-dvh w-full flex flex-col overflow-hidden bg-white dark:bg-[#020202] text-slate-900 dark:text-neutral-100">
       {/* Top Meeting Header */}
       <MeetingHeader
         meeting={meeting}
@@ -653,10 +666,29 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
           </button>
         )}
 
+        {/* Mobile backdrop when either sidebar drawer is open */}
+        {isMobile && (isSidebarOpen || !isRightCollapsed) && (
+          <div
+            onClick={() => {
+              setIsSidebarOpen(false);
+              setIsRightCollapsed(true);
+            }}
+            className="fixed inset-0 top-14 bg-black/45 backdrop-blur-[1px] z-20 md:hidden"
+          />
+        )}
+
         {/* Left Sidebar (AI Copilot / Chats / Participants) */}
         <aside
-          style={{ width: isSidebarOpen ? `${leftWidth}px` : '0px' }}
-          className={`relative h-full bg-white dark:bg-[#080808] flex flex-col z-20 shrink-0 select-none overflow-hidden ${
+          style={{
+            width: isSidebarOpen
+              ? isMobile
+                ? 'min(90vw, 340px)'
+                : `${leftWidth}px`
+              : '0px',
+          }}
+          className={`${
+            isMobile ? 'fixed left-0 top-14 bottom-0 z-30 shadow-2xl' : 'relative h-full z-20'
+          } bg-white dark:bg-[#080808] flex flex-col shrink-0 select-none overflow-hidden ${
             isResizingLeft ? '' : 'transition-all duration-300 ease-in-out'
           } ${
             isSidebarOpen
@@ -670,7 +702,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
                 e.preventDefault();
                 setIsResizingLeft(true);
               }}
-              className="absolute top-0 -right-1.5 w-3 h-full cursor-col-resize z-40 group flex items-center justify-center hover:bg-neutral-500/20 active:bg-neutral-500/40 transition-colors"
+              className="hidden md:flex absolute top-0 -right-1.5 w-3 h-full cursor-col-resize z-40 group items-center justify-center hover:bg-neutral-500/20 active:bg-neutral-500/40 transition-colors"
               title="Drag to resize sidebar (max 50% screen)"
             >
               <div className="w-0.5 h-8 rounded-full bg-neutral-300 dark:bg-neutral-700 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -876,13 +908,13 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
 
         {/* Right Docked Panel: Unified Full-Height Resizable Right Sidebar */}
         <div
-          className={`absolute right-0 top-0 bottom-0 z-20 pointer-events-none transition-transform duration-300 ease-in-out ${
+          className={`absolute right-0 top-0 bottom-0 z-30 pointer-events-none transition-transform duration-300 ease-in-out ${
             isRightCollapsed ? 'translate-x-full opacity-0' : 'translate-x-0 opacity-100'
           }`}
-          style={{ width: `${rightWidth}px` }}
+          style={{ width: isMobile ? 'min(92vw, 360px)' : `${rightWidth}px` }}
         >
           <aside
-            style={{ width: `${rightWidth}px` }}
+            style={{ width: '100%' }}
             className="w-full h-full flex flex-col shrink-0 overflow-hidden select-none pointer-events-auto bg-white dark:bg-[#0A0A0A] border-l border-slate-200 dark:border-neutral-800 shadow-xl md:shadow-none relative"
           >
             {/* Left-edge Resizer Drag Handle */}
@@ -891,7 +923,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
                 e.preventDefault();
                 setIsResizingRight(true);
               }}
-              className="absolute top-0 -left-1.5 w-3 h-full cursor-col-resize z-40 group flex items-center justify-center hover:bg-neutral-500/20 active:bg-neutral-500/40 transition-colors"
+              className="hidden md:flex absolute top-0 -left-1.5 w-3 h-full cursor-col-resize z-40 group items-center justify-center hover:bg-neutral-500/20 active:bg-neutral-500/40 transition-colors"
               title="Drag to resize inspector (max 50% screen)"
             >
               <div className="w-0.5 h-8 rounded-full bg-neutral-300 dark:bg-neutral-700 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -923,10 +955,10 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
         <FloatingFeedbackButton
           className={
             isRightCollapsed
-              ? 'bottom-5 right-5 sm:bottom-[180px] sm:right-6'
-              : 'bottom-5 right-5 sm:bottom-[180px]'
+              ? 'bottom-4 right-4 sm:bottom-[180px] sm:right-6'
+              : 'bottom-4 right-4 sm:bottom-[180px]'
           }
-          style={!isRightCollapsed ? { right: `${rightWidth + 24}px` } : undefined}
+          style={!isRightCollapsed && !isMobile ? { right: `${rightWidth + 24}px` } : undefined}
         />
       </div>
 

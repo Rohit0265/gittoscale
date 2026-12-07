@@ -25,7 +25,7 @@ export const ShimmerBlock: React.FC<{
  */
 export const AppWorkspaceSkeleton: React.FC<{ isDark?: boolean }> = ({ isDark = false }) => {
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans select-none">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans select-none">
       {/* 1. Header Skeleton */}
       <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] px-4 flex items-center justify-between z-20 shrink-0">
         <div className="flex items-center gap-3">
@@ -248,7 +248,7 @@ export const HistoryPageSkeleton: React.FC<{ isDark?: boolean }> = () => {
  */
 export const RecommenderPageSkeleton: React.FC<{ isDark?: boolean }> = () => {
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans select-none">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans select-none">
       {/* Header */}
       <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] px-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">

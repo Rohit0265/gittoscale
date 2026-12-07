@@ -307,7 +307,7 @@ export const Header: React.FC<HeaderProps> = ({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.96 }}
                   transition={{ duration: 0.15, ease: 'easeOut' }}
-                  className="absolute left-0 sm:right-0 sm:left-auto top-full mt-2 w-60 rounded-xl border border-slate-200/90 dark:border-neutral-800/90 bg-white dark:bg-[#0C0C0E] shadow-xl p-1.5 z-50 flex flex-col gap-1"
+                  className="absolute right-0 left-auto top-full mt-2 w-60 max-w-[calc(100vw-24px)] rounded-xl border border-slate-200/90 dark:border-neutral-800/90 bg-white dark:bg-[#0C0C0E] shadow-xl p-1.5 z-50 flex flex-col gap-1"
                 >
                   {onStartBlankProject && (
                     <button

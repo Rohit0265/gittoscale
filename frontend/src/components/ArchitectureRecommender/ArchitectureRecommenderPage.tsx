@@ -75,7 +75,7 @@ export const ArchitectureRecommenderPage: React.FC<ArchitectureRecommenderPagePr
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans">
       {/* Top Navbar */}
       <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] px-4 flex items-center justify-between z-20 shrink-0">
         <div className="flex items-center gap-3">

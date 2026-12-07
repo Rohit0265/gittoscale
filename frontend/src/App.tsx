@@ -2754,7 +2754,7 @@ export const App: React.FC = () => {
 
   return (
     <Suspense fallback={<SkeletonCanvas activePrompt={activePromptText} viewMode={viewMode} isDark={isDark} />}>
-      <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans">
+      <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans">
       {/* 1. Header */}
       <Header
         scenarios={scenarios}

@@ -105,7 +105,7 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
   return (
     <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#020202] px-3 sm:px-5 flex items-center justify-between z-40 shrink-0 w-full select-none transition-colors">
       {/* Left: GitToScale Logo */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <button
           onClick={onTapLogo || onGoHome}
           className="flex items-center text-left group hover:opacity-85 transition-opacity cursor-pointer"
@@ -114,15 +114,15 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
           <img
             src={isDark ? '/logo.png' : '/logo-light.png'}
             alt="GitToScale"
-            className="h-6 sm:h-7 w-auto object-contain transition-transform group-hover:scale-105"
+            className="h-5 sm:h-7 w-auto object-contain transition-transform group-hover:scale-105"
           />
         </button>
       </div>
 
       {/* Center: Meeting Code with Copy Button & Live Sync indicator (Code only visible to Host) */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 mx-1.5 sm:mx-2">
         {role === 'host' ? (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-xs text-slate-700 dark:text-neutral-200 shadow-sm">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-xs text-slate-700 dark:text-neutral-200 shadow-sm min-w-0 max-w-full">
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 syncStatus === 'synced'
@@ -135,13 +135,13 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
               }`}
               title={syncStatus === 'synced' ? 'Real-Time Synchronized' : syncStatus}
             />
-            <span className="text-slate-400 dark:text-neutral-500 text-[11px] hidden xs:inline">Meeting Code:</span>
-            <span className="font-mono font-semibold tracking-wide text-slate-900 dark:text-white select-all text-xs">
+            <span className="text-slate-400 dark:text-neutral-500 text-[11px] hidden md:inline shrink-0">Meeting Code:</span>
+            <span className="font-mono font-semibold tracking-wide text-slate-900 dark:text-white select-all text-xs max-w-[84px] sm:max-w-[180px] md:max-w-none truncate">
               {meeting?.id || '...'}
             </span>
             <button
               onClick={handleCopyId}
-              className="p-1 rounded hover:bg-slate-200 dark:hover:bg-neutral-800 text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="p-1 rounded hover:bg-slate-200 dark:hover:bg-neutral-800 text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
               title="Copy Meeting Code"
             >
               {copiedId ? (
@@ -152,7 +152,7 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
             </button>
           </div>
         ) : (
-          <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-xs text-slate-700 dark:text-neutral-200 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-xs text-slate-700 dark:text-neutral-200 shadow-sm min-w-0 max-w-full">
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 syncStatus === 'synced'
@@ -165,7 +165,7 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
               }`}
               title={syncStatus === 'synced' ? 'Real-Time Synchronized' : syncStatus}
             />
-            <span className="text-slate-600 dark:text-neutral-300 text-xs font-semibold max-w-[200px] truncate">
+            <span className="text-slate-600 dark:text-neutral-300 text-xs font-semibold max-w-[110px] sm:max-w-[200px] truncate">
               {meeting?.title || 'Architecture Session'}
             </span>
           </div>
@@ -173,7 +173,7 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
 
         {/* Canvas Lock Status if locked */}
         {isLocked && (
-          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400">
+          <div className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 shrink-0">
             <Lock className="w-3 h-3" />
             <span className="hidden sm:inline">Locked</span>
           </div>
@@ -181,7 +181,7 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
       </div>
 
       {/* Right Controls: Invite, Host Lock, Leave/End, User Profile */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {/* Copy Invite Link (Host Only) */}
         {role === 'host' && (
           <button
