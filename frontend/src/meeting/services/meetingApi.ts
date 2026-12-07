@@ -29,8 +29,9 @@ export const meetingApi = {
     return res.data.meeting;
   },
 
-  async getMeeting(meetingId: string): Promise<{ meeting: Meeting; participantCount: number }> {
-    const res = await axios.get(`${API_BASE}/meetings/${meetingId}`);
+  async getMeeting(meetingId: string, token?: string | null): Promise<{ meeting: Meeting; participantCount: number }> {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await axios.get(`${API_BASE}/meetings/${meetingId}`, { headers });
     return res.data;
   },
 

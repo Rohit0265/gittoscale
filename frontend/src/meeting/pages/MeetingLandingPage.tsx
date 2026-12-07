@@ -93,7 +93,8 @@ export const MeetingLandingPage: React.FC<MeetingLandingPageProps> = ({
     }
 
     try {
-      const data = await meetingApi.getMeeting(targetId);
+      const token = await getAuthToken();
+      const data = await meetingApi.getMeeting(targetId, token);
       if (data.meeting.status === 'ended') {
         setJoinError('This meeting has already ended.');
         return;

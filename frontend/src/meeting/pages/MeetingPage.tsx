@@ -291,7 +291,8 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
       try {
         setInitialLoading(true);
         setLoadError(null);
-        const data = await meetingApi.getMeeting(meetingId);
+        const token = await getAuthToken();
+        const data = await meetingApi.getMeeting(meetingId, token);
         if (cancelled) return;
         if (data.meeting.status === 'ended') {
           setLoadError('This meeting has already ended.');

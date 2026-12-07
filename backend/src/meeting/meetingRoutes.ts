@@ -121,7 +121,8 @@ async function verifyMeetingAccess(meetingId: string, userId: string): Promise<{
 
 /**
  * GET /api/meetings/:id
- * Retrieves meeting details (host or participant only).
+ * Retrieves meeting metadata so authenticated users can join via invite link.
+ * Full architecture_state is only included once the user is a host or participant.
  */
 router.get('/:id', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
@@ -131,14 +132,25 @@ router.get('/:id', requireAuth, async (req: AuthenticatedRequest, res: Response)
       res.status(404).json({ success: false, error: 'Meeting not found' });
       return;
     }
-    if (!allowed) {
-      res.status(403).json({ success: false, error: 'Forbidden: You are not a participant of this meeting' });
-      return;
-    }
+
+    const safeMeeting = allowed
+      ? meeting
+      : {
+          id: meeting.id,
+          project_id: meeting.project_id,
+          host_id: meeting.host_id,
+          host_name: meeting.host_name,
+          title: meeting.title,
+          status: meeting.status,
+          is_locked: meeting.is_locked,
+          created_at: meeting.created_at,
+          updated_at: meeting.updated_at,
+          ended_at: meeting.ended_at,
+        };
 
     res.json({
       success: true,
-      meeting,
+      meeting: safeMeeting,
       participantCount: participants.length,
     });
   } catch (err: any) {
