@@ -6,6 +6,15 @@ coverage
 .DS_Store
 
 .*
+!/.codex/
+/.codex/*
+!/.codex/hooks.json
+!/.impeccable/
+/.impeccable/*
+!/.impeccable/config.json
+!/frontend/.impeccable/
+/frontend/.impeccable/*
+!/frontend/.impeccable/config.json
 .vercel
 test-results/
 perf-results/
