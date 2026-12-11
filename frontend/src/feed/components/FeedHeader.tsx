@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, LogIn, UserPlus } from 'lucide-react';
+import { ExternalLink, ChevronDown, LogIn, UserPlus } from 'lucide-react';
 import { UserDropdownMenu } from '../../components/UserDropdownMenu';
 import { extractAccountAvatar } from '../utils/avatarUtils';
 import { UserAvatar } from './UserAvatar';
@@ -68,28 +68,16 @@ export const FeedHeader: React.FC<FeedHeaderProps> = ({
         </button>
       </div>
 
-      {/* Right Controls: navigation and account */}
+      {/* Right Controls: Home Link, Theme Toggle, User Profile / Auth */}
       <div className="flex items-center gap-2 sm:gap-3">
-        <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
-          <button
-            type="button"
-            onClick={onGoHome}
-            className="inline-flex min-h-9 items-center border-b-2 border-transparent px-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-950 focus-visible:outline-none focus-visible:border-slate-900 dark:text-neutral-300 dark:hover:border-neutral-400 dark:hover:text-white dark:focus-visible:border-white sm:px-3"
-            aria-label="Go to home page"
-          >
-            <span>Home</span>
-          </button>
-          <a
-            href="/collab"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-9 items-center border-b-2 border-transparent px-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-950 focus-visible:outline-none focus-visible:border-slate-900 dark:text-neutral-300 dark:hover:border-neutral-400 dark:hover:text-white dark:focus-visible:border-white sm:px-3"
-            aria-label="Open collaboration in a new tab"
-          >
-            <span className="sm:hidden">Collab</span>
-            <span className="hidden sm:inline">Collaborate</span>
-          </a>
-        </nav>
+        <button
+          onClick={onGoHome}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer group"
+          title="Return to Home"
+        >
+          <span>Home</span>
+          <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 dark:text-neutral-400 dark:group-hover:text-white transition-colors" />
+        </button>
         {/* User Auth Info & Interactive Profile Menu */}
         {user ? (
           <div className="relative" ref={menuRef}>

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
+  ExternalLink,
   User,
   History,
   LogOut,
@@ -141,14 +142,14 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
           />
         </div>
 
-        {/* Primary navigation */}
-        <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
+        {/* Right: Collab / Home & Feed Navigation */}
+        <nav className="flex items-center gap-1 sm:gap-1.5">
           {variant === 'collab' ? (
             <button
               type="button"
               onClick={handleLogoClick}
-              className="inline-flex min-h-9 items-center border-b-2 border-transparent px-2 text-xs font-medium text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-950 focus-visible:outline-none focus-visible:border-slate-900 dark:text-neutral-300 dark:hover:border-neutral-400 dark:hover:text-white dark:focus-visible:border-white sm:px-3"
-              aria-label="Go to home page"
+              className="group min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
+              title="Return to Home"
             >
               <span>Home</span>
             </button>
@@ -157,22 +158,22 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
               href="/collab"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center border-b-2 border-transparent px-2 text-xs font-medium text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-950 focus-visible:outline-none focus-visible:border-slate-900 dark:text-neutral-300 dark:hover:border-neutral-400 dark:hover:text-white dark:focus-visible:border-white sm:px-3"
-              aria-label="Open collaboration in a new tab"
+              className="group min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
+              title="Open GitToScale Collab in new tab"
             >
-              <span className="sm:hidden">Collab</span>
-              <span className="hidden sm:inline">Collaborate</span>
+              <span>Collab</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
             </a>
           )}
           <a
             href="/feed"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-9 items-center border-b-2 border-transparent px-2 text-xs font-medium text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-950 focus-visible:outline-none focus-visible:border-slate-900 dark:text-neutral-300 dark:hover:border-neutral-400 dark:hover:text-white dark:focus-visible:border-white sm:px-3"
-            aria-label="Open community feed in a new tab"
+            className="group min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Open Community Feed in new tab"
           >
-            <span className="sm:hidden">Feed</span>
-            <span className="hidden sm:inline">Community</span>
+            <span>Feed</span>
+            <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
           </a>
         </nav>
       </div>
