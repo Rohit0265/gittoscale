@@ -221,7 +221,13 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
   const [progress, setProgress] = useState(0);
   const [nodes, setNodes, onNodesChange] = useNodesState<ArchitectureNodeType>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<TrafficEdgeType>([]);
-  const { fitView, zoomIn, zoomOut } = useReactFlow<ArchitectureNodeType, TrafficEdgeType>();
+  const { fitView, setViewport, zoomIn, zoomOut } = useReactFlow<ArchitectureNodeType, TrafficEdgeType>();
+
+  const focusMobileLayout = useCallback(() => {
+    const zoom = 0.9;
+    const x = (canvasWidth - 176 * zoom) / 2 - 65 * zoom;
+    setViewport({ x, y: 24, zoom }, { duration: reducedMotion ? 0 : 350 });
+  }, [canvasWidth, reducedMotion, setViewport]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -289,10 +295,11 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
   useEffect(() => {
     if (!canvasWidth) return;
     const frame = requestAnimationFrame(() => {
-      fitView({ padding: mobile ? 0.15 : 0.2, maxZoom: mobile ? 0.9 : 1.05, duration: reducedMotion ? 0 : 350 });
+      if (mobile) focusMobileLayout();
+      else fitView({ padding: 0.2, maxZoom: 1.05, duration: reducedMotion ? 0 : 350 });
     });
     return () => cancelAnimationFrame(frame);
-  }, [canvasWidth, mobile, fitView, reducedMotion]);
+  }, [canvasWidth, mobile, fitView, focusMobileLayout, reducedMotion]);
 
   useEffect(() => {
     if (stageIndex !== 3 || mobile) return;
@@ -310,8 +317,11 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
     const mode = mobile ? 'mobile' : 'desktop';
     savedPositions.current[mode] = {};
     setNodes((current) => current.map((node) => ({ ...node, position: defaultPosition(node.id, mobile, stageIndex) })));
-    requestAnimationFrame(() => fitView({ padding: 0.2, duration: reducedMotion ? 0 : 350 }));
-  }, [mobile, stageIndex, setNodes, fitView, reducedMotion]);
+    requestAnimationFrame(() => {
+      if (mobile) focusMobileLayout();
+      else fitView({ padding: 0.2, duration: reducedMotion ? 0 : 350 });
+    });
+  }, [mobile, stageIndex, setNodes, fitView, focusMobileLayout, reducedMotion]);
 
   const controls = useMemo(() => [
     { label: 'Zoom out', icon: Minus, action: () => zoomOut({ duration: 180 }) },
