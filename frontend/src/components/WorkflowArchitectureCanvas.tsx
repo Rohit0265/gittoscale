@@ -270,7 +270,8 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
 
     const trafficStep = stageIndex === 1 ? Math.floor(progress * 3) : 0;
     setEdges(step.connections.map((connection) => {
-      const critical = stageIndex === 2 && (connection.to === 'payments' || connection.to === 'db');
+      const critical = (stageIndex === 2 || (stageIndex === 1 && progress >= 0.72)) &&
+        (connection.to === 'orders' || connection.to === 'payments' || connection.to === 'db');
       const status: TrafficData['status'] = critical ? 'critical' : stageIndex === 1 && progress < 0.35 ? 'healthy' : connection.flowStatus;
       const density = stageIndex === 1 ? 1 + trafficStep : status === 'critical' ? 3 : status === 'stressed' ? 2 : 1;
       return {
@@ -293,6 +294,14 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
     return () => cancelAnimationFrame(frame);
   }, [canvasWidth, mobile, fitView, reducedMotion]);
 
+  useEffect(() => {
+    if (stageIndex !== 3 || mobile) return;
+    const frame = requestAnimationFrame(() => {
+      fitView({ padding: 0.16, maxZoom: 1, duration: reducedMotion ? 0 : 350 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [stageIndex, mobile, fitView, reducedMotion]);
+
   const onNodeDragStop = useCallback<OnNodeDrag<ArchitectureNodeType>>((_, node) => {
     savedPositions.current[mobile ? 'mobile' : 'desktop'][node.id] = node.position;
   }, [mobile]);
@@ -313,6 +322,11 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
 
   const simulatedRps = Math.round(15400 + (45200 - 15400) * progress).toLocaleString();
   const statusText = stageIndex === 1 ? `Simulated traffic ramp · ${simulatedRps} req/s` : step.simStatus;
+  const visibleMetrics = stageIndex === 1 ? [
+    { label: 'Incoming Load', value: `${simulatedRps} RPS` },
+    { label: 'p95 Latency', value: `${Math.round(62 + 318 * progress)}ms` },
+    { label: 'Error Rate', value: `${(0.1 + 4.7 * progress).toFixed(1)}%` },
+  ] : step.metrics;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-neutral-800 dark:bg-[#0c0c10]">
@@ -358,7 +372,7 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
         </ReactFlow>
       </div>
       <div className="grid grid-cols-3 gap-0 border-t border-slate-200 dark:border-neutral-800">
-        {step.metrics.map((metric) => (
+        {visibleMetrics.map((metric) => (
           <div key={metric.label} className="min-w-0 border-r border-slate-200 px-3 py-3 last:border-r-0 dark:border-neutral-800 sm:px-5">
             <p className="truncate font-mono text-[9px] uppercase tracking-wide text-slate-500 dark:text-neutral-500">{metric.label}</p>
             <p className="mt-1 truncate font-mono text-[11px] font-semibold text-slate-800 dark:text-neutral-100 sm:text-xs" title={metric.value}>{metric.value}</p>
