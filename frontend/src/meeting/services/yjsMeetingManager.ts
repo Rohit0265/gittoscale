@@ -199,11 +199,6 @@ export class YjsMeetingManager {
     const targetUrl = backendUrl.replace(/\/api$/, '');
 
     this.socket = io(targetUrl, {
-      // Install every meeting listener before opening the transport. With the
-      // default autoConnect behavior a fast connection can fire `connect`
-      // before the join handler is registered, leaving this client connected
-      // to Socket.IO but never joined to the meeting room.
-      autoConnect: false,
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 10,
       reconnectionDelay: 1000,
@@ -214,9 +209,7 @@ export class YjsMeetingManager {
     });
 
     this.socket.on('connect', () => {
-      // A live transport is not enough: wait for init-meeting-state before
-      // reporting the room as synchronized.
-      this.callbacks.onSyncStatusChange?.('connecting');
+      this.callbacks.onSyncStatusChange?.('connected');
       // Join meeting
       this.socket?.emit('join-meeting', {
         meetingId,
@@ -418,9 +411,6 @@ export class YjsMeetingManager {
     this.socket.on('meeting-error', (payload: { message: string }) => {
       this.callbacks.onError?.(payload.message);
     });
-
-    // Start only after connect, init, and error listeners are all registered.
-    this.socket.connect();
   }
 
   private async connectSupabaseRealtime(
