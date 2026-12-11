@@ -568,7 +568,7 @@ const ArchitectureCanvasComponent: React.FC<ArchitectureCanvasProps> = ({
 
   return (
     <div
-      className="w-full h-full relative bg-slate-50 dark:bg-[#0A0A0A] transition-colors overflow-hidden"
+      className="w-full h-full relative bg-slate-50 dark:bg-[#0b0b0b] transition-colors overflow-hidden"
       style={{ width: '100%', height: '100%', minWidth: '100%', minHeight: '100%' }}
     >
       <ReactFlow

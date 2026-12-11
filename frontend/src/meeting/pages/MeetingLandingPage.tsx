@@ -108,7 +108,7 @@ export const MeetingLandingPage: React.FC<MeetingLandingPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#040404] text-slate-900 dark:text-neutral-100 flex flex-col justify-between selection:bg-neutral-800 selection:text-white">
+    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#0b0b0b] text-slate-900 dark:text-neutral-100 flex flex-col justify-between selection:bg-neutral-800 selection:text-white">
       {/* Floating Pill Landing Header (Collab Variant: Home instead of Collab) */}
       <LandingHeader
         isDark={isDark}

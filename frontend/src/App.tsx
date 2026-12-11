@@ -217,7 +217,7 @@ export type AppView =
   | 'admin';
 
 const SeamlessPageFallback: React.FC<{ isDark?: boolean }> = ({ isDark = true }) => (
-  <div className={`min-h-screen w-full ${isDark ? 'bg-[#020202]' : 'bg-slate-50'} flex flex-col items-center justify-center transition-opacity duration-150 gap-4`}>
+  <div className={`min-h-screen w-full ${isDark ? 'bg-[#0b0b0b]' : 'bg-slate-50'} flex flex-col items-center justify-center transition-opacity duration-150 gap-4`}>
     <div className={`w-16 h-8 ${isDark ? 'text-white' : 'text-slate-900'}`}>
       <WanderingEyes className="w-full h-full" />
     </div>
@@ -2632,7 +2632,7 @@ export const App: React.FC = () => {
 
   if (currentView === 'landing') {
     return (
-      <div className="min-h-screen w-full flex flex-col bg-slate-50 dark:bg-[#020202]">
+      <div className="min-h-screen w-full flex flex-col bg-slate-50 dark:bg-[#0b0b0b]">
         <LandingPage
           isDark={isDark}
           isAppDomain={isAppDomain()}
@@ -2754,7 +2754,7 @@ export const App: React.FC = () => {
 
   return (
     <Suspense fallback={<SkeletonCanvas activePrompt={activePromptText} viewMode={viewMode} isDark={isDark} />}>
-      <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans">
+      <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#0b0b0b] font-sans">
       {/* 1. Header */}
       <Header
         scenarios={scenarios}
@@ -2887,7 +2887,7 @@ export const App: React.FC = () => {
       {/* 3. Three-Section Workspace */}
       <div className="flex flex-1 overflow-hidden relative w-full h-full">
         {/* Full Canvas: Interactive Architecture Diagram */}
-        <main className="w-full h-full absolute inset-0 overflow-hidden bg-slate-50 dark:bg-[#090B10]">
+        <main className="w-full h-full absolute inset-0 overflow-hidden bg-slate-50 dark:bg-[#0b0b0b]">
           {isGeneratingArchitecture ? (
             <div className="w-full h-full relative overflow-hidden">
               <SkeletonCanvas

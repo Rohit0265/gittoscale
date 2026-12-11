@@ -213,7 +213,7 @@ export const AuthCallback: React.FC<AuthCallbackProps> = ({ onNavigate, isDark =
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-[#070709] text-slate-900 dark:text-white px-4 py-12 relative overflow-hidden font-sans transition-colors">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-[#0b0b0b] text-slate-900 dark:text-white px-4 py-12 relative overflow-hidden font-sans transition-colors">
       <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-blue-600/10 blur-[120px] rounded-full" />
 
       {/* Header Logo */}

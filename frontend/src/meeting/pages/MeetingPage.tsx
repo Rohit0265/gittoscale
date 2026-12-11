@@ -92,7 +92,7 @@ const InnerMeetingCanvas: React.FC<InnerMeetingCanvasProps> = ({
   return (
     <div
       onPointerMove={handlePointerMove}
-      className="relative flex-1 h-full w-full overflow-hidden select-none bg-slate-50 dark:bg-[#050505]"
+      className="relative flex-1 h-full w-full overflow-hidden select-none bg-slate-50 dark:bg-[#0b0b0b]"
     >
       <ArchitectureCanvas
         nodes={nodes}
@@ -328,7 +328,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   // Handle unauthenticated user
   if (!user && !initialLoading) {
     return (
-      <div className="h-dvh w-full flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#050505] text-slate-800 dark:text-neutral-100">
+      <div className="h-dvh w-full flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#0b0b0b] text-slate-800 dark:text-neutral-100">
         <div className="w-full max-w-md p-6 rounded-2xl bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-neutral-800 shadow-xl text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 mx-auto flex items-center justify-center text-neutral-900 dark:text-white">
             <Users className="w-6 h-6" />
@@ -353,7 +353,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   // Handle meeting ended or kicked
   if (meetingEndedReason) {
     return (
-      <div className="h-dvh w-full flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#050505] text-slate-800 dark:text-neutral-100">
+      <div className="h-dvh w-full flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#0b0b0b] text-slate-800 dark:text-neutral-100">
         <div className="w-full max-w-md p-6 rounded-2xl bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-neutral-800 shadow-xl text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 mx-auto flex items-center justify-center text-neutral-900 dark:text-white">
             <Info className="w-6 h-6" />
@@ -379,7 +379,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   // Handle initial loading error
   if (loadError) {
     return (
-      <div className="h-dvh w-full flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#050505] text-slate-800 dark:text-neutral-100">
+      <div className="h-dvh w-full flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#0b0b0b] text-slate-800 dark:text-neutral-100">
         <div className="w-full max-w-md p-6 rounded-2xl bg-white dark:bg-[#0c0c0c] border border-rose-200 dark:border-rose-900/60 shadow-xl text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 mx-auto flex items-center justify-center text-rose-600 dark:text-rose-400">
             <AlertTriangle className="w-6 h-6" />
@@ -402,7 +402,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   // Handle initial loading
   if (initialLoading) {
     return (
-      <div className="h-dvh w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-[#050505] text-slate-700 dark:text-neutral-300 gap-4">
+      <div className="h-dvh w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-[#0b0b0b] text-slate-700 dark:text-neutral-300 gap-4">
         <div className="w-16 h-8 text-slate-900 dark:text-white">
           <WanderingEyes className="w-full h-full" />
         </div>
@@ -583,7 +583,7 @@ export const MeetingPage: React.FC<MeetingPageProps> = ({
   const selectedNode = nodes.find((n) => n.id === selectedNodeId);
 
   return (
-    <div className="h-dvh w-full flex flex-col overflow-hidden bg-white dark:bg-[#020202] text-slate-900 dark:text-neutral-100">
+    <div className="h-dvh w-full flex flex-col overflow-hidden bg-white dark:bg-[#0b0b0b] text-slate-900 dark:text-neutral-100">
       {/* Top Meeting Header */}
       <MeetingHeader
         meeting={meeting}

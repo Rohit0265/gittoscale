@@ -103,7 +103,7 @@ export const MeetingHeader: React.FC<MeetingHeaderProps> = ({
   };
 
   return (
-    <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#020202] px-3 sm:px-5 flex items-center justify-between z-40 shrink-0 w-full select-none transition-colors">
+    <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0b0b0b] px-3 sm:px-5 flex items-center justify-between z-40 shrink-0 w-full select-none transition-colors">
       {/* Left: GitToScale Logo */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <button

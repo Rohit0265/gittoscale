@@ -40,7 +40,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   return (
     <div
       className={`min-h-screen w-full flex flex-col justify-between font-sans relative overflow-hidden transition-colors duration-200 select-none ${
-        isDark ? 'bg-[#000000] text-[#f4f4f5]' : 'bg-[#ffffff] text-[#0a0a0a]'
+        isDark ? 'bg-[#0b0b0b] text-[#f4f4f5]' : 'bg-[#ffffff] text-[#0a0a0a]'
       }`}
     >
       {/* Top Left Editorial Micro-Copy */}

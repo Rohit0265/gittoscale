@@ -198,7 +198,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-slate-50 dark:bg-[#020202] text-slate-900 dark:text-[#ededed] font-sans transition-colors">
+    <div className="min-h-screen w-full flex flex-col bg-slate-50 dark:bg-[#0b0b0b] text-slate-900 dark:text-[#ededed] font-sans transition-colors">
       <LandingHeader
         isDark={isDark}
         onToggleTheme={onToggleTheme}
