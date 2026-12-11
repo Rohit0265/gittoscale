@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -114,7 +114,7 @@ function PageDots({
             type="button"
             aria-label={`Go to ${PAGE_LABELS[id] || id}`}
             onClick={() => onSelect(id)}
-            className="w-11 h-11 flex items-center justify-center cursor-pointer p-0 rounded-full focus:outline-none"
+            className="w-11 h-11 flex items-center justify-center cursor-pointer p-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
           >
             <span
               className={`w-2 rounded-full transition-all block ${
@@ -154,19 +154,20 @@ const DEMO_IMAGES = [
 export function Demo({ onLaunch }: { onLaunch: () => void }) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 
   // Automatically cycle through images every 4 seconds, pause when hovering/touching
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || prefersReducedMotion) return;
 
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev === DEMO_IMAGES.length - 1 ? 0 : prev + 1));
     }, 4500);
 
     return () => clearInterval(timer);
-  }, [isPaused, activeSlide]);
+  }, [isPaused, prefersReducedMotion]);
 
   const handlePrev = useCallback(() => {
     setActiveSlide((prev) => (prev === 0 ? DEMO_IMAGES.length - 1 : prev - 1));
@@ -213,9 +214,13 @@ export function Demo({ onLaunch }: { onLaunch: () => void }) {
 
   return (
     <div
-      className="w-full flex flex-col items-center select-none outline-none"
+      className="w-full flex flex-col items-center select-none rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsPaused(false);
+      }}
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="region"
@@ -240,12 +245,14 @@ export function Demo({ onLaunch }: { onLaunch: () => void }) {
         </button>
 
         {/* Big High-Resolution Image Canvas Frame */}
-        <div
+        <button
+          type="button"
+          aria-label={`Open live demo: ${DEMO_IMAGES[activeSlide].title}`}
           onClick={onLaunch}
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
-          className="relative flex-1 min-w-0 w-full overflow-hidden rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-neutral-800 bg-slate-100 dark:bg-slate-950 shadow-2xl cursor-pointer group flex items-center justify-center"
+          className="relative flex-1 min-w-0 w-full overflow-hidden rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-neutral-800 bg-slate-100 dark:bg-slate-950 shadow-2xl cursor-pointer group flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
         >
           <AnimatePresence mode="wait">
             <motion.img
@@ -254,10 +261,10 @@ export function Demo({ onLaunch }: { onLaunch: () => void }) {
               alt={DEMO_IMAGES[activeSlide].alt}
               width="1280"
               height="720"
-              initial={{ opacity: 0, scale: 0.995 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.995 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.995 }}
-              transition={{ duration: 0.28, ease: 'easeOut' }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: 'easeOut' }}
               className="w-full h-auto max-h-[58vh] sm:max-h-[64vh] md:max-h-[68vh] lg:max-h-[72vh] object-contain block mx-auto select-none"
               draggable={false}
             />
@@ -268,7 +275,7 @@ export function Demo({ onLaunch }: { onLaunch: () => void }) {
             <span>Explore live demo</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:text-amber-400 transition-all" />
           </div>
-        </div>
+        </button>
 
         {/* Right Arrow Button:
             - Desktop (sm:): comfortably flanked outside the image
@@ -307,7 +314,7 @@ export function Demo({ onLaunch }: { onLaunch: () => void }) {
               setActiveSlide(idx);
             }}
             aria-label={`Go to slide ${idx + 1}`}
-            className="p-2.5 flex items-center justify-center cursor-pointer touch-manipulation group"
+            className="h-11 w-11 flex items-center justify-center cursor-pointer touch-manipulation group rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
           >
             <span
               className={`h-2 rounded-full transition-all duration-300 block ${

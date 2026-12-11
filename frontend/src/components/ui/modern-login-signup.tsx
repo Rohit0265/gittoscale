@@ -272,8 +272,8 @@ export default function Component({
         logoBg: '#111',
         logoBorder: '#333',
         textSecondary: '#888',
-        textFaint: '#666',
-        linkFg: '#888',
+        textFaint: '#a1a1aa',
+        linkFg: '#c7d2fe',
         strongFg: '#fff',
         successBg: 'rgba(34,197,94,0.1)',
         successFg: '#4ade80',
@@ -405,11 +405,11 @@ export default function Component({
       By proceeding, you agree to creating a {brandName} account
       <br />
       subject to our{' '}
-      <a href="#" style={{ color: t.linkFg, textDecoration: 'underline' }}>
+      <a href="/terms" style={{ color: t.linkFg, textDecoration: 'underline' }}>
         Terms of Service
       </a>{' '}
       and{' '}
-      <a href="#" style={{ color: t.linkFg, textDecoration: 'underline' }}>
+      <a href="/privacy" style={{ color: t.linkFg, textDecoration: 'underline' }}>
         Privacy Policy
       </a>
       .
@@ -468,8 +468,10 @@ export default function Component({
         {/* Optional close button */}
         {onClose && (
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close"
+            className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
             style={{
               position: 'absolute',
               top: '1rem',
@@ -498,14 +500,15 @@ export default function Component({
           >
             {Logo}
             <h1 style={{ fontSize: '1.35rem', fontWeight: 600, marginBottom: '0.25rem', letterSpacing: '-0.025em' }}>
-              Sign in to Account
+              Sign in to your account
             </h1>
             <p style={{ fontSize: '0.85rem', color: t.textSecondary, marginBottom: '0.85rem', lineHeight: 1.5 }}>
-              Sign in to your {brandName} Account.
+              Continue with Google or GitHub to access {brandName}.
             </p>
 
             {message && (
               <div
+                role={message.type === 'error' ? 'alert' : 'status'}
                 style={{
                   width: '100%',
                   padding: '0.5rem 0.75rem',
@@ -560,10 +563,10 @@ export default function Component({
 
             {/* <div style={{ height: 1, background: '#222', width: '100%', margin: '0.85rem 0' }} /> */}
 
-            <button type="button" disabled={isLoading} onClick={() => handleSocialClick('Google')} style={socialBtn}>
+            <button type="button" disabled={isLoading} onClick={() => handleSocialClick('Google')} style={socialBtn} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400">
               {GoogleIcon}Continue with Google
             </button>
-            <button type="button" disabled={isLoading} onClick={() => handleSocialClick('GitHub')} style={socialBtn}>
+            <button type="button" disabled={isLoading} onClick={() => handleSocialClick('GitHub')} style={socialBtn} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400">
               {GitHubIcon}Continue with GitHub
             </button>
             {/* <button type="button" onClick={() => handleSocialClick('Apple')} style={{ ...socialBtn, marginBottom: 0 }}>
@@ -573,6 +576,7 @@ export default function Component({
             <div style={{ marginTop: '1.25rem', fontSize: '0.875rem', color: t.textSecondary }}>
               Don't have an account?{' '}
               <button
+                type="button"
                 onClick={() => {
                   setIsLogin(false);
                   setMessage(null);
@@ -606,7 +610,7 @@ export default function Component({
           >
             {Logo}
             <h1 style={{ fontSize: '1.35rem', fontWeight: 600, marginBottom: '0.25rem', letterSpacing: '-0.025em' }}>
-              Sign up for Account
+              Create your account
             </h1>
             <p style={{ fontSize: '0.85rem', color: t.textSecondary, marginBottom: '0.85rem', lineHeight: 1.5 }}>
               Create a new account to get started with {brandName}.
