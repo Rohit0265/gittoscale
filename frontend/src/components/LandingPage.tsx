@@ -444,7 +444,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
           {/* Section 1: Hero Header & Content (#top) */}
           <section
             id="top"
-            className="relative flex min-h-screen flex-col justify-between bg-white dark:bg-[#0b0b0b] pt-16 sm:pt-20"
+            className="relative flex min-h-[78svh] flex-col justify-between bg-white dark:bg-[#0b0b0b] pt-16 sm:pt-20"
           >
             {/* New UI Section */}
             <NewOne

@@ -12,8 +12,8 @@ export interface NewOneProps {
 }
 
 export const NewOne: React.FC<NewOneProps> = ({ onStartBlankProject, onSelectTestSite, onSelectUseRepository }) => (
-  <section className="flex min-h-[calc(100svh-80px)] w-full flex-col items-center justify-center overflow-hidden px-4 text-slate-900 dark:text-white sm:px-6">
-    <div className="flex w-full max-w-5xl flex-col items-center py-20 text-center">
+  <section className="flex min-h-[calc(78svh-80px)] w-full flex-col items-center justify-center overflow-hidden px-4 text-slate-900 dark:text-white sm:px-6">
+    <div className="flex w-full max-w-5xl -translate-y-5 flex-col items-center py-20 text-center">
         <h1 className="max-w-4xl font-sans text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-slate-950 dark:text-white">
           <span className="block">Scale your system</span>
           <span className="block text-slate-500 dark:text-neutral-400">before disaster.</span>
