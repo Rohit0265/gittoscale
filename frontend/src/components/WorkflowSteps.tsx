@@ -29,9 +29,9 @@ const WORKFLOW_STEPS: CanvasStepData[] = [
     description:
       'Describe any distributed system in natural language or import a GitHub repository. GitToScale parses topology, service boundaries, and data contracts into an interactive visual canvas.',
     canvasTitle: 'e-commerce-fleet-topology.gts',
-    simStatus: 'Topology Synced · 12 Services Mapped',
+    simStatus: 'Topology ready · 5 simulated components',
     metrics: [
-      { label: 'Services', value: '12 Active' },
+      { label: 'Services', value: '5 Mapped' },
       { label: 'Protocols', value: 'gRPC / HTTPS' },
       { label: 'Graph Depth', value: '4 Tiers' },
     ],
@@ -284,7 +284,7 @@ const WORKFLOW_STEPS: CanvasStepData[] = [
     description:
       'With one click or conversational prompt, the AI Architect injects Kafka queue buffers, provisioned Redis cache tiers, and auto-scaled read replicas to restore 99.99% availability.',
     canvasTitle: 'ai-healed-resilient-topology.flow',
-    simStatus: 'AI Remediation Applied · Zero Dropped Packets',
+    simStatus: 'AI Remediation Applied · 9 simulated components',
     metrics: [
       { label: 'Saturation', value: '94% → 14%', trend: '-85%' },
       { label: 'p95 Latency', value: '380ms → 22ms', trend: '-94%' },
