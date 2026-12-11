@@ -116,7 +116,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 pointer-events-none ${
         isApp
-          ? 'border-b border-slate-200/80 dark:border-neutral-800 bg-white/90 dark:bg-[#020202]/90 backdrop-blur px-3 sm:px-6 md:px-8 h-16 flex items-center justify-between pointer-events-auto'
+          ? 'border-b border-slate-200/80 dark:border-neutral-700 bg-white/90 dark:bg-[#202124]/95 backdrop-blur px-3 sm:px-6 md:px-8 h-16 flex items-center justify-between pointer-events-auto'
           : 'pt-3 sm:pt-4 px-3 sm:px-6 flex items-center justify-center gap-2 sm:gap-3'
       }`}
     >
@@ -125,7 +125,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
         className={`pointer-events-auto flex items-center justify-between transition-all duration-300 ${
           isApp
             ? 'h-full flex-1 max-w-none'
-            : 'h-12 sm:h-13 w-full max-w-6xl px-3 sm:px-5 rounded-full border border-slate-200/90 dark:border-neutral-800/90 bg-white/85 dark:bg-[#020202]/85 backdrop-blur-md shadow-md shadow-slate-200/40 dark:shadow-black/50'
+            : 'h-12 sm:h-13 w-full max-w-6xl px-3 sm:px-5 rounded-full border border-slate-200/90 dark:border-neutral-700 bg-white/85 dark:bg-[#202124]/95 backdrop-blur-md shadow-md shadow-slate-200/40 dark:shadow-black/50'
         }`}
       >
         {/* Left: Brand Logo */}

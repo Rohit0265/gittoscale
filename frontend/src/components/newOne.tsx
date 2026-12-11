@@ -152,7 +152,7 @@ export const NewOne: React.FC<NewOneProps> = ({
         {/* Left Column: Heading, Subtitle & Primary Actions */}
         <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left relative">
           {/* Ambient Lighting Glow Behind Headline */}
-          <div className="absolute -top-14 -left-12 w-80 h-80 bg-gradient-to-br from-sky-400/15 via-indigo-500/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
+          <div className="absolute -top-14 -left-12 w-80 h-80 bg-neutral-400/10 dark:bg-neutral-300/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
           {/* Main Headline */}
           <h1 className="font-lora text-center lg:text-left text-4xl sm:text-5xl md:text-6xl lg:text-[70px] font-bold tracking-[-0.025em] leading-[1.08] select-none text-slate-950 dark:text-white">
