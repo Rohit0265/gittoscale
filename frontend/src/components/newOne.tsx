@@ -14,6 +14,7 @@ export interface NewOneProps {
 
 function LiveSystemDiagram() {
   const diagramRef = useRef<SVGSVGElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -24,22 +25,28 @@ function LiveSystemDiagram() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (viewport) viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+  }, []);
+
   const edges = [
-    { id: 'client-gateway', path: 'M136 224 H208', delay: 0 },
-    { id: 'gateway-service', path: 'M356 224 H426', delay: .42 },
-    { id: 'service-cache', path: 'M506 184 V97', delay: .9 },
-    { id: 'service-database', path: 'M506 264 V351', delay: 1.15 },
+    { id: 'client-gateway', path: 'M310 80 V120', delay: 0 },
+    { id: 'gateway-service', path: 'M310 190 V230', delay: .42 },
+    { id: 'service-cache', path: 'M310 300 V345 H145 V390', delay: .9 },
+    { id: 'service-database', path: 'M310 300 V345 H475 V390', delay: 1.15 },
   ];
   const nodes = [
-    { id: 'client', x: 16, y: 184, width: 120, label: 'Client' },
-    { id: 'gateway', x: 208, y: 184, width: 148, label: 'API Gateway' },
-    { id: 'service', x: 426, y: 184, width: 160, label: 'App Service' },
-    { id: 'cache', x: 426, y: 17, width: 160, label: 'Cache' },
-    { id: 'database', x: 426, y: 351, width: 160, label: 'Database' },
+    { id: 'client', x: 245, y: 10, width: 130, label: 'Client' },
+    { id: 'gateway', x: 235, y: 120, width: 150, label: 'API Gateway' },
+    { id: 'service', x: 230, y: 230, width: 160, label: 'App Service' },
+    { id: 'cache', x: 70, y: 390, width: 150, label: 'Cache' },
+    { id: 'database', x: 400, y: 390, width: 150, label: 'Database' },
   ];
 
   return (
-    <svg ref={diagramRef} className="gts-live-diagram" data-visible={isVisible} viewBox="0 0 610 448" role="img" aria-labelledby="gts-diagram-title gts-diagram-description">
+    <div ref={viewportRef} className="gts-diagram-viewport" tabIndex={0} aria-label="System architecture diagram. Swipe or scroll horizontally to explore the branches.">
+    <svg ref={diagramRef} className="gts-live-diagram" data-visible={isVisible} viewBox="0 0 620 480" role="img" aria-labelledby="gts-diagram-title gts-diagram-description">
       <title id="gts-diagram-title">Live system architecture</title>
       <desc id="gts-diagram-description">Client connects to API Gateway, then App Service. The service connects to Cache and Database.</desc>
       <g className="gts-diagram-edges">
@@ -53,15 +60,16 @@ function LiveSystemDiagram() {
       <g className="gts-diagram-nodes">
         {nodes.map((node) => (
           <g key={node.id} className={`gts-node gts-node-${node.id}`}>
-            <rect x={node.x} y={node.y} width={node.width} height="80" rx="16" />
-            <text x={node.x + node.width / 2} y={node.y + 41} textAnchor="middle" dominantBaseline="middle">{node.label}</text>
+            <rect x={node.x} y={node.y} width={node.width} height="70" rx="16" />
+            <text x={node.x + node.width / 2} y={node.y + 36} textAnchor="middle" dominantBaseline="middle">{node.label}</text>
           </g>
         ))}
       </g>
       <g className="gts-diagram-ports" aria-hidden="true">
-        {[[136, 224], [208, 224], [356, 224], [426, 224], [506, 184], [506, 97], [506, 264], [506, 351]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" />)}
+        {[[310, 80], [310, 120], [310, 190], [310, 230], [310, 300], [145, 390], [475, 390]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" />)}
       </g>
     </svg>
+    </div>
   );
 }
 
