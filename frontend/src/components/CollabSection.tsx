@@ -55,7 +55,7 @@ export const CollabSection: React.FC<CollabSectionProps> = ({
     <section
       id="collab"
       style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 900px' }}
-      className="relative w-full overflow-hidden border-t border-slate-200/80 bg-white px-4 py-20 transition-colors dark:border-neutral-700 dark:bg-[#1b1c1f] sm:px-6 sm:py-24 lg:px-10"
+      className="relative w-full overflow-hidden border-t border-slate-200/80 bg-white px-4 py-20 transition-colors dark:border-neutral-700 dark:bg-[#141518] sm:px-6 sm:py-24 lg:px-10"
     >
       <div className="relative mx-auto w-full max-w-7xl">
         {/* Section Header (Centered) */}

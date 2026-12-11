@@ -415,7 +415,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
   return (
     <div
       ref={containerRef}
-      className="h-dvh w-full overflow-y-scroll overflow-x-hidden bg-slate-50 dark:bg-[#1b1c1f] text-slate-800 dark:text-slate-100 transition-colors"
+      className="h-dvh w-full overflow-y-scroll overflow-x-hidden bg-slate-50 dark:bg-[#141518] text-slate-800 dark:text-slate-100 transition-colors"
     >
       <a
         href="#main-content"
@@ -444,7 +444,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
           {/* Section 1: Hero Header & Content (#top) */}
           <section
             id="top"
-            className="relative flex min-h-screen flex-col justify-between bg-white dark:bg-[#202124] pt-16 sm:pt-20"
+            className="relative flex min-h-screen flex-col justify-between bg-white dark:bg-[#191a1d] pt-16 sm:pt-20"
           >
             {/* New UI Section */}
             <NewOne
@@ -616,7 +616,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
       <div
         id="faq"
         style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 600px' }}
-        className="relative w-full border-t border-slate-200/80 dark:border-neutral-800/80 bg-slate-50/50 dark:bg-[#1b1c1f]"
+        className="relative w-full border-t border-slate-200/80 dark:border-neutral-800/80 bg-slate-50/50 dark:bg-[#141518]"
       >
         <FrequentlyAskedQuestions
           title="Frequently Asked Questions"

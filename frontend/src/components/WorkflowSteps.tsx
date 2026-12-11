@@ -459,7 +459,7 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
   return (
     <section
       id="steps-section"
-      className="relative overflow-hidden bg-slate-50/60 dark:bg-[#1b1c1f] px-4 py-16 text-slate-900 dark:text-white sm:px-6 sm:py-24 lg:px-12 select-none font-sans transition-colors"
+      className="relative overflow-hidden bg-slate-50/60 dark:bg-[#141518] px-4 py-16 text-slate-900 dark:text-white sm:px-6 sm:py-24 lg:px-12 select-none font-sans transition-colors"
     >
       <div className="relative mx-auto max-w-7xl">
         {/* Top Header Section */}
