@@ -17,12 +17,16 @@
 .dark .gts-hero-secondary:hover { background: #383838; }
 .gts-hero-or { color: #52525b; font: 600 13px Inter, sans-serif; }
 .dark .gts-hero-or { color: #b8b8b8; }
-.gts-live-diagram { display: block; width: 100%; height: auto; max-width: 600px; margin-inline: auto; overflow: visible; --edge: #71717a; --node: #f9fafb; --node-border: #a1a1aa; --label: #18181b; --packet: #27272a; }
-.dark .gts-live-diagram { --edge: #a3a3a3; --node: #303135; --node-border: #71717a; --label: #f5f5f5; --packet: #f5f5f5; }
-.gts-diagram-edges path { fill: none; stroke: var(--edge); stroke-width: 2; stroke-linecap: round; }
-.gts-diagram-packets circle { fill: var(--packet); }
-.gts-diagram-nodes rect { fill: var(--node); stroke: var(--node-border); stroke-width: 1.5; }
-.gts-diagram-nodes text { fill: var(--label); font: 600 16px Inter, sans-serif; }
+.gts-live-diagram { display: block; width: 100%; height: auto; max-width: 640px; margin-inline: auto; overflow: visible; --edge: #8b9097; --node: #f7f7f7; --node-border: #a8adb4; --label: #1b1b1b; --packet: #252525; }
+.dark .gts-live-diagram { --edge: #777b80; --node: #2b2d30; --node-border: #777b80; --label: #f5f5f5; --packet: #f5f5f5; }
+.gts-diagram-edges path { fill: none; stroke: var(--edge); stroke-width: 1.5; stroke-linecap: round; }
+.gts-diagram-flow path { fill: none; stroke: var(--packet); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 8 92; stroke-dashoffset: 100; animation: gts-diagram-travel 2.5s linear infinite; animation-play-state: paused; }
+.gts-live-diagram[data-visible='true'] .gts-diagram-flow path { animation-play-state: running; }
+.gts-diagram-nodes rect { fill: var(--node); stroke: var(--node-border); stroke-width: 1.5; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .12)); }
+.gts-node-service rect { stroke: var(--label); stroke-width: 2; }
+.gts-diagram-nodes text { fill: var(--label); font: 650 17px Inter, sans-serif; }
+.gts-diagram-ports circle { fill: var(--packet); }
+@keyframes gts-diagram-travel { to { stroke-dashoffset: 0; } }
 @media (max-width: 1023px) {
   .gts-hero-section > div:last-child { padding-top: 0; }
   .gts-live-diagram { max-width: 530px; }
@@ -35,6 +39,6 @@
   .gts-hero-or { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gts-diagram-packets { display: none; }
+  .gts-diagram-flow { display: none; }
   .gts-hero-actions button { transition: none; }
 }
