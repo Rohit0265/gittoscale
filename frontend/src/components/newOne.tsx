@@ -73,18 +73,16 @@ function LiveSystemDiagram() {
 }
 
 export const NewOne: React.FC<NewOneProps> = ({ onStartBlankProject, onSelectTestSite, onSelectUseRepository }) => (
-  <section className="relative flex min-h-[calc(100vh-80px)] w-full items-center overflow-hidden px-4 text-slate-900 dark:text-white sm:px-6 md:px-10 lg:px-14">
-    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.15)_1px,transparent_1px)] bg-[length:40px_40px] opacity-[.45] dark:opacity-[.25]" aria-hidden="true" />
-    <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 py-20 lg:grid-cols-12 lg:gap-14 lg:py-14">
-      <div className="flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-left max-sm:min-h-[calc(100svh-176px)] max-sm:justify-center">
-        <h1 className="font-lora text-center lg:text-left text-4xl sm:text-5xl md:text-6xl lg:text-[70px] font-bold tracking-[-0.025em] leading-[1.08] text-slate-950 dark:text-white">
+  <section className="flex w-full flex-col items-center overflow-hidden px-4 text-slate-900 dark:text-white sm:px-6">
+    <div className="flex w-full max-w-5xl flex-col items-center pt-24 text-center sm:pt-28 lg:pt-20 max-sm:min-h-[calc(100svh-160px)] max-sm:justify-center max-sm:pt-0">
+        <h1 className="max-w-4xl font-sans text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-slate-950 dark:text-white">
           <span className="block">Scale your system</span>
-          <span className="block mt-1 text-slate-600 dark:text-slate-300">before disaster.</span>
+          <span className="block text-slate-500 dark:text-neutral-400">before disaster.</span>
         </h1>
-        <p className="font-aleo text-center lg:text-left mx-auto lg:mx-0 mt-5 sm:mt-6 text-base sm:text-lg md:text-xl text-slate-700 dark:text-neutral-300 leading-relaxed max-w-xl">
+        <p className="mt-6 max-w-2xl font-sans text-base leading-relaxed text-slate-600 dark:text-neutral-400 sm:text-lg">
           Turn text prompts into interactive system architectures or scan your GitHub repository. Simulate traffic, stress-test microservices, and eliminate bottlenecks before production.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 max-sm:gap-2.5 lg:justify-start sm:mt-9">
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3 max-sm:gap-2.5">
           <button type="button" onClick={onStartBlankProject ?? onSelectTestSite} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#171717] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#363636] dark:bg-white dark:text-[#171717] dark:hover:bg-[#e5e5e5] max-sm:w-full max-sm:max-w-[300px]">
             <Plus size={17} aria-hidden="true" /> Start Blank Project
           </button>
@@ -93,10 +91,9 @@ export const NewOne: React.FC<NewOneProps> = ({ onStartBlankProject, onSelectTes
             <Github size={17} aria-hidden="true" /> Scan GitHub repository
           </button>
         </div>
-      </div>
-      <div className="w-full pt-12 sm:pt-0 lg:col-span-5" aria-label="System diagram preview">
-        <LiveSystemDiagram />
-      </div>
+    </div>
+    <div className="mt-12 w-full max-w-2xl pb-20 sm:mt-14" aria-label="System diagram preview">
+      <LiveSystemDiagram />
     </div>
   </section>
 );
