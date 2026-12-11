@@ -1,8 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Background,
   Handle,
-  Panel,
   Position,
   ReactFlow,
   ReactFlowProvider,
@@ -17,7 +15,6 @@ import {
   type OnNodeDrag,
   type XYPosition,
 } from '@xyflow/react';
-import { Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import '@xyflow/react/dist/style.css';
 
@@ -54,7 +51,6 @@ type ArchitectureData = {
   label: string;
   type: string;
   badge: string;
-  description: string;
   status: NodeStatus;
   latency: string;
   load: string;
@@ -65,18 +61,6 @@ type ArchitectureData = {
 type ArchitectureNodeType = Node<ArchitectureData, 'architecture'>;
 type TrafficData = { status: FlowStatus | 'critical'; density: number; speed: number; dark: boolean; reducedMotion: boolean };
 type TrafficEdgeType = Edge<TrafficData, 'traffic'>;
-
-const DESCRIPTIONS: Record<string, string> = {
-  client: 'Incoming client requests',
-  gateway: 'Routes and balances traffic',
-  orders: 'Processes order requests',
-  'orders-replica': 'Additional order capacity',
-  payments: 'Handles payment jobs',
-  'payments-replica': 'Additional payment capacity',
-  db: 'Persistent transaction data',
-  redis: 'Hot read cache',
-  kafka: 'Buffers asynchronous jobs',
-};
 
 const DESKTOP_POSITIONS: Record<string, XYPosition> = {
   client: { x: 0, y: 208 },
@@ -133,7 +117,6 @@ function nodeData(
     : node.status;
   return {
     ...node,
-    description: DESCRIPTIONS[node.id] ?? node.type,
     status,
     badge: ramping && progress < 0.35 ? initial.badge : node.badge,
     latency: ramping ? interpolateMetric(initial.latency, node.latency, progress) : node.latency,
@@ -171,7 +154,6 @@ function ArchitectureNode({ data, selected }: NodeProps<ArchitectureNodeType>) {
       </div>
       <p className="truncate text-xs font-semibold tracking-tight" title={data.label}>{data.label}</p>
       <p className="truncate font-mono text-[10px] opacity-70">{data.type}</p>
-      <p className="mt-1 truncate text-[10px] opacity-65" title={data.description}>{data.description}</p>
       <div className="mt-2 flex items-center justify-between gap-2 border-t border-current/15 pt-2 font-mono text-[10px]">
         <span>{data.latency}</span>
         <span className="truncate font-semibold">{data.load}</span>
