@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowUpRight, ChevronDown, Home, LogIn, UserPlus, UsersRound } from 'lucide-react';
+import { ChevronDown, LogIn, UserPlus } from 'lucide-react';
 import { UserDropdownMenu } from '../../components/UserDropdownMenu';
 import { extractAccountAvatar } from '../utils/avatarUtils';
 import { UserAvatar } from './UserAvatar';
@@ -70,26 +70,24 @@ export const FeedHeader: React.FC<FeedHeaderProps> = ({
 
       {/* Right Controls: navigation and account */}
       <div className="flex items-center gap-2 sm:gap-3">
-        <nav aria-label="Primary" className="flex items-center gap-0.5 rounded-full border border-slate-200/80 bg-slate-100/70 p-1 dark:border-neutral-700/70 dark:bg-[#121212]">
+        <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={onGoHome}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white sm:px-3.5"
+            className="inline-flex min-h-9 items-center border-b-2 border-transparent px-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-950 focus-visible:outline-none focus-visible:border-slate-900 dark:text-neutral-300 dark:hover:border-neutral-400 dark:hover:text-white dark:focus-visible:border-white sm:px-3"
             aria-label="Go to home page"
           >
-            <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Home</span>
+            <span>Home</span>
           </button>
           <a
             href="/collab"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white sm:px-3.5"
+            className="inline-flex min-h-9 items-center border-b-2 border-transparent px-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-950 focus-visible:outline-none focus-visible:border-slate-900 dark:text-neutral-300 dark:hover:border-neutral-400 dark:hover:text-white dark:focus-visible:border-white sm:px-3"
             aria-label="Open collaboration in a new tab"
           >
-            <UsersRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Collab</span>
             <span className="hidden sm:inline">Collaborate</span>
-            <ArrowUpRight className="hidden h-3 w-3 text-slate-400 dark:text-neutral-500 sm:block" aria-hidden="true" />
           </a>
         </nav>
         {/* User Auth Info & Interactive Profile Menu */}
