@@ -230,7 +230,7 @@ export const ShareDesignFeedSection: FC<ShareDesignFeedSectionProps> = ({ onNavi
           </p>
 
           {/* Mobile video placement: right before the highlight points */}
-          <div className="mt-7 w-full lg:hidden">
+          <div data-landing-reveal className="mt-7 w-full lg:hidden">
             <AlternateImageMockup aspectRatioClass="aspect-[930/850]">
               <ContinuousAutoplayVideo
                 src="/feed-share-design.mp4"
@@ -276,7 +276,7 @@ export const ShareDesignFeedSection: FC<ShareDesignFeedSectionProps> = ({ onNavi
         </div>
 
         {/* ── Video showcase column (desktop) ──────────────────── */}
-        <div className="relative hidden w-full lg:block">
+        <div data-landing-reveal className="relative hidden w-full lg:block">
           <AlternateImageMockup aspectRatioClass="aspect-[930/850]">
             <ContinuousAutoplayVideo
               src="/feed-share-design.mp4"

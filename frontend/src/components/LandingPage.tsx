@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   Cpu,
@@ -412,6 +414,40 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
     };
   }, [handleScroll]);
 
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const context = gsap.context(() => {
+      const targets = container.querySelectorAll<HTMLElement>(
+        '#steps-section h2, #community-feed h2, #collab h2, #use-cases h2, #pricing h2, #faq h2, [data-landing-reveal]'
+      );
+
+      targets.forEach((target) => {
+        gsap.fromTo(
+          target,
+          { autoAlpha: 0, y: 24 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.75,
+            ease: 'power3.out',
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: target,
+              scroller: container,
+              start: 'top 92%',
+              once: true,
+            },
+          }
+        );
+      });
+    }, container);
+
+    return () => context.revert();
+  }, []);
+
   return (
     <div
       ref={containerRef}
@@ -539,7 +575,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Card 1 */}
-            <div className="group p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shadow-sm hover:border-slate-300 dark:hover:border-neutral-700 transition-all flex flex-col justify-between">
+            <div data-landing-reveal className="group p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shadow-sm hover:border-slate-300 dark:hover:border-neutral-700 transition-all flex flex-col justify-between">
               <div>
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-800 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 flex items-center justify-center mb-4">
                   <Compass className="w-5 h-5 text-slate-700 dark:text-neutral-300 group-hover:text-indigo-500 transition-colors" />
@@ -554,7 +590,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Card 2 */}
-            <div className="group p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shadow-sm hover:border-slate-300 dark:hover:border-neutral-700 transition-all flex flex-col justify-between">
+            <div data-landing-reveal className="group p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shadow-sm hover:border-slate-300 dark:hover:border-neutral-700 transition-all flex flex-col justify-between">
               <div>
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-800 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 flex items-center justify-center mb-4">
                   <Cpu className="w-5 h-5 text-slate-700 dark:text-neutral-300 group-hover:text-sky-500 transition-colors" />
@@ -569,7 +605,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Card 3 */}
-            <div className="group p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shadow-sm hover:border-slate-300 dark:hover:border-neutral-700 transition-all flex flex-col justify-between">
+            <div data-landing-reveal className="group p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shadow-sm hover:border-slate-300 dark:hover:border-neutral-700 transition-all flex flex-col justify-between">
               <div>
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-800 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 flex items-center justify-center mb-4">
                   <ShieldCheck className="w-5 h-5 text-slate-700 dark:text-neutral-300 group-hover:text-emerald-500 transition-colors" />
@@ -584,7 +620,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Card 4 */}
-            <div className="group p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shadow-sm hover:border-slate-300 dark:hover:border-neutral-700 transition-all flex flex-col justify-between">
+            <div data-landing-reveal className="group p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shadow-sm hover:border-slate-300 dark:hover:border-neutral-700 transition-all flex flex-col justify-between">
               <div>
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-800 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 flex items-center justify-center mb-4">
                   <Layers className="w-5 h-5 text-slate-700 dark:text-neutral-300 group-hover:text-amber-500 transition-colors" />

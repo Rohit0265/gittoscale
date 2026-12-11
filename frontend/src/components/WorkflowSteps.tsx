@@ -532,7 +532,7 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
         </div>
 
         {/* Voiceflow-Style Main Workflow Builder Canvas Showcase */}
-        <div className="relative rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c10] shadow-xl overflow-hidden mb-12 sm:mb-16">
+        <div data-landing-reveal className="relative rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c10] shadow-xl overflow-hidden mb-12 sm:mb-16">
           {/* Interactive Canvas Area */}
           <div className="relative bg-slate-50/60 dark:bg-[#07070a] p-4 sm:p-6 flex flex-col justify-between" style={{ minHeight: '520px' }}>
             {/* Horizontal Tree Canvas: sending traffic from left to right */}

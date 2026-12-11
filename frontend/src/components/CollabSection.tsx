@@ -89,7 +89,7 @@ export const CollabSection: React.FC<CollabSectionProps> = ({
         {/* Content Grid: Video showcase on left, capabilities & CTA on right */}
         <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_1fr] xl:grid-cols-[1.25fr_1fr] lg:gap-16">
           {/* Video showcase column (Left on desktop) */}
-          <div className="relative w-full">
+          <div data-landing-reveal className="relative w-full">
             <AlternateImageMockup
               aspectRatioClass="aspect-[16/9]"
               className="mx-auto w-full max-w-none lg:max-w-2xl xl:max-w-3xl"
