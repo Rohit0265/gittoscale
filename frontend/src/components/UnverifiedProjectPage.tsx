@@ -32,7 +32,7 @@ export const UnverifiedProjectPage: React.FC<UnverifiedProjectPageProps> = ({
   return (
     <div
       className={`min-h-screen w-full flex flex-col font-sans selection:bg-amber-500/30 selection:text-amber-200 transition-colors duration-200 ${
-        isDark ? 'bg-[#020202] text-neutral-100' : 'bg-slate-50 text-slate-900'
+        isDark ? 'bg-[#0b0b0b] text-neutral-100' : 'bg-slate-50 text-slate-900'
       }`}
     >
       {/* Top Header */}

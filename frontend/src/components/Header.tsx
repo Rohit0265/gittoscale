@@ -226,7 +226,7 @@ export const Header: React.FC<HeaderProps> = ({
   // const activeScenario = _scenarios.find((s) => s.id === _currentScenarioId);
 
   return (
-    <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#020202] px-2.5 sm:px-4 flex items-center justify-between z-40 shrink-0 transition-colors w-full">
+    <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0b0b0b] px-2.5 sm:px-4 flex items-center justify-between z-40 shrink-0 transition-colors w-full">
       {/* Brand Navigation */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <button

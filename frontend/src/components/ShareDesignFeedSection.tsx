@@ -207,7 +207,7 @@ export const ShareDesignFeedSection: FC<ShareDesignFeedSectionProps> = ({ onNavi
     <section
       id="community-feed"
       style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 900px' }}
-      className="relative w-full overflow-hidden border-t border-slate-200/80 bg-white py-14 transition-colors dark:border-neutral-700 dark:bg-[#191a1d] sm:py-24"
+      className="relative w-full overflow-hidden border-t border-slate-200/80 bg-white py-14 transition-colors dark:border-neutral-700 dark:bg-[#0b0b0b] sm:py-24"
     >
       <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:px-10">
         {/* ── Copy column ──────────────────────────────────────── */}

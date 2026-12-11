@@ -506,7 +506,7 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
   const projectName = recommendation?.projectName || 'Production Cloud Architecture';
 
   return (
-    <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#07080B] text-slate-900 dark:text-white font-sans">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#0b0b0b] text-slate-900 dark:text-white font-sans">
       {/* 1. Dedicated Workspace Header Bar */}
       <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white/95 dark:bg-[#090A0E]/95 backdrop-blur px-3 sm:px-6 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-3 min-w-0">

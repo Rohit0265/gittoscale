@@ -529,7 +529,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   // Auth checking loader
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col items-center justify-center text-slate-600 dark:text-slate-300 gap-4">
+      <div className="min-h-screen bg-white dark:bg-[#0b0b0b] flex flex-col items-center justify-center text-slate-600 dark:text-slate-300 gap-4">
         <div className="w-16 h-8 text-slate-900 dark:text-white">
           <WanderingEyes className="w-full h-full" />
         </div>
@@ -541,7 +541,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   // Not logged in state
   if (!effectiveUser) {
     return (
-      <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-white dark:bg-[#0b0b0b] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-16 h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-4">
           <Shield className="w-8 h-8" />
         </div>
@@ -562,7 +562,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   // Access denied state
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-white dark:bg-[#0b0b0b] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-500 mb-4">
           <ShieldAlert className="w-8 h-8" />
         </div>
@@ -592,7 +592,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen bg-white dark:bg-[#0b0b0b] text-slate-900 dark:text-slate-100 transition-colors">
       {/* Toast Notification */}
       {toastMessage && (
         <div

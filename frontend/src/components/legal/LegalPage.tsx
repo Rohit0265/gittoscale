@@ -55,14 +55,14 @@ export const LegalPage: React.FC<LegalPageProps> = ({
   return (
     <div
       className={`min-h-screen w-full flex flex-col font-sans transition-colors duration-200 ${
-        isDark ? 'bg-[#060709] text-slate-100' : 'bg-[#FAFAFA] text-slate-900'
+        isDark ? 'bg-[#0b0b0b] text-slate-100' : 'bg-[#FAFAFA] text-slate-900'
       }`}
     >
       {/* Top Sticky Header */}
       <header
         className={`sticky top-0 z-40 w-full border-b backdrop-blur-md transition-colors ${
           isDark
-            ? 'border-neutral-800/80 bg-[#060709]/90'
+            ? 'border-neutral-800/80 bg-[#0b0b0b]/90'
             : 'border-slate-200/80 bg-white/90'
         }`}
       >
@@ -180,7 +180,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
         {/* Mobile Tab Bar */}
         <div
           className={`md:hidden flex items-center justify-around border-t px-2 py-1.5 ${
-            isDark ? 'border-neutral-800/80 bg-[#060709]' : 'border-slate-200/80 bg-white'
+            isDark ? 'border-neutral-800/80 bg-[#0b0b0b]' : 'border-slate-200/80 bg-white'
           }`}
         >
           <button

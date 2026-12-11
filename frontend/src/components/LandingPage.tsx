@@ -616,7 +616,7 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
       <div
         id="faq"
         style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 600px' }}
-        className="relative w-full border-t border-slate-200/80 dark:border-neutral-800/80 bg-slate-50/50 dark:bg-[#141518]"
+        className="relative w-full border-t border-slate-200/80 dark:border-neutral-800/80 bg-slate-50/50 dark:bg-[#0b0b0b]"
       >
         <FrequentlyAskedQuestions
           title="Frequently Asked Questions"

@@ -52,7 +52,7 @@ export const FeedHeader: React.FC<FeedHeaderProps> = ({
   const avatarUrl = extractAccountAvatar(user);
 
   return (
-    <header className="sticky top-0 z-40 h-14 w-full border-b border-slate-200 dark:border-neutral-800 bg-white/95 dark:bg-[#020202]/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between transition-colors">
+    <header className="sticky top-0 z-40 h-14 w-full border-b border-slate-200 dark:border-neutral-800 bg-white/95 dark:bg-[#0b0b0b]/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between transition-colors">
       {/* Brand Logo */}
       <div className="flex items-center gap-3">
         <button

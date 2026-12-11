@@ -68,7 +68,7 @@ export const LandingPricingSection: React.FC<LandingPricingSectionProps> = ({
     <section
       id="pricing"
       style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 900px' }}
-      className="relative w-full overflow-hidden border-t border-slate-200/80 bg-slate-50/70 px-4 py-20 transition-colors dark:border-neutral-700 dark:bg-[#191a1d] sm:px-6 sm:py-24 lg:px-10"
+      className="relative w-full overflow-hidden border-t border-slate-200/80 bg-slate-50/70 px-4 py-20 transition-colors dark:border-neutral-700 dark:bg-[#0b0b0b] sm:px-6 sm:py-24 lg:px-10"
     >
       <div
         aria-hidden="true"

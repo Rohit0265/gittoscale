@@ -348,7 +348,7 @@ const HistoryDashboardComponent: React.FC<HistoryDashboardProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#070709] text-slate-900 dark:text-neutral-100 flex flex-col font-sans transition-colors scroll-smooth">
+    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#0b0b0b] text-slate-900 dark:text-neutral-100 flex flex-col font-sans transition-colors scroll-smooth">
       {/* Floating Pill Landing Header */}
       <LandingHeader
         isDark={isDark}

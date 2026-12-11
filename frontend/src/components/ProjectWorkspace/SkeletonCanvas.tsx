@@ -124,7 +124,7 @@ export const SkeletonCanvas: React.FC<SkeletonCanvasProps> = ({
   const vbH    = viewMode === 'detailed' ? DETAIL_H      : BASIC_H;
 
   return (
-    <div className="relative w-full h-full bg-slate-50 dark:bg-[#07080B] flex flex-col items-center justify-between select-none overflow-hidden">
+    <div className="relative w-full h-full bg-slate-50 dark:bg-[#0b0b0b] flex flex-col items-center justify-between select-none overflow-hidden">
 
       {/* Subtle dot-grid background */}
       <div
@@ -209,7 +209,7 @@ export const SkeletonCanvas: React.FC<SkeletonCanvasProps> = ({
 
       {/* ── Bottom prompt strip ── */}
       {activePrompt && (
-        <div className="relative z-10 w-full px-5 py-2.5 border-t border-slate-200/70 dark:border-neutral-800/70 flex items-center gap-2 text-xs text-slate-500 dark:text-neutral-500 bg-slate-50/90 dark:bg-[#07080B]/90 backdrop-blur-sm shrink-0">
+        <div className="relative z-10 w-full px-5 py-2.5 border-t border-slate-200/70 dark:border-neutral-800/70 flex items-center gap-2 text-xs text-slate-500 dark:text-neutral-500 bg-slate-50/90 dark:bg-[#0b0b0b]/90 backdrop-blur-sm shrink-0">
           <span className="font-medium text-slate-700 dark:text-neutral-300 shrink-0">
             Active Prompt:
           </span>

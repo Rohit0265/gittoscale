@@ -25,7 +25,7 @@ export const ShimmerBlock: React.FC<{
  */
 export const AppWorkspaceSkeleton: React.FC<{ isDark?: boolean }> = ({ isDark = false }) => {
   return (
-    <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans select-none">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#0b0b0b] font-sans select-none">
       {/* 1. Header Skeleton */}
       <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] px-4 flex items-center justify-between z-20 shrink-0">
         <div className="flex items-center gap-3">
@@ -73,7 +73,7 @@ export const AppWorkspaceSkeleton: React.FC<{ isDark?: boolean }> = ({ isDark = 
       {/* 3. Three-Section Workspace Skeleton */}
       <div className="flex flex-1 overflow-hidden relative w-full h-full">
         {/* Full Canvas with Architecture Diagram Skeleton */}
-        <main className="w-full h-full absolute inset-0 overflow-hidden bg-slate-50 dark:bg-[#090B10]">
+        <main className="w-full h-full absolute inset-0 overflow-hidden bg-slate-50 dark:bg-[#0b0b0b]">
           <SkeletonCanvas viewMode="detailed" isDark={isDark} />
         </main>
 
@@ -174,7 +174,7 @@ export const AppWorkspaceSkeleton: React.FC<{ isDark?: boolean }> = ({ isDark = 
  */
 export const HistoryPageSkeleton: React.FC<{ isDark?: boolean }> = () => {
   return (
-    <div className="min-h-screen w-full flex flex-col bg-slate-50 dark:bg-[#090B10] font-sans select-none">
+    <div className="min-h-screen w-full flex flex-col bg-slate-50 dark:bg-[#0b0b0b] font-sans select-none">
       {/* Header */}
       <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] px-4 sm:px-6 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
@@ -248,7 +248,7 @@ export const HistoryPageSkeleton: React.FC<{ isDark?: boolean }> = () => {
  */
 export const RecommenderPageSkeleton: React.FC<{ isDark?: boolean }> = () => {
   return (
-    <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#090B10] font-sans select-none">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-slate-50 dark:bg-[#0b0b0b] font-sans select-none">
       {/* Header */}
       <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] px-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
@@ -350,7 +350,7 @@ export const RecommenderPageSkeleton: React.FC<{ isDark?: boolean }> = () => {
  */
 export const LegalPageSkeleton: React.FC = () => {
   return (
-    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#090B10] font-sans select-none flex flex-col">
+    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#0b0b0b] font-sans select-none flex flex-col">
       <header className="h-14 border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A] px-4 sm:px-6 flex items-center justify-between shrink-0">
         <ShimmerBlock className="w-28 h-6 rounded" />
         <ShimmerBlock className="w-20 h-8 rounded-lg" />

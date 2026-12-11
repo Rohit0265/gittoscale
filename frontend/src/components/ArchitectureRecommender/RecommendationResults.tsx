@@ -68,7 +68,7 @@ export const RecommendationResults: React.FC<RecommendationResultsProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full w-full overflow-hidden bg-slate-50 dark:bg-[#090B10]">
+    <div className="flex flex-col h-full w-full overflow-hidden bg-slate-50 dark:bg-[#0b0b0b]">
       {/* Top Header Bar */}
       <div className="border-b border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0C] px-4 py-3 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3">
