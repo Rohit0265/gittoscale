@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 export interface ModernLoginSignupProps {
   onClose?: () => void;
   onSuccess?: (user: { id: string; email: string; name: string }) => void;
+  initialMode?: 'signin' | 'signup';
   logoText?: string;
   brandName?: string;
   isDark?: boolean;
@@ -15,6 +16,7 @@ export interface ModernLoginSignupProps {
 export default function Component({
   onClose,
   onSuccess,
+  initialMode = 'signin',
   logoText = "GS",
   brandName = "GitToScale",
   isDark: isDarkProp,
@@ -44,7 +46,8 @@ export default function Component({
     observer.observe(root, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
   }, [isDarkProp]);
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState(initialMode !== 'signup');
+  useEffect(() => setIsLogin(initialMode !== 'signup'), [initialMode]);
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -191,6 +194,7 @@ export default function Component({
     // Skip heavy Three.js script download and WebGL loop on mobile/low-power devices to ensure instant load
     const isConstrainedDevice = typeof window !== 'undefined' && (
       window.innerWidth < 768 || 
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
       (navigator as any).connection?.saveData || 
       ((navigator as any).connection?.effectiveType && ['slow-2g', '2g', '3g'].includes((navigator as any).connection.effectiveType))
     );
@@ -311,6 +315,7 @@ export default function Component({
   /* ─── shared button styles ─── */
   const socialBtn: React.CSSProperties = {
     width: '100%',
+    minHeight: 44,
     padding: '0.65rem',
     borderRadius: 6,
     border: `1px solid ${t.btnBorder}`,
@@ -433,7 +438,7 @@ export default function Component({
       }}
     >
       {/* WebGL Dot canvas */}
-      <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, zIndex: 0 }} />
+      <canvas ref={canvasRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 0 }} />
 
       {/* Vignette */}
       <div
@@ -480,7 +485,11 @@ export default function Component({
               border: 'none',
               color: t.textSecondary,
               cursor: 'pointer',
-              padding: '0.25rem',
+              width: 44,
+              height: 44,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
             <X className="hover:text-rose-500 transition-colors" style={{ width: 18, height: 18 }} />

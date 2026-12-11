@@ -2279,6 +2279,7 @@ export const App: React.FC = () => {
       <Suspense fallback={<AuthModalSkeleton />}>
         <ModernLoginSignup
           onClose={handleGoHome}
+          initialMode={currentView}
           isDark={isDark}
           onSuccess={() => {
             setIsAuthOpen(false);

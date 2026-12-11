@@ -123,11 +123,14 @@ export const MeetingLandingPage: React.FC<MeetingLandingPageProps> = ({
       {/* Hero Content */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-6 pt-24 pb-12 md:pt-28 md:pb-20 flex flex-col items-center text-center">
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white max-w-3xl leading-[1.08] sm:leading-[1.12]">
-          <span className="sm:hidden flex flex-col items-center">
+          <span className="sm:hidden flex flex-col items-center gap-1">
             <PenHighlight className="mx-auto block w-fit" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
-              Design and scale architectures
+              Design and scale
             </PenHighlight>
-            <PenHighlight className="mx-auto mt-1 block w-fit" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
+            <PenHighlight className="mx-auto block w-fit" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
+              architectures
+            </PenHighlight>
+            <PenHighlight className="mx-auto block w-fit" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
               together in real time.
             </PenHighlight>
           </span>
