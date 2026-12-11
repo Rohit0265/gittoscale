@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ExternalLink, ChevronDown, LogIn, UserPlus } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Home, LogIn, UserPlus, UsersRound } from 'lucide-react';
 import { UserDropdownMenu } from '../../components/UserDropdownMenu';
 import { extractAccountAvatar } from '../utils/avatarUtils';
 import { UserAvatar } from './UserAvatar';
@@ -68,16 +68,30 @@ export const FeedHeader: React.FC<FeedHeaderProps> = ({
         </button>
       </div>
 
-      {/* Right Controls: Home Link, Theme Toggle, User Profile / Auth */}
+      {/* Right Controls: navigation and account */}
       <div className="flex items-center gap-2 sm:gap-3">
-        <button
-          onClick={onGoHome}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer group"
-          title="Return to Home"
-        >
-          <span>Home</span>
-          <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 dark:text-neutral-400 dark:group-hover:text-white transition-colors" />
-        </button>
+        <nav aria-label="Primary" className="flex items-center gap-0.5 rounded-full border border-slate-200/80 bg-slate-100/70 p-1 dark:border-neutral-700/70 dark:bg-[#121212]">
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white sm:px-3.5"
+            aria-label="Go to home page"
+          >
+            <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Home</span>
+          </button>
+          <a
+            href="/collab"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white sm:px-3.5"
+            aria-label="Open collaboration in a new tab"
+          >
+            <UsersRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Collaborate</span>
+            <ArrowUpRight className="hidden h-3 w-3 text-slate-400 dark:text-neutral-500 sm:block" aria-hidden="true" />
+          </a>
+        </nav>
         {/* User Auth Info & Interactive Profile Menu */}
         {user ? (
           <div className="relative" ref={menuRef}>

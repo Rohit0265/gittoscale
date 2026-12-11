@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  ExternalLink,
+  ArrowUpRight,
+  Home,
+  MessageSquareText,
+  UsersRound,
   User,
   History,
   LogOut,
@@ -142,15 +145,16 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
           />
         </div>
 
-        {/* Right: Collab / Home & Feed Navigation */}
-        <nav className="flex items-center gap-1 sm:gap-1.5">
+        {/* Primary navigation */}
+        <nav aria-label="Primary" className="flex items-center gap-0.5 rounded-full border border-slate-200/80 bg-slate-100/70 p-1 dark:border-neutral-700/70 dark:bg-[#121212]">
           {variant === 'collab' ? (
             <button
               type="button"
               onClick={handleLogoClick}
-              className="group min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
-              title="Return to Home"
+              className="group inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white sm:px-3.5"
+              aria-label="Go to home page"
             >
+              <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Home</span>
             </button>
           ) : (
@@ -158,22 +162,26 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
               href="/collab"
               target="_blank"
               rel="noopener noreferrer"
-              className="group min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
-              title="Open GitToScale Collab in new tab"
+              className="group inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white sm:px-3.5"
+              aria-label="Open collaboration in a new tab"
             >
-              <span>Collab</span>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+              <UsersRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Collab</span>
+              <span className="hidden sm:inline">Collaborate</span>
+              <ArrowUpRight className="hidden h-3 w-3 text-slate-400 dark:text-neutral-500 sm:block" aria-hidden="true" />
             </a>
           )}
           <a
             href="/feed"
             target="_blank"
             rel="noopener noreferrer"
-            className="group min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
-            title="Open Community Feed in new tab"
+            className="group inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white sm:px-3.5"
+            aria-label="Open community feed in a new tab"
           >
-            <span>Feed</span>
-            <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+            <MessageSquareText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Feed</span>
+            <span className="hidden sm:inline">Community</span>
+            <ArrowUpRight className="hidden h-3 w-3 text-slate-400 dark:text-neutral-500 sm:block" aria-hidden="true" />
           </a>
         </nav>
       </div>
