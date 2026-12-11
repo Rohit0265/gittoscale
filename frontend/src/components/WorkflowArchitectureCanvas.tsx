@@ -14,6 +14,7 @@ import {
   type EdgeProps,
   type Node,
   type NodeProps,
+  type OnNodeDrag,
   type XYPosition,
 } from '@xyflow/react';
 import { Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
@@ -292,7 +293,7 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
     return () => cancelAnimationFrame(frame);
   }, [canvasWidth, mobile, fitView, reducedMotion]);
 
-  const onNodeDragStop = useCallback((_: React.MouseEvent, node: ArchitectureNodeType) => {
+  const onNodeDragStop = useCallback<OnNodeDrag<ArchitectureNodeType>>((_, node) => {
     savedPositions.current[mobile ? 'mobile' : 'desktop'][node.id] = node.position;
   }, [mobile]);
 
