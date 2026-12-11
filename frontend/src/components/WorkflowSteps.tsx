@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { PenHighlight } from './ui/PenShadowLine';
+import { WorkflowArchitectureCanvas, type CanvasStepData } from './WorkflowArchitectureCanvas';
 import {
   Boxes,
   CircleDot,
@@ -16,44 +17,6 @@ export interface WorkflowStepsProps {
   onSelectUseRepository?: () => void;
   onOpenRecommender?: () => void;
   isDark?: boolean;
-}
-
-interface CanvasStepData {
-  id: string;
-  stepNumber: string;
-  tabLabel: string;
-  tagline: string;
-  title: string;
-  description: string;
-  canvasTitle: string;
-  simStatus: string;
-  metrics: {
-    label: string;
-    value: string;
-    trend?: string;
-  }[];
-  nodes: {
-    id: string;
-    label: string;
-    type: string;
-    badge: string;
-    status: 'normal' | 'warning' | 'critical' | 'injected';
-    latency: string;
-    load: string;
-    icon: React.ElementType;
-    x: number;
-    y: number;
-  }[];
-  connections: {
-    from: string;
-    to: string;
-    flowStatus: 'healthy' | 'stressed' | 'rerouted';
-  }[];
-  aiRecommendation?: {
-    action: string;
-    impact: string;
-    observed: string;
-  };
 }
 
 const WORKFLOW_STEPS: CanvasStepData[] = [
@@ -425,36 +388,7 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
 }) => {
   const isDarkMode = isDark ?? (typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
   const [activeStepIndex, setActiveStepIndex] = useState(0);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-
   const currentStep = WORKFLOW_STEPS[activeStepIndex];
-
-  // Helper to compute smooth horizontal tree S-curve paths between nodes
-  const getPathCoordinates = (
-    fromNode: (typeof currentStep.nodes)[0],
-    toNode: (typeof currentStep.nodes)[0]
-  ) => {
-    const x1 = fromNode.x * 10;
-    const y1 = fromNode.y * 5;
-    const x2 = toNode.x * 10;
-    const y2 = toNode.y * 5;
-
-    // Card half-width in 1000x500 coordinates
-    const cardHalfWidth = 76;
-    const startX = x1 + cardHalfWidth;
-    const startY = y1;
-    const endX = x2 - cardHalfWidth;
-    const endY = y2;
-
-    const dx = Math.max(30, (endX - startX) * 0.5);
-    return {
-      startX,
-      startY,
-      endX,
-      endY,
-      d: `M ${startX} ${startY} C ${startX + dx} ${startY}, ${endX - dx} ${endY}, ${endX} ${endY}`,
-    };
-  };
 
   return (
     <section
@@ -505,7 +439,6 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
                   type="button"
                   onClick={() => {
                     setActiveStepIndex(idx);
-                    setSelectedNodeId(null);
                   }}
                   className={`relative flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-mono text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
                     isActive
@@ -531,241 +464,13 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
           </div>
         </div>
 
-        {/* Voiceflow-Style Main Workflow Builder Canvas Showcase */}
-        <div data-landing-reveal className="relative rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c10] shadow-xl overflow-hidden mb-12 sm:mb-16">
-          {/* Interactive Canvas Area */}
-          <div className="relative bg-slate-50/60 dark:bg-[#07070a] p-4 sm:p-6 flex flex-col justify-between" style={{ minHeight: '520px' }}>
-            {/* Horizontal Tree Canvas: sending traffic from left to right */}
-            <div className="relative z-10 w-full overflow-x-auto py-2" style={{ minHeight: '480px' }}>
-              <div
-                className="relative w-full min-w-[850px] max-w-5xl mx-auto select-none"
-                style={{ height: '480px', minHeight: '480px' }}
-              >
-                {/* SVG Tree Connector Lines & Animated Left-to-Right Traffic Packets */}
-                <svg
-                  className="absolute inset-0 w-full h-full pointer-events-none"
-                  viewBox="0 0 1000 500"
-                  preserveAspectRatio="none"
-                >
-                  {currentStep.connections.map((conn, idx) => {
-                    const fromNode = currentStep.nodes.find((n) => n.id === conn.from);
-                    const toNode = currentStep.nodes.find((n) => n.id === conn.to);
-                    if (!fromNode || !toNode) return null;
-
-                    const { d, endX, endY } = getPathCoordinates(fromNode, toNode);
-
-                    const isStressed = conn.flowStatus === 'stressed';
-                    const isHealed = conn.flowStatus === 'rerouted';
-
-                    const speed = isStressed ? '0.8s' : isHealed ? '1.4s' : '1.8s';
-                    const delay2 = isStressed ? '0.4s' : isHealed ? '0.7s' : '0.9s';
-
-                    const baseStroke = isStressed
-                      ? 'rgba(244, 63, 94, 0.3)'
-                      : isHealed
-                      ? 'rgba(16, 185, 129, 0.3)'
-                      : isDarkMode
-                      ? 'rgba(255, 255, 255, 0.15)'
-                      : 'rgba(15, 23, 42, 0.12)';
-
-                    const dashStroke = isStressed
-                      ? '#f43f5e'
-                      : isHealed
-                      ? '#10b981'
-                      : isDarkMode
-                      ? '#38bdf8'
-                      : '#4f46e5';
-
-                    const particleColor = isStressed
-                      ? '#fb7185'
-                      : isHealed
-                      ? '#34d399'
-                      : isDarkMode
-                      ? '#7dd3fc'
-                      : '#6366f1';
-
-                    const pathId = `flow-${conn.from}-${conn.to}-${idx}`;
-
-                    return (
-                      <g key={pathId}>
-                        {/* Base conduit pipe line */}
-                        <path
-                          d={d}
-                          fill="none"
-                          stroke={baseStroke}
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                        />
-
-                        {/* Animated Dash flow moving Left to Right */}
-                        <path
-                          d={d}
-                          fill="none"
-                          stroke={dashStroke}
-                          strokeWidth="2"
-                          strokeDasharray="6 8"
-                          strokeOpacity={isStressed ? 0.95 : 0.8}
-                          strokeLinecap="round"
-                        >
-                          <animate
-                            attributeName="stroke-dashoffset"
-                            from="28"
-                            to="0"
-                            dur={speed}
-                            repeatCount="indefinite"
-                          />
-                        </path>
-
-                        {/* Direct Arrowhead at destination port (no url markers to avoid CSS errors) */}
-                        <polygon
-                          points={`${endX - 7},${endY - 4} ${endX},${endY} ${endX - 7},${endY + 4}`}
-                          fill={dashStroke}
-                        />
-
-                        {/* Traffic Packets - Active on md+ screens to save mobile CPU */}
-                        <g className="hidden md:inline">
-                          {/* Primary Traffic Packet moving along the curve from left to right */}
-                          <circle r={isStressed ? 4.5 : 4} fill={particleColor}>
-                            <animateMotion
-                              path={d}
-                              dur={speed}
-                              begin="0s"
-                              repeatCount="indefinite"
-                            />
-                          </circle>
-
-                          {/* Secondary Traffic Packet trailing behind */}
-                          <circle r={isStressed ? 3.5 : 3} fill={particleColor} opacity="0.75">
-                            <animateMotion
-                              path={d}
-                              dur={speed}
-                              begin={delay2}
-                              repeatCount="indefinite"
-                            />
-                          </circle>
-                        </g>
-                      </g>
-                    );
-                  })}
-                </svg>
-
-                {/* Horizontal Tree Node Cards */}
-                {currentStep.nodes.map((node) => {
-                  const NodeIcon = node.icon;
-                  const isSelected = selectedNodeId === node.id;
-
-                  const hasIncoming = currentStep.connections.some((c) => c.to === node.id);
-                  const hasOutgoing = currentStep.connections.some((c) => c.from === node.id);
-
-                  const statusStyles = {
-                    normal: isDarkMode
-                      ? 'border-neutral-800 bg-[#121218]/95 text-neutral-200 hover:border-neutral-600 shadow-md'
-                      : 'border-slate-200/90 bg-white/95 text-slate-800 hover:border-slate-300 shadow-sm',
-                    warning: isDarkMode
-                      ? 'border-amber-700/60 bg-[#16120e]/95 text-amber-200 hover:border-amber-500/80 ring-1 ring-amber-500/30 shadow-lg shadow-amber-950/20'
-                      : 'border-amber-300 bg-amber-50/90 text-amber-900 hover:border-amber-400 ring-1 ring-amber-400/30 shadow-sm',
-                    critical: isDarkMode
-                      ? 'border-rose-700/70 bg-[#180e12]/95 text-rose-200 hover:border-rose-500/90 ring-1 ring-rose-500/40 shadow-lg shadow-rose-950/25'
-                      : 'border-rose-300 bg-rose-50/90 text-rose-900 hover:border-rose-400 ring-1 ring-rose-400/30 shadow-sm',
-                    injected: isDarkMode
-                      ? 'border-emerald-600/70 bg-[#0c1612]/95 text-emerald-200 hover:border-emerald-400 ring-1 ring-emerald-500/50 shadow-lg shadow-emerald-950/30'
-                      : 'border-emerald-300 bg-emerald-50/90 text-emerald-900 hover:border-emerald-400 ring-1 ring-emerald-400/30 shadow-sm',
-                  }[node.status];
-
-                  const badgeStyles = {
-                    normal: isDarkMode ? 'text-neutral-400 bg-neutral-900 border-neutral-800' : 'text-slate-600 bg-slate-100 border-slate-200',
-                    warning: isDarkMode ? 'text-amber-300 bg-amber-950/80 border-amber-800/60' : 'text-amber-700 bg-amber-100 border-amber-200',
-                    critical: isDarkMode ? 'text-rose-300 bg-rose-950/80 border-rose-800/60' : 'text-rose-700 bg-rose-100 border-rose-200',
-                    injected: isDarkMode ? 'text-emerald-300 bg-emerald-950/80 border-emerald-700/60 font-bold' : 'text-emerald-700 bg-emerald-100 border-emerald-200 font-bold',
-                  }[node.status];
-
-                  return (
-                    <div
-                      key={node.id}
-                      style={{
-                        position: 'absolute',
-                        left: `${node.x}%`,
-                        top: `${node.y}%`,
-                      }}
-                      className="-translate-x-1/2 -translate-y-1/2 z-20 pointer-events-auto"
-                    >
-                      <div
-                        onClick={() => setSelectedNodeId(isSelected ? null : node.id)}
-                        className={`w-[145px] sm:w-[155px] p-3 rounded-2xl border backdrop-blur-md cursor-pointer transition-transform duration-150 hover:scale-[1.03] select-none ${statusStyles} ${
-                          isSelected ? (isDarkMode ? 'ring-2 ring-white border-white' : 'ring-2 ring-indigo-500 border-indigo-500') : ''
-                        }`}
-                      >
-                        {/* Input Port (Left Anchor) */}
-                        {hasIncoming && (
-                          <span
-                            aria-hidden="true"
-                            className={`absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 z-30 ${
-                              node.status === 'injected'
-                                ? 'bg-emerald-500 border-emerald-300 shadow-[0_0_8px_rgba(16,185,129,0.8)]'
-                                : node.status === 'warning'
-                                ? 'bg-amber-500 border-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.8)]'
-                                : node.status === 'critical'
-                                ? 'bg-rose-500 border-rose-300 shadow-[0_0_8px_rgba(244,63,94,0.8)]'
-                                : isDarkMode
-                                ? 'bg-neutral-800 border-neutral-500'
-                                : 'bg-slate-300 border-slate-400'
-                            }`}
-                          />
-                        )}
-
-                        {/* Output Port (Right Anchor) */}
-                        {hasOutgoing && (
-                          <span
-                            aria-hidden="true"
-                            className={`absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 z-30 ${
-                              node.status === 'injected'
-                                ? 'bg-emerald-500 border-emerald-300 shadow-[0_0_8px_rgba(16,185,129,0.8)]'
-                                : node.status === 'warning'
-                                ? 'bg-amber-500 border-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.8)]'
-                                : node.status === 'critical'
-                                ? 'bg-rose-500 border-rose-300 shadow-[0_0_8px_rgba(244,63,94,0.8)]'
-                                : isDarkMode
-                                ? 'bg-neutral-800 border-neutral-500'
-                                : 'bg-slate-300 border-slate-400'
-                            }`}
-                          />
-                        )}
-
-                        {/* Node Header: Icon & Badge */}
-                        <div className="flex items-center justify-between gap-1.5 mb-2.5">
-                          <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-slate-700 dark:text-neutral-300 flex items-center justify-center shrink-0">
-                            <NodeIcon className="w-3.5 h-3.5" />
-                          </div>
-                          <span
-                            className={`text-[9px] font-mono px-1.5 py-0.5 rounded-full border truncate max-w-[95px] ${badgeStyles}`}
-                            title={node.badge}
-                          >
-                            {node.badge}
-                          </span>
-                        </div>
-
-                        {/* Node Titles */}
-                        <div className="mb-2">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white tracking-tight truncate" title={node.label}>
-                            {node.label}
-                          </p>
-                          <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-300 truncate block">
-                            {node.type}
-                          </span>
-                        </div>
-
-                        {/* Node Telemetry Footer */}
-                        <div className="pt-1.5 border-t border-slate-100 dark:border-neutral-800/80 flex items-center justify-between text-[9.5px] font-mono text-slate-500 dark:text-neutral-300">
-                          <span>{node.latency}</span>
-                          <span className="font-semibold text-slate-800 dark:text-neutral-100">{node.load}</span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+        <div data-landing-reveal className="mb-12 sm:mb-16">
+          <WorkflowArchitectureCanvas
+            step={currentStep}
+            baseline={WORKFLOW_STEPS[0]}
+            stageIndex={activeStepIndex}
+            isDark={isDarkMode}
+          />
         </div>
       </div>
     </section>

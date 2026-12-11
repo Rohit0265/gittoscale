@@ -1,0 +1,11 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Local preview setup</title></head><body>
+<script>
+  localStorage.setItem('gts_mock_user_session', JSON.stringify({
+    id: 'polish-preview-user',
+    email: 'preview@example.test',
+    fullName: 'Preview User'
+  }));
+  location.replace('/app');
+</script>
+</body></html>
