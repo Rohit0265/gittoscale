@@ -204,7 +204,12 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
   const [progress, setProgress] = useState(0);
   const [nodes, setNodes, onNodesChange] = useNodesState<ArchitectureNodeType>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<TrafficEdgeType>([]);
-  const scrollLock = useRef<{ element: HTMLElement; overflowY: string } | null>(null);
+  const scrollLock = useRef<{
+    element: HTMLElement;
+    scrollTop: number;
+    scrollLeft: number;
+    onScroll: () => void;
+  } | null>(null);
   const { fitView, setViewport } = useReactFlow<ArchitectureNodeType, TrafficEdgeType>();
   const nodeExtent: [[number, number], [number, number]] = [
     [0, 0],
@@ -304,8 +309,11 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
     event.preventDefault();
     const scrollParent = hostRef.current?.closest<HTMLElement>('[class*="overflow-y-scroll"]');
     if (scrollParent) {
-      scrollLock.current = { element: scrollParent, overflowY: scrollParent.style.overflowY };
-      scrollParent.style.overflowY = 'hidden';
+      const scrollTop = scrollParent.scrollTop;
+      const scrollLeft = scrollParent.scrollLeft;
+      const onScroll = () => scrollParent.scrollTo(scrollLeft, scrollTop);
+      scrollLock.current = { element: scrollParent, scrollTop, scrollLeft, onScroll };
+      scrollParent.addEventListener('scroll', onScroll, { passive: true });
     }
     document.body.style.userSelect = 'none';
   }, []);
@@ -313,7 +321,7 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
   const onNodeDragStop = useCallback<OnNodeDrag<ArchitectureNodeType>>((_, node) => {
     savedPositions.current[mobile ? 'mobile' : 'desktop'][node.id] = node.position;
     if (scrollLock.current) {
-      scrollLock.current.element.style.overflowY = scrollLock.current.overflowY;
+      scrollLock.current.element.removeEventListener('scroll', scrollLock.current.onScroll);
       scrollLock.current = null;
     }
     document.body.style.userSelect = '';
