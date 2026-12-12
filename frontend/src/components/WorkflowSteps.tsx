@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { PenHighlight } from './ui/PenShadowLine';
 import { WorkflowArchitectureCanvas, type CanvasStepData } from './WorkflowArchitectureCanvas';
 import {
@@ -329,7 +329,7 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
   isDark,
 }) => {
   const isDarkMode = isDark ?? (typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
-  const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const activeStepIndex = 0;
   const currentStep = WORKFLOW_STEPS[activeStepIndex];
 
   return (
@@ -368,42 +368,6 @@ const WorkflowStepsComponent: React.FC<WorkflowStepsProps> = ({
             A unified visual canvas for drafting distributed architectures from natural language or code,
             stress-testing microservices under synthetic load, and healing bottlenecks with AI.
           </p>
-        </div>
-
-        {/* Voiceflow-Style Navigation Tab Switcher */}
-        <div className="mb-6 flex items-center justify-center">
-          <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-[#0f0f13] border border-slate-200 dark:border-neutral-800 shadow-sm max-w-full overflow-x-auto">
-            {WORKFLOW_STEPS.map((step, idx) => {
-              const isActive = activeStepIndex === idx;
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveStepIndex(idx);
-                  }}
-                  className={`relative flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-mono text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? 'bg-white text-slate-900 dark:bg-neutral-800 dark:text-white shadow-sm border border-slate-200 dark:border-neutral-700/80'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 dark:text-neutral-400 dark:hover:text-neutral-200 dark:hover:bg-neutral-900/60'
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      isActive
-                        ? isDarkMode
-                          ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]'
-                          : 'bg-slate-900 shadow-[0_0_6px_rgba(15,23,42,0.35)]'
-                        : isDarkMode
-                        ? 'bg-neutral-600'
-                        : 'bg-slate-400'
-                    }`}
-                  />
-                  <span>{step.tabLabel}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         <div data-landing-reveal className="mb-12 sm:mb-16">

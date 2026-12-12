@@ -524,7 +524,6 @@ const LandingPageComponent: React.FC<LandingPageProps> = ({
       </section> */}
 
 
-      {/* Sections 3–5: Interactive Workflow Steps Journey (01 Discover, 02 Simulate, 03 Detect) */}
       <div id="features" style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 800px' }}>
         <WorkflowSteps
           onSelectTestSite={onSelectTestSite}
