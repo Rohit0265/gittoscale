@@ -205,6 +205,13 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState<ArchitectureNodeType>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<TrafficEdgeType>([]);
   const { fitView, setViewport } = useReactFlow<ArchitectureNodeType, TrafficEdgeType>();
+  const nodeExtent: [[number, number], [number, number]] = [
+    [0, 0],
+    [
+      mobile ? Math.max(canvasWidth - 176, 0) : 1040,
+      mobile ? 1240 : stageIndex === 3 ? 490 : 400,
+    ],
+  ];
 
   const focusMobileLayout = useCallback(() => {
     const zoom = 0.9;
@@ -297,7 +304,7 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
   }, [mobile]);
 
   return (
-    <div ref={hostRef} className="relative h-[560px] w-full overflow-hidden bg-slate-50/60 dark:bg-[#07070a] sm:h-[520px]">
+    <div ref={hostRef} className="relative h-[560px] w-full touch-none overflow-hidden overscroll-contain bg-transparent sm:h-[520px]">
         <ReactFlow<ArchitectureNodeType, TrafficEdgeType>
           nodes={nodes}
           edges={edges}
@@ -307,9 +314,11 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           nodesDraggable
+          nodeExtent={nodeExtent}
           nodesConnectable={false}
           elementsSelectable
-          panOnDrag
+          panOnDrag={false}
+          preventScrolling
           zoomOnPinch={false}
           zoomOnScroll={false}
           zoomOnDoubleClick={false}
