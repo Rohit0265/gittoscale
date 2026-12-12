@@ -204,6 +204,7 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
   const [progress, setProgress] = useState(0);
   const [nodes, setNodes, onNodesChange] = useNodesState<ArchitectureNodeType>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<TrafficEdgeType>([]);
+  const scrollLock = useRef<{ element: HTMLElement; overflowY: string } | null>(null);
   const { fitView, setViewport } = useReactFlow<ArchitectureNodeType, TrafficEdgeType>();
   const nodeExtent: [[number, number], [number, number]] = [
     [0, 0],
@@ -299,8 +300,23 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
     return () => cancelAnimationFrame(frame);
   }, [stageIndex, mobile, fitView, reducedMotion]);
 
+  const onNodeDragStart = useCallback<OnNodeDrag<ArchitectureNodeType>>((event) => {
+    event.preventDefault();
+    const scrollParent = hostRef.current?.closest<HTMLElement>('[class*="overflow-y-scroll"]');
+    if (scrollParent) {
+      scrollLock.current = { element: scrollParent, overflowY: scrollParent.style.overflowY };
+      scrollParent.style.overflowY = 'hidden';
+    }
+    document.body.style.userSelect = 'none';
+  }, []);
+
   const onNodeDragStop = useCallback<OnNodeDrag<ArchitectureNodeType>>((_, node) => {
     savedPositions.current[mobile ? 'mobile' : 'desktop'][node.id] = node.position;
+    if (scrollLock.current) {
+      scrollLock.current.element.style.overflowY = scrollLock.current.overflowY;
+      scrollLock.current = null;
+    }
+    document.body.style.userSelect = '';
   }, [mobile]);
 
   return (
@@ -315,6 +331,7 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
           edges={edges}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
+          onNodeDragStart={onNodeDragStart}
           onNodeDragStop={onNodeDragStop}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
@@ -323,6 +340,7 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
           nodesConnectable={false}
           elementsSelectable
           panOnDrag={false}
+          autoPanOnNodeDrag={false}
           preventScrolling
           zoomOnPinch={false}
           zoomOnScroll={false}
