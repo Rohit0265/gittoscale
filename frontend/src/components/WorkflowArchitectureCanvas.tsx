@@ -310,10 +310,9 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
           nodesConnectable={false}
           elementsSelectable
           panOnDrag
-          zoomOnPinch
-          zoomOnScroll
-          minZoom={0.35}
-          maxZoom={1.6}
+          zoomOnPinch={false}
+          zoomOnScroll={false}
+          zoomOnDoubleClick={false}
           fitView
           fitViewOptions={{ padding: 0.2, maxZoom: 1.05 }}
           proOptions={{ hideAttribution: true }}
