@@ -2,22 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Inter';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+
 :root {
+  --action: #5145ed;
+  --accent-soft: #eeedff;
+  --map-dot: #bfc6e6;
+  --map-haze: #e9ebff;
+  --success-text: #057c57;
+  --danger-text: #b72346;
+  --warning-text: #975406;
   color-scheme: light dark;
   --bg-app: #f8fafc;
   --surface-card: #ffffff;
   --surface-subtle: #f1f5f9;
-  --surface-hover: #e2e8f0;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --surface-hover: #e2e5f1;
+  --border-subtle: #e2e5f1;
+  --border-strong: #cfd5e7;
   --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text-secondary: #4c5772;
   --text-muted: #64748b;
   --accent: #4f46e5;
   --accent-hover: #4338ca;
   --accent-cyan: #0891b2;
   --accent-violet: #7c3aed;
-  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb: #cfd5e7;
   --scrollbar-track: #f1f5f9;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
@@ -31,19 +46,25 @@
 }
 
 .dark {
+  --accent-soft: #2c2b58;
+  --map-dot: #3b4166;
+  --map-haze: #22264d;
+  --success-text: #4bdeaf;
+  --danger-text: #ff849d;
+  --warning-text: #ffc670;
   color-scheme: dark;
-  --bg-app: #0b0b0b;
-  --surface-card: #0A0A0A;
-  --surface-subtle: #141414;
-  --surface-hover: #1A1A1A;
-  --border-subtle: #262626;
-  --border-strong: #333333;
-  --text-primary: #ededed;
-  --text-secondary: #a1a1aa;
+  --bg-app: #0d1020;
+  --surface-card: #11152a;
+  --surface-subtle: #191e36;
+  --surface-hover: #202744;
+  --border-subtle: #2b324c;
+  --border-strong: #414c70;
+  --text-primary: #f2f4ff;
+  --text-secondary: #b4bdd8;
   --text-muted: #71717a;
-  --accent: #6366f1;
+  --accent: #a3a4ff;
   --accent-hover: #4f46e5;
-  --scrollbar-thumb: #262626;
+  --scrollbar-thumb: #2b324c;
   --scrollbar-track: #0a0a0a;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
@@ -78,7 +99,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #cfd5e7;
     border-radius: 3px;
   }
 
@@ -91,7 +112,7 @@
   }
 
   .dark ::-webkit-scrollbar-thumb {
-    background: #262626;
+    background: #2b324c;
     border-radius: 3px;
   }
 
@@ -334,3 +355,9 @@
 }
 
 
+
+:where(button,a,input,textarea,select,summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+:where(input,textarea) { accent-color: var(--accent); caret-color: var(--accent); }
