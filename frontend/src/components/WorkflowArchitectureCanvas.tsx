@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Background,
   Handle,
+  Panel,
   Position,
   ReactFlow,
   ReactFlowProvider,
@@ -15,6 +17,7 @@ import {
   type OnNodeDrag,
   type XYPosition,
 } from '@xyflow/react';
+import { Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import '@xyflow/react/dist/style.css';
 
