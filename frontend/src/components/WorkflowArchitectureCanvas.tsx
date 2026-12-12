@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Background,
   Handle,
-  Panel,
   Position,
   ReactFlow,
   ReactFlowProvider,
@@ -17,7 +16,6 @@ import {
   type OnNodeDrag,
   type XYPosition,
 } from '@xyflow/react';
-import { Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import '@xyflow/react/dist/style.css';
 
@@ -206,7 +204,7 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
   const [progress, setProgress] = useState(0);
   const [nodes, setNodes, onNodesChange] = useNodesState<ArchitectureNodeType>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<TrafficEdgeType>([]);
-  const { fitView, setViewport, zoomIn, zoomOut } = useReactFlow<ArchitectureNodeType, TrafficEdgeType>();
+  const { fitView, setViewport } = useReactFlow<ArchitectureNodeType, TrafficEdgeType>();
 
   const focusMobileLayout = useCallback(() => {
     const zoom = 0.9;
@@ -298,41 +296,8 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
     savedPositions.current[mobile ? 'mobile' : 'desktop'][node.id] = node.position;
   }, [mobile]);
 
-  const resetLayout = useCallback(() => {
-    const mode = mobile ? 'mobile' : 'desktop';
-    savedPositions.current[mode] = {};
-    setNodes((current) => current.map((node) => ({ ...node, position: defaultPosition(node.id, mobile, stageIndex) })));
-    requestAnimationFrame(() => {
-      if (mobile) focusMobileLayout();
-      else fitView({ padding: 0.2, duration: reducedMotion ? 0 : 350 });
-    });
-  }, [mobile, stageIndex, setNodes, fitView, focusMobileLayout, reducedMotion]);
-
-  const controls = useMemo(() => [
-    { label: 'Zoom out', icon: Minus, action: () => zoomOut({ duration: 180 }) },
-    { label: 'Zoom in', icon: Plus, action: () => zoomIn({ duration: 180 }) },
-    { label: 'Fit architecture', icon: Maximize2, action: () => fitView({ padding: 0.2, duration: 350 }) },
-    { label: 'Reset layout', icon: RotateCcw, action: resetLayout },
-  ], [zoomOut, zoomIn, fitView, resetLayout]);
-
-  const simulatedRps = Math.round(15400 + (45200 - 15400) * progress).toLocaleString();
-  const statusText = stageIndex === 1 ? `Simulated traffic ramp · ${simulatedRps} req/s` : step.simStatus;
-  const visibleMetrics = stageIndex === 1 ? [
-    { label: 'Incoming Load', value: `${simulatedRps} RPS` },
-    { label: 'p95 Latency', value: `${Math.round(62 + 318 * progress)}ms` },
-    { label: 'Error Rate', value: `${(0.1 + 4.7 * progress).toFixed(1)}%` },
-  ] : step.metrics;
-
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-neutral-800 dark:bg-[#0c0c10]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-neutral-800 sm:px-5">
-        <div className="min-w-0">
-          <p className="truncate font-mono text-[11px] font-semibold text-slate-800 dark:text-neutral-100">{step.canvasTitle}</p>
-          <p aria-live="polite" className="mt-0.5 text-[11px] text-slate-500 dark:text-neutral-400">{statusText}</p>
-        </div>
-        <span className="shrink-0 rounded-full border border-slate-300 px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-wider text-slate-500 dark:border-neutral-700 dark:text-neutral-400">Simulated data</span>
-      </div>
-      <div ref={hostRef} className="relative h-[560px] w-full overflow-hidden bg-slate-50/60 dark:bg-[#07070a] sm:h-[520px]">
+    <div ref={hostRef} className="relative h-[560px] w-full overflow-hidden bg-slate-50/60 dark:bg-[#07070a] sm:h-[520px]">
         <ReactFlow<ArchitectureNodeType, TrafficEdgeType>
           nodes={nodes}
           edges={edges}
@@ -355,30 +320,7 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
           className="!bg-transparent touch-none select-none"
         >
           <Background gap={24} size={1} color={isDark ? '#242424' : '#d9e0e8'} />
-          <Panel position="bottom-right" className="!m-3">
-            <div className="flex items-center gap-0.5 rounded-xl border border-slate-200 bg-white/95 p-1 shadow-md dark:border-neutral-700 dark:bg-[#181818]/95">
-              {controls.map(({ label, icon: Icon, action }) => (
-                <button key={label} type="button" onClick={action} aria-label={label} title={label} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-white">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          </Panel>
         </ReactFlow>
-      </div>
-      <div className="grid grid-cols-3 gap-0 border-t border-slate-200 dark:border-neutral-800">
-        {visibleMetrics.map((metric) => (
-          <div key={metric.label} className="min-w-0 border-r border-slate-200 px-3 py-3 last:border-r-0 dark:border-neutral-800 sm:px-5">
-            <p className="truncate font-mono text-[9px] uppercase tracking-wide text-slate-500 dark:text-neutral-500">{metric.label}</p>
-            <p className="mt-1 truncate font-mono text-[11px] font-semibold text-slate-800 dark:text-neutral-100 sm:text-xs" title={metric.value}>{metric.value}</p>
-          </div>
-        ))}
-      </div>
-      {step.aiRecommendation && (
-        <p className="border-t border-slate-200 px-4 py-3 text-xs text-slate-600 dark:border-neutral-800 dark:text-neutral-300 sm:px-5">
-          <span className="font-semibold text-slate-900 dark:text-white">Simulated AI scaling:</span> {step.aiRecommendation.action}
-        </p>
-      )}
     </div>
   );
 }
