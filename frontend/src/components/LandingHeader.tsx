@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  ExternalLink,
+  Menu, X, ArrowUpRight,
   User,
   History,
   LogOut,
@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Brand } from './Brand';
 import { useAuth } from '../contexts/AuthContext';
 
 export interface LandingHeaderProps {
@@ -26,6 +27,7 @@ export interface LandingHeaderProps {
   onSignOut?: () => void;
   onNavigate?: (view: any) => void;
   isApp?: boolean;
+  onSection?: (id: string) => void;
   variant?: 'default' | 'collab';
 }
 
@@ -38,9 +40,11 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
   onOpenHistory,
   onSignOut,
   onNavigate,
+  onSection,
   isApp = false,
   variant = 'default',
 }) => {
+  const [mobileMenu, setMobileMenu] = useState(false);
   const { user, signOut } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(true);
@@ -55,6 +59,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
     };
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        setMobileMenu(false);
         setIsProfileOpen(false);
       }
     };
@@ -113,85 +118,35 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
   };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 pointer-events-none ${
-        isApp
-          ? 'border-b border-slate-200/80 dark:border-neutral-800 bg-white/90 dark:bg-[#0b0b0b]/95 backdrop-blur px-3 sm:px-6 md:px-8 h-16 flex items-center justify-between pointer-events-auto'
-          : 'pt-3 sm:pt-4 px-3 sm:px-6 flex items-center justify-center gap-2 sm:gap-3'
-      }`}
-    >
-      {/* Centered Floating Pill Navbar */}
-      <div
-        className={`pointer-events-auto flex items-center justify-between transition-all duration-300 ${
-          isApp
-            ? 'h-full flex-1 max-w-none'
-            : 'h-12 sm:h-13 w-full max-w-6xl px-3 sm:px-5 rounded-full border border-slate-200/90 dark:border-neutral-800 bg-white/85 dark:bg-[#1b1b1b]/95 backdrop-blur-md shadow-md shadow-slate-200/40 dark:shadow-black/50'
-        }`}
-      >
-        {/* Left: Brand Logo */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <img
-            src={isDark ? '/logo.png' : '/logo-light.png'}
-            alt="GitToScale Logo"
-            width="140"
-            height="36"
-            onClick={handleLogoClick}
-            className={`w-auto object-contain cursor-pointer transition-all ${
-              isApp ? 'h-8 sm:h-9 md:h-10' : 'h-6 sm:h-7'
-            }`}
-          />
-        </div>
-
-        {/* Right: Collab / Home & Feed Navigation */}
-        <nav className="flex items-center gap-1 sm:gap-1.5">
-          {variant === 'collab' ? (
-            <button
-              type="button"
-              onClick={handleLogoClick}
-              className="group min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
-              title="Return to Home"
-            >
-              <span>Home</span>
-            </button>
-          ) : (
-            <a
-              href="/collab"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
-              title="Open GitToScale Collab in new tab"
-            >
-              <span>Collab</span>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-            </a>
-          )}
-          <a
-            href="/feed"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
-            title="Open Community Feed in new tab"
-          >
-            <span>Feed</span>
-            <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-          </a>
+    <header className={`site-header ${isApp ? 'wide-header' : ''}`}>
+      <div className="site-nav">
+        <button onClick={handleLogoClick} aria-label="GitToScale home"><Brand/></button>
+        <nav className={mobileMenu ? 'nav-links expanded' : 'nav-links'} aria-label="Main" onClick={() => setMobileMenu(false)}>
+          {!user && <a className="mobile-signin" href="/signin">Sign in</a>}
+          {onSection ? <button onClick={() => onSection('features')}>Features</button> : <button onClick={handleLogoClick}>Home</button>}
+          <a href="/feed">Community</a>
+          {variant !== 'collab' && <a href="/collab">Collab <ArrowUpRight size={14}/></a>}
+          {onSection ? <>
+            <button onClick={() => onSection('pricing')}>Pricing</button>
+            <button onClick={() => onSection('faq')}>FAQ</button>
+          </> : <a href="/pricing">Pricing</a>}
         </nav>
-      </div>
-
-      {/* Standalone Profile Button & Dropdown Outside Navbar */}
-      <div ref={profileRef} className="pointer-events-auto relative shrink-0">
-        <button
-          type="button"
-          onClick={() => setIsProfileOpen((prev) => !prev)}
-          aria-label="Profile, Authentication and Appearance settings"
-          title={user ? (user.user_metadata?.full_name || user.email || 'Profile') : 'Profile & Settings'}
-          className={`group border border-slate-200/90 dark:border-neutral-800/90 bg-white/85 dark:bg-[#0A0A0A]/85 backdrop-blur-md shadow-md shadow-slate-200/40 dark:shadow-black/50 hover:bg-slate-100 dark:hover:bg-[#141416] text-slate-700 dark:text-neutral-200 transition-all cursor-pointer flex items-center justify-center shrink-0 relative min-h-[44px] min-w-[44px] ${
-            isApp ? 'p-2 rounded-lg h-10 w-10' : 'p-2.5 rounded-full h-12 w-12 sm:h-13 sm:w-13'
-          }`}
-        >
-          <User className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700 dark:text-neutral-200 group-hover:text-indigo-500 transition-colors" />
-        </button>
-
+        <div className="nav-account">
+          {onToggleTheme && <button className="theme-toggle" onClick={onToggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
+            {isDark ? <Sun size={18}/> : <Moon size={18}/>}
+          </button>}
+          {!user && <>
+            <button className="nav-signin" onClick={onOpenAuth ?? (() => location.assign('/signin'))}>Sign in</button>
+            <button className="action primary" onClick={onOpenSignUp ?? (() => location.assign('/signup'))}>Get started</button>
+          </>}
+          <button className="menu-toggle" aria-expanded={mobileMenu} aria-label="Toggle navigation"
+            onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
+          {user && <div ref={profileRef} className="relative">
+            <button className="theme-toggle" onClick={() => setIsProfileOpen(!isProfileOpen)}
+              aria-label="Profile and settings" aria-expanded={isProfileOpen}>
+              <User size={20}/>
+            </button>
         {/* Profile Dropdown Menu */}
         <AnimatePresence>
           {isProfileOpen && (
@@ -397,6 +352,8 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
+          </div>}
+        </div>
       </div>
     </header>
   );

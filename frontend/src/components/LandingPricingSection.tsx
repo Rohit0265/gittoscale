@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
-import { PenHighlight } from './ui/PenShadowLine';
+
 import { PricingCards } from './payment/PricingCards';
 import { api, SubscriptionStatusResponse } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -70,27 +70,9 @@ export const LandingPricingSection: React.FC<LandingPricingSectionProps> = ({
       style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 900px' }}
       className="relative w-full overflow-hidden border-t border-slate-200/80 bg-slate-50/70 px-4 py-20 transition-colors dark:border-neutral-700 dark:bg-[#0b0b0b] sm:px-6 sm:py-24 lg:px-10"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-72 w-[720px] -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-500/10 via-indigo-500/10 to-cyan-500/10 blur-3xl"
-      />
-
       <div className="relative mx-auto w-full max-w-5xl">
         <div className="mx-auto mb-12 flex max-w-2xl flex-col items-center text-center">
-          <h2 className="text-3xl font-black leading-[0.96] tracking-[-0.03em] text-slate-900 dark:text-white sm:text-4xl md:text-[46px]">
-            <span className="flex flex-col items-center gap-1 sm:hidden">
-              <PenHighlight className="block w-fit" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
-                Start free.
-              </PenHighlight>
-              <PenHighlight className="block w-fit" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
-                Scale when you do.
-              </PenHighlight>
-            </span>
-            <PenHighlight className="hidden w-fit sm:inline-block" highlightClassName="bg-slate-400/85 dark:bg-neutral-500/85">
-              Start free. Scale when you do.
-            </PenHighlight>
-          </h2>
-
+          <h2>Plans and pricing</h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-neutral-400 sm:text-lg">
             Manual diagramming is unlimited on every plan. Upgrade only when you need uncapped AI
             generations and unlimited collaborative rooms.

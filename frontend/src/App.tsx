@@ -882,7 +882,7 @@ export const App: React.FC = () => {
         }
 
         // 2. Recover from Browser Storage (Instant recovery upon sudden PC shutdown or refresh)
-        const savedPlayground = loadPlaygroundFromBrowserStorage(route?.projectId, user?.id);
+        const savedPlayground = !search.has('demo') && loadPlaygroundFromBrowserStorage(route?.projectId, user?.id);
         if (savedPlayground && savedPlayground.nodes && savedPlayground.nodes.length > 0) {
           const targetDetailed = savedPlayground.detailedGraph && savedPlayground.detailedGraph.nodes?.length
             ? savedPlayground.detailedGraph
@@ -986,7 +986,7 @@ export const App: React.FC = () => {
       }
     }
     init();
-  }, []);
+  }, [currentView]);
 
   // 2. Trigger simulation calculation
   const triggerSimulation = useCallback(
@@ -2660,11 +2660,7 @@ export const App: React.FC = () => {
           onStartProject={handleStartProject}
           onStartBlankProject={handleStartBlankProject}
           onSelectTestSite={() => {
-            window.history.pushState({}, '', '/app');
-            setCurrentView('simulator');
-            if (defaultArchitecture && nodes.length === 0) {
-              applyScenario('normal-traffic', defaultArchitecture, scenarios);
-            }
+            window.location.assign('/?demo');
           }}
           onSelectUseRepository={() => {
             setIsImportRepoOpen(true);
