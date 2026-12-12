@@ -304,7 +304,12 @@ function CanvasInner({ step, baseline, stageIndex, isDark }: CanvasProps) {
   }, [mobile]);
 
   return (
-    <div ref={hostRef} className="relative h-[560px] w-full touch-none overflow-hidden overscroll-contain bg-transparent sm:h-[520px]">
+    <div
+      ref={hostRef}
+      onWheelCapture={(event) => event.preventDefault()}
+      onTouchMoveCapture={(event) => event.preventDefault()}
+      className="relative h-[560px] w-full touch-none overflow-hidden overscroll-contain bg-transparent sm:h-[520px]"
+    >
         <ReactFlow<ArchitectureNodeType, TrafficEdgeType>
           nodes={nodes}
           edges={edges}
